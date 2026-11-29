@@ -1,26 +1,26 @@
 # Accessibility Widget
 
-Ein eigenständiges, frameworkfreies Barrierefreiheits-Widget für Websites. Der Quellcode ist in TypeScript geschrieben und wird mit esbuild zu zwei eigenständigen Browser-Skripten gebaut: `dist/accessibility-widget.js` (lesbar) und `dist/accessibility-widget.min.js` (minifiziert). Beide Builds sind IIFEs und benötigen zur Laufzeit keine Abhängigkeiten.
+A standalone, framework-free accessibility widget for websites. The source code is written in TypeScript and built with esbuild into two standalone browser scripts: `dist/accessibility-widget.js` (readable) and `dist/accessibility-widget.min.js` (minified). Both builds are IIFEs and have no runtime dependencies.
 
-## Funktionen
+## Features
 
-- Profile für Sehbehinderung, Dyslexie, ADHS, Motorik, Kognition und Epilepsie
-- Darstellungsoptionen: Kontrast, Schriftgröße, Zeilen-/Buchstaben-/Wortabstände, Ausrichtung, Schriften und Farbthemen
-- Lesehilfen: Lesefortschritt, Lesezeit, Leselineal, Fokusmaske, Lupe, Absatz-/Überschriftenhervorhebung und Seiten-gliederung
-- Sprachausgabe mit Geschwindigkeitsregelung und optionaler Satzmarkierung
-- Ablenkungsreduktion, Bionic Reading, zusammenklappbare lange Absätze und Fokus-Timer
-- Einstellungen und aktives Profil werden in `localStorage` gespeichert und automatisch wiederhergestellt
-- Automatische Anpassung an das helle oder dunkle Farbschema des Systems, alternativ fest einstellbar
-- Tastaturbedienbare Oberfläche im Shadow DOM und Unterstützung für `prefers-reduced-motion`
+- Profiles for visual impairment, dyslexia, ADHD, motor impairments, cognitive support, and epilepsy
+- Display options: contrast, font size, line/letter/word spacing, alignment, fonts, and color themes
+- Reading aids: reading progress, reading time, reading ruler, focus mask, magnifier, paragraph/heading highlighting, and page outline
+- Text-to-speech with speed control and optional sentence highlighting
+- Distraction reduction, Bionic Reading, collapsible long paragraphs, and a focus timer
+- Settings and the active profile are stored in `localStorage` and restored automatically
+- Automatic adaptation to the system's light or dark color scheme, with the option to set it manually
+- Keyboard-accessible interface in the Shadow DOM and support for `prefers-reduced-motion`
 
-Einige Funktionen hängen von Browser-APIs ab, unter anderem Web Speech API, Web Audio API und CSS Custom Highlight API.
+Some features depend on browser APIs, including the Web Speech API, Web Audio API, and CSS Custom Highlight API.
 
-## Voraussetzungen
+## Prerequisites
 
-- Node.js 18 oder neuer (die CI verwendet Node.js 20)
-- npm (ist Bestandteil von Node.js)
+- Node.js 18 or newer (CI uses Node.js 20)
+- npm (included with Node.js)
 
-Für die Nutzung im Browser ist nur ein Build nötig; es gibt keine Laufzeitabhängigkeiten.
+For use in the browser, only a build is required; there are no runtime dependencies.
 
 ## Installation
 
@@ -28,13 +28,13 @@ Für die Nutzung im Browser ist nur ein Build nötig; es gibt keine Laufzeitabh�
 npm install
 ```
 
-## Entwicklung
+## Development
 
 ```bash
 npm run dev
 ```
 
-Der Watch-Modus baut bei jeder Änderung unter `src/` automatisch neu.
+Watch mode rebuilds automatically whenever a file under `src/` changes.
 
 ## Build
 
@@ -42,32 +42,32 @@ Der Watch-Modus baut bei jeder Änderung unter `src/` automatisch neu.
 npm run build
 ```
 
-Erzeugt `dist/accessibility-widget.js` und `dist/accessibility-widget.min.js`.
+Produces `dist/accessibility-widget.js` and `dist/accessibility-widget.min.js`.
 
-## Typprüfung
+## Type checking
 
 ```bash
 npm run typecheck
 ```
 
-Führt TypeScript gemäß `tsconfig.json` mit `strict` und `noEmit` aus.
+Runs TypeScript according to `tsconfig.json` with `strict` and `noEmit`.
 
 ## Tests
 
-- `npm test` baut das Widget und führt anschließend die Unit-Tests (`tests/*.test.mjs`) mit dem integrierten Node-Test-Runner aus (State-Migration, i18n-Schlüssel, Build-Artefakte).
-- `npm run test-server` startet den lokalen Testserver unter `http://localhost:4173` (änderbar über die Umgebungsvariable `PORT`). Er lädt eine Zielseite über einen lokalen Proxy und fügt den Widget-Build ein; weitere Pfade der Zielseite laufen durch dieselbe Proxy-Sitzung. Über das Menü unten rechts kann die Adresse geändert, die Zielseite zurückgesetzt und das Widget vorübergehend ausgeblendet werden. Der Testserver benötigt einen vorhandenen Build und bricht anderenfalls mit einem Hinweis auf `npm run build` ab.
+- `npm test` builds the widget and then runs the unit tests (`tests/*.test.mjs`) with the built-in Node test runner (state migration, i18n keys, build artifacts).
+- `npm run test-server` starts the local test server at `http://localhost:4173` (configurable via the `PORT` environment variable). It loads a target page through a local proxy and injects the widget build; additional paths of the target page go through the same proxy session. The menu in the bottom right lets you change the address, reset the target page, and temporarily hide the widget. The test server requires an existing build and otherwise aborts with a hint to run `npm run build`.
 
-Der Testserver ist nur für Entwicklung und manuelle Prüfung gedacht, nicht für den produktiven Einsatz.
+The test server is intended for development and manual testing only, not for production use.
 
-## Einbindung
+## Integration
 
-Für eine lokale oder selbst gehostete Kopie:
+For a local or self-hosted copy:
 
 ```html
 <script src="dist/accessibility-widget.min.js" defer></script>
 ```
 
-Das Widget initialisiert sich automatisch, sobald das Dokument bereit ist. Wer die lesbare Variante benötigt, bindet `dist/accessibility-widget.js` ein. Für bestehende Einbindungen unter der alten URL wird dieselbe lesbare Variante beim Build zusätzlich nach `accessibility-widget.js` im Repository-Root kopiert; neue Einbindungen sollten den `dist/`-Pfad verwenden.
+The widget initializes automatically as soon as the document is ready. If you need the readable variant, include `dist/accessibility-widget.js`. For existing integrations using the old URL, the same readable variant is additionally copied to `accessibility-widget.js` in the repository root during the build; new integrations should use the `dist/` path.
 
 ### CDN
 
@@ -75,39 +75,39 @@ Das Widget initialisiert sich automatisch, sobald das Dokument bereit ist. Wer d
 <script src="https://cdn.jsdelivr.net/gh/Projekt-Ansichtssache/accessibility-widget@main/dist/accessibility-widget.min.js" defer></script>
 ```
 
-Alternativ direkt über GitHub:
+Alternatively, directly via GitHub:
 
 ```
 https://raw.githubusercontent.com/Projekt-Ansichtssache/accessibility-widget/main/dist/accessibility-widget.min.js
 ```
 
-Für Produktionsumgebungen sollte die CDN-URL auf einen geprüften Commit statt auf `main` festgelegt werden.
+For production environments, the CDN URL should be pinned to a verified commit rather than `main`.
 
-### Selbst hosting
+### Self-hosting
 
-Kopiere `dist/accessibility-widget.min.js` in dein Webprojekt und binde die Datei mit einem `<script>`-Tag ein. Die Datei muss mit einem JavaScript-MIME-Typ ausgeliefert werden. Weitere Dateien oder externe Anfragen sind nicht nötig.
+Copy `dist/accessibility-widget.min.js` into your web project and include the file with a `<script>` tag. The file must be served with a JavaScript MIME type. No other files or external requests are needed.
 
-## Browser-Erweiterung
+## Browser extension
 
-`.github/workflows/sync-extension.yml` baut das Widget und kopiert `dist/accessibility-widget.min.js` in das Erweiterungs-Repository nach `vendor/accessibility-widget.js` (im Workflow-Checkout `extension/vendor/accessibility-widget.js`). Anschließend wird ein Pull Request gegen `main` erstellt oder ein bestehender aktualisiert.
+`.github/workflows/sync-extension.yml` builds the widget and copies `dist/accessibility-widget.min.js` into the extension repository at `vendor/accessibility-widget.js` (`extension/vendor/accessibility-widget.js` in the workflow checkout). A pull request against `main` is then created or an existing one updated.
 
-## Internationalisierung
+## Internationalization
 
-Die Übersetzungen liegen in `src/i18n/de.json` und `src/i18n/en.json` und verwenden semantische Keys wie `openSettings`, `settingsDialog` oder `textSize`. `src/i18n/index.ts` stellt die Übersetzungsfunktion bereit; fehlt ein Key in Englisch, wird der deutsche Text als Fallback verwendet. Standardmäßig erkennt das Widget die Browsersprache automatisch (`language: "auto"`) und fällt bei unbekannten Sprachen auf Deutsch zurück. Die Wörterbücher werden beim Build in das Skript eingebettet; zur Laufzeit werden keine Sprachdateien nachgeladen.
+Translations are stored in `src/i18n/de.json` and `src/i18n/en.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. `src/i18n/index.ts` provides the translation function; if a key is missing in English, the German text is used as a fallback. By default, the widget detects the browser language automatically (`language: "auto"`) and falls back to German for unknown languages. The dictionaries are embedded in the script at build time; no language files are loaded at runtime.
 
-## Speicherung und Kapselung
+## Storage and encapsulation
 
-Einstellungen werden als JSON unter dem `localStorage`-Key `a11y-widget-state` gespeichert. Das Widget erzeugt am Ende von `<body>` einen Host mit der ID `a11y-widget-root` und rendert seine Oberfläche in einem offenen Shadow Root. Dadurch sind Widget-Markup und -Styles von der Seite getrennt. Globale Anpassungen wie Schriftgröße oder Filter werden über CSS-Klassen auf der Seite angewendet, ohne den Widget-Host zu verändern.
+Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. The widget creates a host element with the ID `a11y-widget-root` at the end of `<body>` and renders its interface in an open shadow root. This keeps the widget's markup and styles separate from the page. Global adjustments such as font size or filters are applied to the page via CSS classes without modifying the widget host.
 
-## Projektstruktur
+## Project structure
 
 ```text
 .
-├── build.mjs, build-options.mjs, watch.mjs   # esbuild-Build und Watch-Modus
-├── test-server.js                            # lokaler Proxy-Testserver
-├── package.json, tsconfig.json               # Skripte und TypeScript-Konfiguration
+├── build.mjs, build-options.mjs, watch.mjs   # esbuild build and watch mode
+├── test-server.js                            # local proxy test server
+├── package.json, tsconfig.json               # scripts and TypeScript configuration
 ├── src/
-│   ├── index.ts                              # Einstiegspunkt des Bundles
+│   ├── index.ts                              # bundle entry point
 │   ├── core/                                 # config.ts, events.ts, language.ts, state.ts, storage.ts
 │   ├── features/                             # bionic-reading.ts, contrast.ts, dynamic-content.ts,
 │   │                                         # focus-mode.ts, motion-reduction.ts, page-outline.ts,
@@ -119,14 +119,14 @@ Einstellungen werden als JSON unter dem `localStorage`-Key `a11y-widget-state` g
 │   ├── styles/                               # fonts.ts, global.ts, widget.ts
 │   ├── types/                                # config.ts, features.ts, i18n.ts, index.ts, state.ts
 │   └── ui/                                   # controls.ts, panel.ts, tabs.ts, theme.ts, widget.ts
-├── dist/                                     # Build-Ausgabe: accessibility-widget.js, accessibility-widget.min.js
+├── dist/                                     # build output: accessibility-widget.js, accessibility-widget.min.js
 └── .github/workflows/                        # build.yml, sync-extension.yml
 ```
 
 ## Continuous Integration
 
-`.github/workflows/build.yml` prüft bei Push und Pull Request Typen, Build und Tests. `.github/workflows/sync-extension.yml` baut das minifizierte Build und überträgt es in die Browser-Erweiterung.
+`.github/workflows/build.yml` checks types, build, and tests on pushes and pull requests. `.github/workflows/sync-extension.yml` builds the minified bundle and transfers it to the browser extension.
 
-## Lizenz
+## License
 
 [MIT](LICENSE)

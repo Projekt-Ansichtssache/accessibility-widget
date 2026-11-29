@@ -1,4 +1,4 @@
-# Abhängigkeiten
+# Dependencies
 node_modules/
 
 # Logs
@@ -8,11 +8,11 @@ yarn-error.log*
 pnpm-debug.log*
 *.log
 
-# Lokale Systemdateien
+# Local system files
 .DS_Store
 Thumbs.db
 
-# Build-Ausgaben: Das minifizierte Artefakt wird bewusst versioniert, weil
-# CDN und Extension-Sync es direkt aus dem Repo nutzen.
+# Build output: The minified artifact is intentionally versioned because
+# the CDN and extension sync use it directly from the repository.
 dist/*
 !dist/accessibility-widget.min.js

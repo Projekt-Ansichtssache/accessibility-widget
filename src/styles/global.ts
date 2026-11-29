@@ -44,7 +44,7 @@ body.a11y-profile-motor ${EXCLUDE} :focus-visible {
 
 /* ── Profiles ──────────────────────────────────────────────── */
 
-/* Seitenfilter bleiben auf Seiteninhalte begrenzt. */
+/* Page filters remain limited to page content. */
 html.a11y-page-filter body > :not(#a11y-widget-root) {
   filter: ${pageFilter};
 }
