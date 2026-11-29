@@ -81,6 +81,8 @@ export function createPomodoro(
         interval = null;
         showNotice(phase === "focus" ? "focusFinished" : "breakFinished");
         phase = phase === "focus" ? "break" : "focus";
+        remaining = (phase === "focus" ? getState().pomodoroMinutes : getState().breakMinutes) * 60;
+        updateDisplay();
       }
     }, 1000);
   }

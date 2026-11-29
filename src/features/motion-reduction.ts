@@ -151,19 +151,9 @@ export function createMotionReduction(
     pausedCarousels.clear();
   }
 
-  function restore(): void {
-    pausedVideos.forEach((hadAutoplay, video) => {
-      if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
-    });
-    pausedVideos.clear();
-    mediaObserver?.disconnect();
-    mediaObserver = null;
-  }
-
   return {
     shouldReduceMotion,
     applyGlobal,
-    restore,
     pauseWithin,
     pauseAnimationsWithin,
     resume,

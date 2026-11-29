@@ -50,7 +50,6 @@ export function createWidget(
     t,
     save: saveState,
     motion,
-    globalStyles,
   };
 
   shadow.innerHTML = buildPanelMarkup(getState(), t);
@@ -198,10 +197,9 @@ export function createWidget(
       languageSelect.value = getState().language;
       host.lang = language();
       applyTranslations(shadow, language());
-      pomodoro.refreshText();
-      readingTime.refreshText();
       syncUI();
-      globalStyles.apply();
+      setDocumentLanguage(language());
+      refreshDynamicText();
       ctx.save();
     },
     onPresetApplied: (scrollTarget) => {
@@ -262,7 +260,9 @@ export function createWidget(
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Tab" || !panelOpen) return;
     const focusable = Array.from(
-      panel.querySelectorAll<HTMLElement>('button:not([disabled]), [tabindex="0"]'),
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
     );
     if (!focusable.length) return;
     const first = focusable[0];

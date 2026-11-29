@@ -60,10 +60,6 @@ export interface WidgetState {
   rulerHeight: number;
 }
 
-export type BooleanStateKey = {
-  [K in keyof WidgetState]: WidgetState[K] extends boolean ? K : never;
-}[keyof WidgetState];
-
 export type NumericStateKey = {
   [K in keyof WidgetState]: WidgetState[K] extends number ? K : never;
 }[keyof WidgetState];

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -34,6 +34,6 @@ test("German and English UI text is embedded at build time", () => {
   }
 });
 
-test("readable build is also available at the legacy root path", () => {
-  assert.equal(readFileSync(path.join(root, "accessibility-widget.js"), "utf8"), readable);
+test("generated bundles are not written back to the repository root", () => {
+  assert.equal(existsSync(path.join(root, "accessibility-widget.js")), false);
 });

@@ -12,7 +12,5 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 
-# Build output: The minified artifact is intentionally versioned because
-# the CDN and extension sync use it directly from the repository.
-dist/*
-!dist/accessibility-widget.min.js
+# Generated build output (reproducible via `npm run build`)
+dist/

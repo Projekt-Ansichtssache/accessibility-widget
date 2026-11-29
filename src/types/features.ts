@@ -1,13 +1,9 @@
-import type {
-  EffectiveLanguage,
-  WidgetState,
-} from "./state";
+import type { EffectiveLanguage, WidgetState } from "./state";
 import type { TranslationKey, TranslationParams } from "./i18n";
 
 export interface MotionController {
   shouldReduceMotion(): boolean;
   applyGlobal(): void;
-  restore(): void;
   pauseWithin(root: Node): void;
   pauseAnimationsWithin(root: Node): void;
   resume(): void;
@@ -15,7 +11,6 @@ export interface MotionController {
 
 export interface GlobalStyleController {
   apply(): void;
-  clear(): void;
 }
 
 export interface WidgetContext {
@@ -26,5 +21,4 @@ export interface WidgetContext {
   t(key: TranslationKey, params?: TranslationParams): string;
   save(): void;
   motion: MotionController;
-  globalStyles: GlobalStyleController;
 }

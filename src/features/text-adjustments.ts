@@ -1,7 +1,7 @@
 import { CONFIG } from "../core/config";
 import { createContrastAdjustments } from "./contrast";
 import { buildGlobalCSS } from "../styles/global";
-import { clearReadingFontStylesheet, updateReadingFontStylesheet } from "../styles/fonts";
+import { updateReadingFontStylesheet } from "../styles/fonts";
 import type { GlobalStyleController, MotionController, Translator, WidgetState } from "../types";
 
 interface OriginalTextStyle {
@@ -26,31 +26,6 @@ const CONTRAST_CLASSES = [
   "a11y-contrast-dark",
   "a11y-contrast-light",
   "a11y-contrast-high",
-];
-
-const ALL_GLOBAL_CLASSES = [
-  ...PROFILE_CLASSES,
-  ...CONTRAST_CLASSES,
-  "a11y-active",
-  "a11y-link-highlight",
-  "a11y-heading-highlight",
-  "a11y-focus-mode",
-  "a11y-grayscale",
-  "a11y-page-filter",
-  "a11y-reduce-distractions",
-  "a11y-hide-distractions",
-  "a11y-bionic",
-  "a11y-limit-width",
-  "a11y-highlight-paragraph",
-  "a11y-font-atkinson",
-  "a11y-font-lexend",
-  "a11y-font-opendyslexic",
-  "a11y-word-spacing",
-  "a11y-background-cream",
-  "a11y-background-lightblue",
-  "a11y-collapse-long",
-  "a11y-align-left",
-  "a11y-align-center",
 ];
 
 /** Applies all page-wide CSS adjustments and keeps the injected stylesheet in sync. */
@@ -222,17 +197,5 @@ export function createGlobalStyles(
     motion.applyGlobal();
   }
 
-  function clear(): void {
-    contrast.restore();
-    restoreTextStyles();
-    styleElement?.remove();
-    styleElement = null;
-    clearReadingFontStylesheet();
-    motion.restore();
-    document.documentElement.classList.remove(...ALL_GLOBAL_CLASSES);
-    document.body.classList.remove(...ALL_GLOBAL_CLASSES);
-    document.documentElement.classList.remove("a11y-large-cursor");
-  }
-
-  return { apply, clear };
+  return { apply };
 }

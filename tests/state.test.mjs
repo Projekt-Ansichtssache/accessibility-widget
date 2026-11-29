@@ -5,6 +5,11 @@ import test from "node:test";
 import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const storage = new Map();
+globalThis.localStorage = {
+  getItem: (key) => storage.get(key) ?? null,
+  setItem: (key, value) => storage.set(key, String(value)),
+};
 const bundled = await build({
   entryPoints: [path.join(root, "src", "core", "state.ts")],
   bundle: true,
@@ -14,7 +19,8 @@ const bundled = await build({
   logLevel: "silent",
 });
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
-const { normalizeState, migrateState } = await import(moduleUrl);
+const { normalizeState, migrateState, loadState, saveState, setSetting, resetState, getState } =
+  await import(moduleUrl);
 
 test("stored values are normalised with legacy defaults", () => {
   const state = normalizeState({ bogus: true, profile: "unknown", widgetTheme: "neon", rulerHeight: "abc" });
@@ -66,4 +72,20 @@ test("already-valid states are left untouched", () => {
   assert.equal(migrateState(state), false);
   assert.equal(state.textSize, 130);
   assert.equal(state.rulerHeight, 120);
+});
+
+test("settings survive a save and reload cycle", () => {
+  setSetting("textSize", 145);
+  setSetting("language", "en");
+  saveState();
+
+  const persisted = JSON.parse(storage.get("a11y-widget-state"));
+  assert.equal(persisted.textSize, 145);
+  assert.equal(persisted.language, "en");
+
+  resetState();
+  assert.equal(getState().textSize, 100);
+  loadState();
+  assert.equal(getState().textSize, 145);
+  assert.equal(getState().language, "en");
 });

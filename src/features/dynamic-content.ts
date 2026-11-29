@@ -34,7 +34,12 @@ export function createDynamicContent({
     }
 
     const next = target.closest(CONFIG.textSelectors);
-    if (!next || next.closest(`#${CONFIG.widgetId}`) || next === currentParagraph) return;
+    if (!next || next.closest(`#${CONFIG.widgetId}`)) {
+      currentParagraph?.removeAttribute("data-a11y-current-paragraph");
+      currentParagraph = null;
+      return;
+    }
+    if (next === currentParagraph) return;
     currentParagraph?.removeAttribute("data-a11y-current-paragraph");
     currentParagraph = next;
     currentParagraph.setAttribute("data-a11y-current-paragraph", "true");
