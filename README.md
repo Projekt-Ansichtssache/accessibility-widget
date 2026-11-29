@@ -5,6 +5,7 @@ A standalone, dependency-free accessibility widget for websites. It is implement
 ## Features
 
 - Accessibility profiles for vision, dyslexia, ADHD, motor, cognitive and epilepsy-related needs; the cognitive profile improves readability and reduces motion
+- Cognitive profile settings are available in the reading aids panel, including font, text size, spacing, alignment, line width and motion reduction
 - The vision profile increases readability with larger text, stronger contrast and clearer structure
 - Display adjustments including contrast modes, text size, line height, letter and word spacing, alignment, fonts and color themes
 - Reading aids such as reading progress, reading time, reading ruler, focus mask, magnifier, paragraph and heading highlighting
