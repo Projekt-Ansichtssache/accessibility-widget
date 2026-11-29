@@ -1,9 +1,30 @@
 const http = require("node:http");
+const { existsSync } = require("node:fs");
 const { readFile } = require("node:fs/promises");
+const path = require("node:path");
 const { URL } = require("node:url");
 
 const PORT = Number(process.env.PORT) || 4173;
-const WIDGET_PATH = require.resolve("./accessibility-widget.js");
+const WIDGET_BUILDS = [
+  {
+    urlPath: "/dist/accessibility-widget.js",
+    file: path.join(__dirname, "dist", "accessibility-widget.js"),
+  },
+  {
+    urlPath: "/dist/accessibility-widget.min.js",
+    file: path.join(__dirname, "dist", "accessibility-widget.min.js"),
+  },
+];
+const WIDGET = WIDGET_BUILDS.find((build) => existsSync(build.file));
+
+if (!WIDGET) {
+  console.error(
+    "Kein Widget-Build gefunden. Bitte zuerst 'npm run build' ausführen " +
+      "(oder 'npm run dev' starten), bevor der Testserver läuft.",
+  );
+  process.exit(1);
+}
+
 const PROXY_CONTROLS = `
 (function () {
   const enabledKey = "accessibility-widget-proxy-enabled";
@@ -155,7 +176,7 @@ function injectWidget(html, baseHref, proxyOrigin) {
   const withoutBase = withoutCsp.replace(/<base\b[^>]*>/gi, "");
   const base = `<base href="${escapeAttribute(baseHref)}">`;
   const script = [
-    `<script src="${escapeAttribute(proxyOrigin)}/accessibility-widget.js" defer></script>`,
+    `<script src="${escapeAttribute(proxyOrigin)}${WIDGET.urlPath}" defer></script>`,
     `<script src="${escapeAttribute(proxyOrigin)}/proxy-controls.js" defer></script>`,
   ].join("");
   const headStart = withoutBase.search(/<head\b[^>]*>/i);
@@ -217,8 +238,8 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "GET" && requestUrl.pathname === "/accessibility-widget.js") {
-    const widget = await readFile(WIDGET_PATH);
+  if (request.method === "GET" && requestUrl.pathname === WIDGET.urlPath) {
+    const widget = await readFile(WIDGET.file);
     response.writeHead(200, {
       "content-type": "application/javascript; charset=utf-8",
       "cache-control": "no-store",
@@ -257,7 +278,7 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "GET" && savedTarget && requestUrl.pathname !== "/accessibility-widget.js") {
+  if (request.method === "GET" && savedTarget && requestUrl.pathname !== WIDGET.urlPath) {
     try {
       const target = new URL(requestUrl.pathname + requestUrl.search, savedTarget);
       await proxyPage(request, response, target, proxyOrigin, false);
@@ -272,4 +293,5 @@ const server = http.createServer(async (request, response) => {
 
 server.listen(PORT, () => {
   console.log(`Testserver läuft auf http://localhost:${PORT}`);
+  console.log(`Verwendeter Widget-Build: ${WIDGET.urlPath}`);
 });

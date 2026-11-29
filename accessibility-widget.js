@@ -1,486 +1,584 @@
-/**
- * Accessibility Widget by Projekt-Ansichtssache
- * Renders a floating a11y panel in a Shadow DOM with global CSS injection.
- * All preferences are persisted in localStorage.
- */
-(function () {
-  "use strict";
-
-  const CONFIG = {
-    storageKey: "a11y-widget-state",
-    widgetId: "a11y-widget-root",
-    textSelectors: "p, li, blockquote, figcaption, td, th",
-    visionPreset: {
-      textSize: 150,
-      lineHeight: 130,
-      letterSpacing: 105,
-      contrast: "high",
-      linkHighlight: true,
-      headingHighlight: true,
-      readingFont: "atkinson",
-      constrainLineWidth: true,
-    },
-    adhsPreset: {
-      focusMode: true,
-      readingRuler: true,
-      reduceDistractions: true,
-      hideDistractions: false,
-      bionicReading: false,
-      lineHeight: 130,
-      letterSpacing: 100,
-      wordSpacing: 100,
-      textAlign: "left",
-      highlightParagraph: false,
-      highlightSentence: false,
-      readingProgress: true,
-      readingTime: false,
-      summaryMode: false,
-      collapseLongParagraphs: false,
-      constrainLineWidth: false,
-      readingFont: "system",
-      pomodoroEnabled: false,
-      rulerHeight: 100,
-      colorTheme: "normal",
-      reducedSaturation: false,
-      grayscale: false,
-      calmNotifications: true,
-    },
-    dyslexiePreset: {
-      readingFont: "opendyslexic",
-      textSize: 110,
-      lineHeight: 120,
-      letterSpacing: 110,
-      wordSpacing: 105,
-      textAlign: "left",
-      readingRuler: true,
-      focusMode: false,
-      constrainLineWidth: false,
-      colorTheme: "cream",
-    },
-    kognitivPreset: {
-      readingFont: "atkinson",
-      textSize: 110,
-      lineHeight: 130,
-      letterSpacing: 105,
-      wordSpacing: 105,
-      textAlign: "left",
-      constrainLineWidth: true,
-      reduceDistractions: true,
-      calmNotifications: true,
-    },
+"use strict";
+(() => {
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
   };
-
-  const STORAGE_KEY = CONFIG.storageKey;
-  const WIDGET_ID = CONFIG.widgetId;
-  const motionPausedVideos = new Map();
-  let mediaObserver = null;
-
-  const translations = {
-    en: {
-      "Barrierefreiheits-Einstellungen öffnen": "Open accessibility settings",
-      "Barrierefreiheits-Einstellungen schließen": "Close accessibility settings",
-      "Barrierefreiheits-Einstellungen": "Accessibility settings",
-      "Barrierefreiheits-Widget": "Accessibility widget",
-      "Einstellungen": "Settings",
-      "Panel schließen": "Close panel",
-      "Schließen": "Close",
-      "Einstellungs-Kategorien": "Settings categories",
-      "Profile": "Profiles",
-      "Darstellung": "Display",
-      "Lesehilfen": "Reading aids",
-      "Vorlagen": "Presets",
-      "Sprache": "Language",
-      "Darstellung des Widgets": "Widget appearance",
-      "Kognitive Einstellungen": "Cognitive settings",
-      "Automatisch": "Automatic",
-      "Deutsch": "German",
-      "English": "English",
-      "Sehbehinderung": "Visual impairment",
-      "Profil Sehbehinderung aktivieren": "Enable visual impairment profile",
-      "Dyslexie": "Dyslexia",
-      "Profil Dyslexie aktivieren": "Enable dyslexia profile",
-      "ADHS-Modus": "ADHD mode",
-      "ADHS-Modus aktivieren": "Enable ADHD mode",
-      "Motorik": "Motor skills",
-      "Profil Motorik aktivieren": "Enable motor skills profile",
-      "Kognitiv": "Cognitive",
-      "Profil Kognitiv aktivieren": "Enable cognitive profile",
-      "Epilepsie": "Epilepsy",
-      "Profil Epilepsie aktivieren": "Enable epilepsy profile",
-      "Kontrast": "Contrast",
-      "Normal": "Normal",
-      "Dunkel": "Dark",
-      "Hell": "Light",
-      "Hoher Kontrast": "High contrast",
-      "Textgröße": "Text size",
-      "Textgröße verkleinern": "Decrease text size",
-      "Textgröße vergrößern": "Increase text size",
-      "Textgröße zurücksetzen": "Reset text size",
-      "Zurücksetzen": "Reset",
-      "Zeilenabstand": "Line height",
-      "Zeilenabstand verkleinern": "Decrease line height",
-      "Zeilenabstand vergrößern": "Increase line height",
-      "Zeilenabstand zurücksetzen": "Reset line height",
-      "Buchstabenabstand": "Letter spacing",
-      "Buchstabenabstand verkleinern": "Decrease letter spacing",
-      "Buchstabenabstand vergrößern": "Increase letter spacing",
-      "Buchstabenabstand zurücksetzen": "Reset letter spacing",
-      "Textausrichtung": "Text alignment",
-      "Standard": "Default",
-      "Links": "Left",
-      "Zentriert": "Centered",
-      "Allgemeine Lesehilfen": "General reading aids",
-      "Lesefortschritt": "Reading progress",
-      "Lesefortschritt anzeigen": "Show reading progress",
-      "Lesezeit anzeigen": "Show reading time",
-      "Geschätzte Lesezeit anzeigen": "Show estimated reading time",
-      "Geschätzte Lesezeit": "Estimated reading time",
-      "Wird berechnet": "Calculating",
-      "Leselineal": "Reading ruler",
-      "Leselineal aktivieren": "Enable reading ruler",
-      "Bewegung der Leseleiste": "Reading ruler movement",
-      "Zeilenweise einrasten": "Snap to lines",
-      "Mauszeiger folgen": "Follow pointer",
-      "Links hervorheben": "Highlight links",
-      "Hebt Links farblich und durch eine stärkere Schrift hervor.": "Highlights links with color and stronger text.",
-      "Überschriften markieren": "Mark headings",
-      "Überschriften hervorheben": "Highlight headings",
-      "Graustufen": "Grayscale",
-      "Graustufen aktivieren": "Enable grayscale",
-      "Leselupe": "Reading magnifier",
-      "Leselupe aktivieren": "Enable reading magnifier",
-      "Vorlesen": "Read aloud",
-      "Markierten Text oder Abschnitt vorlesen": "Read aloud selected text or section",
-      "Vorlesen pausieren": "Pause reading",
-      "Pause": "Pause",
-      "Vorlesen beenden": "Stop reading",
-      "Stopp": "Stop",
-      "Sprechtempo": "Speech rate",
-      "Schriftgröße": "Font size",
-      "Schriftgröße für Sehbehinderung": "Font size for visual impairment",
-      "Zeilenabstand für Sehbehinderung": "Line height for visual impairment",
-      "Buchstabenabstand für Sehbehinderung": "Letter spacing for visual impairment",
-      "Leseschrift": "Reading font",
-      "Leseschrift für kognitive Unterstützung": "Reading font for cognitive support",
-      "Zeilenabstand für kognitive Unterstützung": "Line height for cognitive support",
-      "Buchstabenabstand für kognitive Unterstützung": "Letter spacing for cognitive support",
-      "Wortabstand für kognitive Unterstützung": "Word spacing for cognitive support",
-      "Schriftgröße für kognitive Unterstützung": "Font size for cognitive support",
-      "Textbreite für kognitive Unterstützung begrenzen": "Limit text width for cognitive support",
-      "Animationen und Autoplay für kognitive Unterstützung stoppen": "Stop animations and autoplay for cognitive support",
-      "Textausrichtung für kognitive Unterstützung": "Text alignment for cognitive support",
-      "Leseschrift für Sehbehinderung": "Reading font for visual impairment",
-      "Dyslexie-Leseschrift": "Dyslexia reading font",
-      "System": "System",
-      "Wortabstand": "Word spacing",
-      "Lange Textzeilen begrenzen": "Limit long text lines",
-      "Hintergrundfarbe": "Background color",
-      "Creme": "Cream",
-      "Hellblau": "Light blue",
-      "Dyslexie-Einstellungen": "Dyslexia settings",
-      "Orientierung": "Orientation",
-      "Fokusmaske": "Focus mask",
-      "Fokusmaske aktivieren": "Enable focus mask",
-      "Höhe der Lesemaske": "Focus mask height",
-      "Ablenkungen": "Distractions",
-      "Animationen und Autoplay stoppen": "Stop animations and autoplay",
-      "Banner und Seitenleisten ausblenden": "Hide banners and sidebars",
-      "Lesen": "Reading",
-      "Bionic Reading": "Bionic Reading",
-      "Bionic Reading aktivieren": "Enable Bionic Reading",
-      "Textbreite auf 60 Zeichen begrenzen": "Limit text width to 60 characters",
-      "Textbreite begrenzen": "Limit text width",
-      "Aktuellen Absatz hervorheben": "Highlight current paragraph",
-      "Satz beim Vorlesen hervorheben": "Highlight sentence while reading",
-      "Satz hervorheben": "Highlight sentence",
-      "Lesezeit und Fokus-Timer": "Reading time and focus timer",
-      "Fokus-Timer einschalten": "Enable focus timer",
-      "Fokus (Min.)": "Focus (min)",
-      "Pause (Min.)": "Break (min)",
-      "Fokusdauer in Minuten": "Focus duration in minutes",
-      "Pausendauer in Minuten": "Break duration in minutes",
-      "Start": "Start",
-      "Zurücksetzen": "Reset",
-      "Hinweis schließen": "Close notice",
-      "Sanften Ton am Timerende": "Play a gentle sound when timer ends",
-      "Timer-Ton aktivieren": "Enable timer sound",
-      "Kurzfassung und Struktur": "Summary and structure",
-      "Inhaltsverzeichnis anzeigen": "Show table of contents",
-      "Lange Absätze einklappbar machen": "Make long paragraphs collapsible",
-      "Ruhige Darstellung": "Calm appearance",
-      "Farbschema": "Color scheme",
-      "Gedämpft": "Muted",
-      "Sepia": "Sepia",
-      "Farbsättigung reduzieren": "Reduce color saturation",
-      "Hinweise dezent anzeigen": "Show notices discreetly",
-      "Dezente Hinweise aktivieren": "Enable discreet notices",
-      "Alles zurücksetzen": "Reset everything",
-      "Ausschnitt unter dem Zeiger · 2×": "Section beneath pointer · 2×",
-      "Lesefortschritt 0%": "Reading progress 0%",
-      "Lesefortschritt ${percent}%": "Reading progress ${percent}%",
-      "Gespeichert": "Saved",
-      "Speichern nicht möglich": "Unable to save",
-      "Vorlesen wird von diesem Browser nicht unterstützt.": "Reading aloud is not supported by this browser.",
-      "Vorlesen fortgesetzt.": "Reading resumed.",
-      "Kein lesbarer Text gefunden.": "No readable text found.",
-      "Vorlesen beendet.": "Reading finished.",
-      "Vorlesen konnte nicht gestartet werden.": "Reading could not be started.",
-      "Vorlesen läuft.": "Reading is in progress.",
-      "Vorlesen pausiert.": "Reading paused.",
-      "Vorlesen gestoppt.": "Reading stopped.",
-      "Fokuszeit beendet. Zeit für eine Pause.": "Focus time finished. Time for a break.",
-      "Pause beendet. Du kannst weiterarbeiten.": "Break finished. You can continue working.",
-      "Fokus": "Focus",
-      "Pause": "Break"
+  var __commonJS = (cb, mod) => function __require() {
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
     }
   };
 
-  function detectLanguage() {
-    if (state.language === "de") return "de";
-    if (state.language === "en") return "en";
+  // src/core/config.ts
+  var CONFIG, DEFAULTS, STEPPERS, PROFILE_IDS;
+  var init_config = __esm({
+    "src/core/config.ts"() {
+      "use strict";
+      CONFIG = {
+        storageKey: "a11y-widget-state",
+        widgetId: "a11y-widget-root",
+        textSelectors: "p, li, blockquote, figcaption, td, th"
+      };
+      DEFAULTS = {
+        language: "auto",
+        widgetTheme: "system",
+        profile: null,
+        contrast: "normal",
+        textSize: 100,
+        lineHeight: 100,
+        letterSpacing: 100,
+        textAlign: "standard",
+        linkHighlight: false,
+        headingHighlight: false,
+        focusMode: false,
+        reduceDistractions: false,
+        hideDistractions: false,
+        bionicReading: false,
+        wordSpacing: 100,
+        readingFont: "system",
+        constrainLineWidth: false,
+        highlightParagraph: false,
+        highlightSentence: false,
+        grayscale: false,
+        readingRuler: false,
+        rulerMovement: "snap",
+        readingProgress: false,
+        readingMagnifier: false,
+        speechRate: 1,
+        readingTime: false,
+        pomodoroEnabled: false,
+        pomodoroMinutes: 25,
+        breakMinutes: 5,
+        timerSound: false,
+        summaryMode: false,
+        collapseLongParagraphs: false,
+        colorTheme: "normal",
+        reducedSaturation: false,
+        calmNotifications: true,
+        rulerHeight: 100
+      };
+      STEPPERS = {
+        textSize: { step: 10, min: 60, max: 400 },
+        lineHeight: { step: 10, min: 60, max: 200 },
+        letterSpacing: { step: 5, min: 50, max: 200 }
+      };
+      PROFILE_IDS = [
+        "vision",
+        "dyslexie",
+        "adhs",
+        "motor",
+        "kognitiv",
+        "epilepsie"
+      ];
+    }
+  });
+
+  // src/core/events.ts
+  function onMotionPreferenceChange(handler) {
+    window.addEventListener(MOTION_PREFERENCE_EVENT, handler);
+  }
+  function dispatchMotionPreferenceChange() {
+    window.dispatchEvent(new Event(MOTION_PREFERENCE_EVENT));
+  }
+  var MOTION_PREFERENCE_EVENT;
+  var init_events = __esm({
+    "src/core/events.ts"() {
+      "use strict";
+      MOTION_PREFERENCE_EVENT = "a11y-motion-preference-change";
+    }
+  });
+
+  // src/core/language.ts
+  function detectLanguage(language) {
+    if (language === "de" || language === "en") return language;
     const browserLanguages = navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const value of browserLanguages || []) {
-      const language = String(value || "").toLowerCase();
-      if (language.startsWith("de")) return "de";
-      if (language.startsWith("en")) return "en";
+      const current = String(value || "").toLowerCase();
+      if (current.startsWith("de")) return "de";
+      if (current.startsWith("en")) return "en";
     }
     return "de";
   }
-
-  function translate(key) {
-    const language = detectLanguage();
-    return language === "en" ? (translations.en[key] || key) : key;
+  function setDocumentLanguage(language) {
+    document.documentElement.lang = language;
   }
+  var init_language = __esm({
+    "src/core/language.ts"() {
+      "use strict";
+    }
+  });
 
-  function applyTranslations(root) {
-    const language = detectLanguage();
-    const english = translations.en;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const textNodes = [];
-    while (walker.nextNode()) textNodes.push(walker.currentNode);
-
-    textNodes.forEach((node) => {
-      const text = node.textContent.trim();
-      if (!text) return;
-      if (language === "en") {
-        node.textContent = english[text] || text;
-      } else {
-        const germanKey = Object.keys(english).find((key) => english[key] === text);
-        if (germanKey) node.textContent = germanKey;
-      }
-    });
-
-    root.querySelectorAll("[aria-label], [title], [aria-valuetext]").forEach((element) => {
-      ["aria-label", "title", "aria-valuetext"].forEach((attribute) => {
-        const value = element.getAttribute(attribute);
-        if (!value) return;
-        if (language === "en") element.setAttribute(attribute, english[value] || value);
-        else {
-          const germanKey = Object.keys(english).find((key) => english[key] === value);
-          if (germanKey) element.setAttribute(attribute, germanKey);
-        }
-      });
-    });
-  }
-
-  // ── Default State ──────────────────────────────────────────────────
-  const defaults = {
-    language: "auto",
-    widgetTheme: "system",
-    profile: null,
-    contrast: "normal",
-    textSize: 100,
-    lineHeight: 100,
-    letterSpacing: 100,
-    textAlign: "standard",
-    linkHighlight: false,
-    headingHighlight: false,
-    focusMode: false,
-    reduceDistractions: false,
-    hideDistractions: false,
-    bionicReading: false,
-    wordSpacing: 100,
-    readingFont: "system",
-    constrainLineWidth: false,
-    highlightParagraph: false,
-    highlightSentence: false,
-    grayscale: false,
-    readingRuler: false,
-    rulerMovement: "snap",
-    readingProgress: false,
-    readingMagnifier: false,
-    speechRate: 1,
-    readingTime: false,
-    pomodoroEnabled: false,
-    pomodoroMinutes: 25,
-    breakMinutes: 5,
-    timerSound: false,
-    summaryMode: false,
-    collapseLongParagraphs: false,
-    colorTheme: "normal",
-    reducedSaturation: false,
-    calmNotifications: true,
-    rulerHeight: 100,
-  };
-
-  let state = { ...defaults };
-
-  function loadState() {
+  // src/core/storage.ts
+  function readStoredState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        state = { ...defaults, ...JSON.parse(raw) };
-        let migrated = false;
-        if (!["system", "light", "dark"].includes(state.widgetTheme)) {
-          state.widgetTheme = defaults.widgetTheme;
-          migrated = true;
+      const raw = localStorage.getItem(CONFIG.storageKey);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+  function writeStoredState(state2) {
+    try {
+      localStorage.setItem(CONFIG.storageKey, JSON.stringify(state2));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  var init_storage = __esm({
+    "src/core/storage.ts"() {
+      "use strict";
+      init_config();
+    }
+  });
+
+  // src/presets/accessibility.ts
+  var PROFILE_PRESETS, PREVIOUS_DYSLEXIA_PRESETS;
+  var init_accessibility = __esm({
+    "src/presets/accessibility.ts"() {
+      "use strict";
+      PROFILE_PRESETS = {
+        vision: {
+          textSize: 150,
+          lineHeight: 130,
+          letterSpacing: 105,
+          contrast: "high",
+          linkHighlight: true,
+          headingHighlight: true,
+          readingFont: "atkinson",
+          constrainLineWidth: true
+        },
+        adhs: {
+          focusMode: true,
+          readingRuler: true,
+          reduceDistractions: true,
+          hideDistractions: false,
+          bionicReading: false,
+          lineHeight: 130,
+          letterSpacing: 100,
+          wordSpacing: 100,
+          textAlign: "left",
+          highlightParagraph: false,
+          highlightSentence: false,
+          readingProgress: true,
+          readingTime: false,
+          summaryMode: false,
+          collapseLongParagraphs: false,
+          constrainLineWidth: false,
+          readingFont: "system",
+          pomodoroEnabled: false,
+          rulerHeight: 100,
+          colorTheme: "normal",
+          reducedSaturation: false,
+          grayscale: false,
+          calmNotifications: true
+        },
+        dyslexie: {
+          readingFont: "opendyslexic",
+          textSize: 110,
+          lineHeight: 120,
+          letterSpacing: 110,
+          wordSpacing: 105,
+          textAlign: "left",
+          readingRuler: true,
+          focusMode: false,
+          constrainLineWidth: false,
+          colorTheme: "cream"
+        },
+        kognitiv: {
+          readingFont: "atkinson",
+          textSize: 110,
+          lineHeight: 130,
+          letterSpacing: 105,
+          wordSpacing: 105,
+          textAlign: "left",
+          constrainLineWidth: true,
+          reduceDistractions: true,
+          calmNotifications: true
         }
-        const storedRulerHeight = Number(state.rulerHeight);
-        if (!Number.isFinite(storedRulerHeight)) {
-          state.rulerHeight = defaults.rulerHeight;
-          migrated = true;
-        } else if (storedRulerHeight < 60 || storedRulerHeight > 240) {
-          // Older versions allowed very thin bands; a nearly invisible band
-          // combined with the focus mask made the page look blank.
-          state.rulerHeight = Math.min(240, Math.max(60, storedRulerHeight));
-          migrated = true;
+      };
+      PREVIOUS_DYSLEXIA_PRESETS = [
+        {
+          textSize: 120,
+          lineHeight: 170,
+          letterSpacing: 160,
+          wordSpacing: 150,
+          constrainLineWidth: false
+        },
+        {
+          textSize: 115,
+          lineHeight: 150,
+          letterSpacing: 115,
+          wordSpacing: 110,
+          constrainLineWidth: true
         }
-        if (state.profile === "adhs" && state.colorTheme === "soft") {
-          state.colorTheme = defaults.colorTheme;
-          migrated = true;
+      ];
+    }
+  });
+
+  // src/core/state.ts
+  function oneOf(value, allowed, fallback) {
+    return typeof value === "string" && allowed.includes(value) ? value : fallback;
+  }
+  function nullableOneOf(value, allowed) {
+    return typeof value === "string" && allowed.includes(value) ? value : null;
+  }
+  function numberValue(value, fallback) {
+    if (typeof value === "number" && Number.isFinite(value)) return value;
+    if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+      return Number(value);
+    }
+    return fallback;
+  }
+  function booleanValue(value, fallback) {
+    return typeof value === "boolean" ? value : fallback;
+  }
+  function normalizeState(raw) {
+    const source = typeof raw === "object" && raw !== null ? raw : {};
+    return {
+      language: oneOf(source.language, ["auto", "de", "en"], DEFAULTS.language),
+      widgetTheme: oneOf(source.widgetTheme, ["system", "light", "dark"], DEFAULTS.widgetTheme),
+      profile: nullableOneOf(source.profile, PROFILE_IDS),
+      contrast: oneOf(source.contrast, ["normal", "dark", "light", "high"], DEFAULTS.contrast),
+      textSize: numberValue(source.textSize, DEFAULTS.textSize),
+      lineHeight: numberValue(source.lineHeight, DEFAULTS.lineHeight),
+      letterSpacing: numberValue(source.letterSpacing, DEFAULTS.letterSpacing),
+      textAlign: oneOf(source.textAlign, ["standard", "left", "center"], DEFAULTS.textAlign),
+      linkHighlight: booleanValue(source.linkHighlight, DEFAULTS.linkHighlight),
+      headingHighlight: booleanValue(source.headingHighlight, DEFAULTS.headingHighlight),
+      focusMode: booleanValue(source.focusMode, DEFAULTS.focusMode),
+      reduceDistractions: booleanValue(source.reduceDistractions, DEFAULTS.reduceDistractions),
+      hideDistractions: booleanValue(source.hideDistractions, DEFAULTS.hideDistractions),
+      bionicReading: booleanValue(source.bionicReading, DEFAULTS.bionicReading),
+      wordSpacing: numberValue(source.wordSpacing, DEFAULTS.wordSpacing),
+      readingFont: oneOf(
+        source.readingFont,
+        ["system", "atkinson", "lexend", "opendyslexic"],
+        DEFAULTS.readingFont
+      ),
+      constrainLineWidth: booleanValue(source.constrainLineWidth, DEFAULTS.constrainLineWidth),
+      highlightParagraph: booleanValue(source.highlightParagraph, DEFAULTS.highlightParagraph),
+      highlightSentence: booleanValue(source.highlightSentence, DEFAULTS.highlightSentence),
+      grayscale: booleanValue(source.grayscale, DEFAULTS.grayscale),
+      readingRuler: booleanValue(source.readingRuler, DEFAULTS.readingRuler),
+      rulerMovement: oneOf(source.rulerMovement, ["snap", "pointer"], DEFAULTS.rulerMovement),
+      readingProgress: booleanValue(source.readingProgress, DEFAULTS.readingProgress),
+      readingMagnifier: booleanValue(source.readingMagnifier, DEFAULTS.readingMagnifier),
+      speechRate: numberValue(source.speechRate, DEFAULTS.speechRate),
+      readingTime: booleanValue(source.readingTime, DEFAULTS.readingTime),
+      pomodoroEnabled: booleanValue(source.pomodoroEnabled, DEFAULTS.pomodoroEnabled),
+      pomodoroMinutes: numberValue(source.pomodoroMinutes, DEFAULTS.pomodoroMinutes),
+      breakMinutes: numberValue(source.breakMinutes, DEFAULTS.breakMinutes),
+      timerSound: booleanValue(source.timerSound, DEFAULTS.timerSound),
+      summaryMode: booleanValue(source.summaryMode, DEFAULTS.summaryMode),
+      collapseLongParagraphs: booleanValue(
+        source.collapseLongParagraphs,
+        DEFAULTS.collapseLongParagraphs
+      ),
+      colorTheme: oneOf(
+        source.colorTheme,
+        ["normal", "soft", "sepia", "dark", "cream", "lightblue"],
+        DEFAULTS.colorTheme
+      ),
+      reducedSaturation: booleanValue(source.reducedSaturation, DEFAULTS.reducedSaturation),
+      calmNotifications: booleanValue(source.calmNotifications, DEFAULTS.calmNotifications),
+      rulerHeight: numberValue(source.rulerHeight, DEFAULTS.rulerHeight)
+    };
+  }
+  function migrateState(current) {
+    let migrated = false;
+    if (current.rulerHeight < 60 || current.rulerHeight > 240) {
+      current.rulerHeight = Math.min(240, Math.max(60, current.rulerHeight));
+      migrated = true;
+    }
+    if (current.profile === "adhs" && current.colorTheme === "soft") {
+      current.colorTheme = DEFAULTS.colorTheme;
+      migrated = true;
+    }
+    if (current.profile === "adhs" && current.focusMode && !current.readingRuler) {
+      current.readingRuler = true;
+      migrated = true;
+    }
+    if (current.profile === "dyslexie") {
+      const usesDefaultTypography = current.readingFont === DEFAULTS.readingFont && current.textSize === DEFAULTS.textSize && current.lineHeight === DEFAULTS.lineHeight && current.letterSpacing === DEFAULTS.letterSpacing && current.wordSpacing === DEFAULTS.wordSpacing;
+      const usesPreviousPreset = PREVIOUS_DYSLEXIA_PRESETS.some(
+        (preset) => Object.entries(preset).every(
+          ([key, value]) => current[key] === value
+        )
+      );
+      if (usesDefaultTypography || usesPreviousPreset) {
+        Object.assign(current, PROFILE_PRESETS.dyslexie);
+        migrated = true;
+      }
+    }
+    return migrated;
+  }
+  function getState() {
+    return state;
+  }
+  function setSetting(key, value) {
+    state[key] = value;
+  }
+  function setValidatedSetting(key, value) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key)) return;
+    const field = key;
+    const current = state[field];
+    if (typeof current === "number" && typeof value === "number" && Number.isFinite(value)) {
+      Object.assign(state, { [field]: value });
+    } else if (typeof current === "string" && typeof value === "string") {
+      Object.assign(state, { [field]: value });
+    }
+  }
+  function toggleBooleanSetting(key) {
+    if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key)) return;
+    const field = key;
+    if (typeof state[field] !== "boolean") return;
+    Object.assign(state, { [field]: !state[field] });
+  }
+  function loadState() {
+    const stored = readStoredState();
+    if (stored === null) return;
+    state = normalizeState(stored);
+    if (migrateState(state)) writeStoredState(state);
+  }
+  function setSaveStatusHandler(handler) {
+    saveStatusHandler = handler;
+  }
+  function saveState() {
+    const success = writeStoredState(state);
+    saveStatusHandler?.(success);
+  }
+  function resetState() {
+    state = { ...DEFAULTS };
+  }
+  var state, saveStatusHandler;
+  var init_state = __esm({
+    "src/core/state.ts"() {
+      "use strict";
+      init_config();
+      init_storage();
+      init_accessibility();
+      state = { ...DEFAULTS };
+      saveStatusHandler = null;
+    }
+  });
+
+  // src/features/motion-reduction.ts
+  function getAnimationTarget(animation) {
+    const effect = animation.effect;
+    if (!effect || !("target" in effect)) return null;
+    return effect.target instanceof Element ? effect.target : null;
+  }
+  function createMotionReduction(getState2, getHost) {
+    const pausedVideos = /* @__PURE__ */ new Map();
+    const pausedAnimations = /* @__PURE__ */ new Set();
+    const pausedCarousels = /* @__PURE__ */ new Map();
+    let mediaObserver = null;
+    function shouldReduceMotion() {
+      const prefersReducedMotion = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      return getState2().profile === "epilepsie" || getState2().reduceDistractions || prefersReducedMotion;
+    }
+    function updateWidgetMotionState() {
+      getHost()?.toggleAttribute("data-reduced-motion", shouldReduceMotion());
+    }
+    function elementsMatching2(root, selector) {
+      const elements = [];
+      if (root instanceof Element && root.matches(selector)) elements.push(root);
+      const parent = root;
+      if (typeof parent.querySelectorAll === "function") {
+        elements.push(...parent.querySelectorAll(selector));
+      }
+      return elements;
+    }
+    function pauseAutoplayMedia(root = document) {
+      if (!shouldReduceMotion()) {
+        pausedVideos.forEach((hadAutoplay, video) => {
+          if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
+        });
+        pausedVideos.clear();
+        return;
+      }
+      elementsMatching2(root, "video[autoplay]").forEach((element) => {
+        if (!(element instanceof HTMLVideoElement)) return;
+        if (!pausedVideos.has(element)) pausedVideos.set(element, element.hasAttribute("autoplay"));
+        element.pause();
+        element.removeAttribute("autoplay");
+      });
+    }
+    function updateMediaObserver() {
+      if (!shouldReduceMotion()) {
+        mediaObserver?.disconnect();
+        mediaObserver = null;
+        return;
+      }
+      if (mediaObserver) return;
+      mediaObserver = new MutationObserver((records) => {
+        if (!shouldReduceMotion()) return;
+        records.forEach(
+          (record) => record.addedNodes.forEach((node) => {
+            if (node.nodeType === Node.ELEMENT_NODE) pauseAutoplayMedia(node);
+          })
+        );
+      });
+      mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
+    }
+    function applyGlobal() {
+      updateWidgetMotionState();
+      pauseAutoplayMedia();
+      updateMediaObserver();
+    }
+    function pauseWithin(root) {
+      pauseAutoplayMedia(root);
+    }
+    function pauseAnimationsWithin(root) {
+      elementsMatching2(root, CAROUSEL_SELECTOR).forEach((element) => {
+        const swiper = element.swiper;
+        if (swiper?.autoplay?.running && !pausedCarousels.has(element)) {
+          swiper.autoplay.stop?.();
+          pausedCarousels.set(element, () => swiper.autoplay?.start?.());
         }
-        if (state.profile === "adhs" && state.focusMode && !state.readingRuler) {
-          state.readingRuler = true;
-          migrated = true;
-        }
-        if (state.profile === "dyslexie" && state.readingFont === defaults.readingFont && state.textSize === defaults.textSize && state.lineHeight === defaults.lineHeight && state.letterSpacing === defaults.letterSpacing && state.wordSpacing === defaults.wordSpacing) {
-          Object.assign(state, CONFIG.dyslexiePreset);
-          migrated = true;
-        }
-        if (state.profile === "dyslexie") {
-          const previousPresets = [
-            { textSize: 120, lineHeight: 170, letterSpacing: 160, wordSpacing: 150, constrainLineWidth: false },
-            { textSize: 115, lineHeight: 150, letterSpacing: 115, wordSpacing: 110, constrainLineWidth: true },
-          ];
-          const usesPreviousPreset = previousPresets.some((previousPreset) =>
-            Object.entries(previousPreset).every(([key, value]) => state[key] === value)
-          );
-          if (usesPreviousPreset) {
-            Object.assign(state, CONFIG.dyslexiePreset);
-            migrated = true;
+        const jquery = window.jQuery;
+        if (jquery?.fn?.slick && jquery(element).hasClass("slick-initialized") && !pausedCarousels.has(element)) {
+          const slider = jquery(element).slick("getSlick");
+          if (slider?.slickPause) {
+            slider.slickPause();
+            pausedCarousels.set(element, () => slider.slickPlay?.());
           }
         }
-        if (state.profile && !["vision", "dyslexie", "adhs", "motor", "kognitiv", "epilepsie"].includes(state.profile)) {
-          state.profile = null;
-          migrated = true;
+      });
+      if (!document.getAnimations) return;
+      document.getAnimations().forEach((animation) => {
+        const target = getAnimationTarget(animation);
+        const insideRoot = target !== null && (root === document || target === root || root.contains && root.contains(target));
+        if (insideRoot && animation.playState === "running") {
+          animation.pause();
+          pausedAnimations.add(animation);
         }
-        if (migrated) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
-      }
-    } catch (_) { /* ignore */ }
-  }
-
-  function saveState() {
-    const status = document.getElementById(WIDGET_ID)?.shadowRoot?.getElementById("save-status");
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      if (status) {
-        status.textContent = translate("Gespeichert");
-        status.classList.remove("error");
-        status.classList.add("visible");
-      }
-    } catch (_) {
-      if (status) {
-        status.textContent = translate("Speichern nicht möglich");
-        status.classList.add("visible", "error");
-      }
+      });
     }
-  }
-
-  // ── Global CSS Injection ───────────────────────────────────────────
-  let styleEl = null;
-  let readingFontStyleEl = null;
-
-  function updateReadingFontStylesheet() {
-    if (state.readingFont === "opendyslexic") {
-      if (readingFontStyleEl?.tagName !== "STYLE") {
-        if (readingFontStyleEl) readingFontStyleEl.remove();
-        readingFontStyleEl = document.createElement("style");
-        readingFontStyleEl.id = "a11y-reading-fonts";
-        document.head.appendChild(readingFontStyleEl);
-      }
-      readingFontStyleEl.textContent = `
-        @font-face {
-          font-family: "OpenDyslexic";
-          src: url("https://raw.githubusercontent.com/antijingoist/opendyslexic/master/compiled/OpenDyslexic-Regular.woff2") format("woff2");
-          font-style: normal;
-          font-weight: 400;
-          font-display: swap;
-        }
-        @font-face {
-          font-family: "OpenDyslexic";
-          src: url("https://raw.githubusercontent.com/antijingoist/opendyslexic/master/compiled/OpenDyslexic-Bold.woff2") format("woff2");
-          font-style: normal;
-          font-weight: 700;
-          font-display: swap;
-        }
-      `;
-      return;
+    function resume() {
+      if (shouldReduceMotion()) return;
+      pausedAnimations.forEach((animation) => {
+        if (animation.playState === "paused") animation.play();
+      });
+      pausedAnimations.clear();
+      pausedCarousels.forEach((resumeCarousel) => resumeCarousel());
+      pausedCarousels.clear();
     }
-
-    const fontUrls = {
-      atkinson: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap",
-      lexend: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap",
+    function restore() {
+      pausedVideos.forEach((hadAutoplay, video) => {
+        if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
+      });
+      pausedVideos.clear();
+      mediaObserver?.disconnect();
+      mediaObserver = null;
+    }
+    return {
+      shouldReduceMotion,
+      applyGlobal,
+      restore,
+      pauseWithin,
+      pauseAnimationsWithin,
+      resume
     };
-    const href = fontUrls[state.readingFont];
-    if (!href) {
-      if (readingFontStyleEl) readingFontStyleEl.remove();
-      readingFontStyleEl = null;
-      return;
-    }
-    if (readingFontStyleEl?.tagName !== "LINK") {
-      if (readingFontStyleEl) readingFontStyleEl.remove();
-      readingFontStyleEl = document.createElement("link");
-      readingFontStyleEl.id = "a11y-reading-fonts";
-      readingFontStyleEl.rel = "stylesheet";
-      document.head.appendChild(readingFontStyleEl);
-    }
-    if (readingFontStyleEl.href !== href) readingFontStyleEl.href = href;
   }
-
-  function ensureStyleEl() {
-    if (!styleEl) {
-      styleEl = document.createElement("style");
-      styleEl.id = "a11y-global-styles";
-      document.head.appendChild(styleEl);
+  var CAROUSEL_SELECTOR;
+  var init_motion_reduction = __esm({
+    "src/features/motion-reduction.ts"() {
+      "use strict";
+      CAROUSEL_SELECTOR = '[data-carousel], [class*="carousel"], [class*="slider"], [class*="swiper"]';
     }
+  });
+
+  // src/features/contrast.ts
+  function createContrastAdjustments(getState2) {
+    const originals = /* @__PURE__ */ new Map();
+    function restore() {
+      originals.forEach((original, element) => {
+        if (!element.isConnected) return;
+        if (original.value) {
+          element.style.setProperty("border-color", original.value, original.priority);
+        } else {
+          element.style.removeProperty("border-color");
+        }
+      });
+      originals.clear();
+    }
+    function apply() {
+      if (getState2().contrast !== "high") {
+        restore();
+        return;
+      }
+      document.querySelectorAll(CONTRAST_TARGETS).forEach((element) => {
+        if (!originals.has(element)) {
+          originals.set(element, {
+            value: element.style.getPropertyValue("border-color"),
+            priority: element.style.getPropertyPriority("border-color")
+          });
+        }
+        const backgrounds = [];
+        for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
+          const values = getComputedStyle(ancestor).backgroundColor.match(/[\d.]+/g)?.map(Number);
+          if (values && values.length >= 3) {
+            const alpha = values.length > 3 ? values[3] : 1;
+            backgrounds.push({ color: values.slice(0, 3), alpha });
+            if (alpha >= 1) break;
+          }
+        }
+        let background = [255, 255, 255];
+        for (let index = backgrounds.length - 1; index >= 0; index--) {
+          const layer = backgrounds[index];
+          background = background.map(
+            (channel, channelIndex) => layer.color[channelIndex] * layer.alpha + channel * (1 - layer.alpha)
+          );
+        }
+        const luminance = background[0] * 0.299 + background[1] * 0.587 + background[2] * 0.114;
+        const borderColor = luminance > 127 ? "#111" : "#fff";
+        if (element.style.getPropertyValue("border-color") !== borderColor || element.style.getPropertyPriority("border-color") !== "important") {
+          element.style.setProperty("border-color", borderColor, "important");
+        }
+      });
+    }
+    return { apply, restore };
   }
+  var CONTRAST_TARGETS;
+  var init_contrast = __esm({
+    "src/features/contrast.ts"() {
+      "use strict";
+      init_config();
+      CONTRAST_TARGETS = `body > :not(#${CONFIG.widgetId}), body > :not(#${CONFIG.widgetId}) *`;
+    }
+  });
 
-  const EXCLUDE = ":not(#a11y-widget-root)";
-
-  function buildGlobalCSS() {
-    const s = state;
-    const txtScale = s.textSize / 100;
-    const lh = s.lineHeight / 100;
-    const ls = s.letterSpacing / 100;
-    const wordSpacing = (s.wordSpacing / 100 - 1) * 0.25;
+  // src/styles/global.ts
+  function buildGlobalCSS(state2, t2) {
+    const txtScale = state2.textSize / 100;
+    const lh = state2.lineHeight / 100;
+    const ls = state2.letterSpacing / 100;
+    const wordSpacing = (state2.wordSpacing / 100 - 1) * 0.25;
     const fontFamilies = {
       system: "Arial, Helvetica, sans-serif",
       atkinson: '"Atkinson Hyperlegible", Arial, sans-serif',
       lexend: "Lexend, Arial, sans-serif",
-      opendyslexic: '"OpenDyslexic", Arial, sans-serif',
+      opendyslexic: '"OpenDyslexic", Arial, sans-serif'
     };
-    const readingFontFamily = fontFamilies[s.readingFont] || fontFamilies.system;
+    const readingFontFamily = fontFamilies[state2.readingFont] || fontFamilies.system;
     const pageFilters = [];
-    if (s.profile === "vision") pageFilters.push("contrast(1.2)");
-    if (s.grayscale) pageFilters.push("grayscale(1)");
-    if (s.colorTheme === "sepia") pageFilters.push("sepia(0.35)");
-    if (s.colorTheme === "dark") pageFilters.push("invert(0.92) hue-rotate(180deg)");
-    if (s.colorTheme === "soft") pageFilters.push("saturate(0.72)");
-    if (s.reducedSaturation) pageFilters.push("saturate(0.55)");
+    if (state2.profile === "vision") pageFilters.push("contrast(1.2)");
+    if (state2.grayscale) pageFilters.push("grayscale(1)");
+    if (state2.colorTheme === "sepia") pageFilters.push("sepia(0.35)");
+    if (state2.colorTheme === "dark") pageFilters.push("invert(0.92) hue-rotate(180deg)");
+    if (state2.colorTheme === "soft") pageFilters.push("saturate(0.72)");
+    if (state2.reducedSaturation) pageFilters.push("saturate(0.55)");
     const pageFilter = pageFilters.join(" ") || "none";
-
     return `
 /* ── A11y Widget Global Styles ─────────────────────────────── */
 
@@ -745,7 +843,7 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:not([aria-expanded="true"]
   cursor: pointer;
 }
 body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible::after {
-  content: "Mehr anzeigen";
+  content: "${t2("showMore")}";
   position: absolute;
   right: 0;
   bottom: 0;
@@ -757,7 +855,7 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible::after {
   text-decoration: underline;
 }
 body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible[aria-expanded="true"]::after {
-  content: "Weniger anzeigen";
+  content: "${t2("showLess")}";
 }
 body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
   outline: 3px solid #005fcc !important;
@@ -770,63 +868,80 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
 
 `;
   }
+  var EXCLUDE;
+  var init_global = __esm({
+    "src/styles/global.ts"() {
+      "use strict";
+      EXCLUDE = ":not(#a11y-widget-root)";
+    }
+  });
 
-  const originalTextStyles = new Map();
-  const originalContrastBorderStyles = new Map();
-
-  function restoreContrastBorderStyles() {
-    originalContrastBorderStyles.forEach((original, element) => {
-      if (!element.isConnected) return;
-      if (original.value) {
-        element.style.setProperty("border-color", original.value, original.priority);
-      } else {
-        element.style.removeProperty("border-color");
+  // src/styles/fonts.ts
+  function ensureElement(tagName) {
+    if (fontElement?.tagName.toLowerCase() !== tagName) {
+      fontElement?.remove();
+      fontElement = document.createElement(tagName);
+      fontElement.id = FONT_STYLESHEET_ID;
+      if (tagName === "link") {
+        fontElement.rel = "stylesheet";
       }
-    });
-    originalContrastBorderStyles.clear();
+      document.head.appendChild(fontElement);
+    }
+    return fontElement;
   }
-
-  function applyContrastBorderStyles() {
-    if (state.contrast !== "high") {
-      restoreContrastBorderStyles();
+  function updateReadingFontStylesheet(font) {
+    if (font === "opendyslexic") {
+      const style = ensureElement("style");
+      style.textContent = OPEN_DYSLEXIC_FACES;
       return;
     }
-
-    document.querySelectorAll("body > :not(#a11y-widget-root), body > :not(#a11y-widget-root) *").forEach((element) => {
-      if (!originalContrastBorderStyles.has(element)) {
-        originalContrastBorderStyles.set(element, {
-          value: element.style.getPropertyValue("border-color"),
-          priority: element.style.getPropertyPriority("border-color"),
-        });
-      }
-      const backgrounds = [];
-      for (let ancestor = element; ancestor; ancestor = ancestor.parentElement) {
-        const values = getComputedStyle(ancestor).backgroundColor.match(/[\d.]+/g)?.map(Number);
-        if (values?.length >= 3) {
-          const alpha = values.length > 3 ? values[3] : 1;
-          backgrounds.push({
-            color: values.slice(0, 3),
-            alpha,
-          });
-          if (alpha >= 1) break;
-        }
-      }
-      let background = [255, 255, 255];
-      for (let index = backgrounds.length - 1; index >= 0; index--) {
-        const layer = backgrounds[index];
-        background = background.map((channel, i) => layer.color[i] * layer.alpha + channel * (1 - layer.alpha));
-      }
-      const luminance = background[0] * 0.299 + background[1] * 0.587 + background[2] * 0.114;
-      const borderColor = luminance > 127 ? "#111" : "#fff";
-      if (element.style.getPropertyValue("border-color") !== borderColor || element.style.getPropertyPriority("border-color") !== "important") {
-        element.style.setProperty("border-color", borderColor, "important");
-      }
-    });
+    const href = GOOGLE_FONTS[font];
+    if (!href) {
+      clearReadingFontStylesheet();
+      return;
+    }
+    const link = ensureElement("link");
+    if (link.href !== href) link.href = href;
   }
+  function clearReadingFontStylesheet() {
+    fontElement?.remove();
+    fontElement = null;
+  }
+  var FONT_STYLESHEET_ID, GOOGLE_FONTS, OPEN_DYSLEXIC_FACES, fontElement;
+  var init_fonts = __esm({
+    "src/styles/fonts.ts"() {
+      "use strict";
+      FONT_STYLESHEET_ID = "a11y-reading-fonts";
+      GOOGLE_FONTS = {
+        atkinson: "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap",
+        lexend: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap"
+      };
+      OPEN_DYSLEXIC_FACES = `
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("https://raw.githubusercontent.com/antijingoist/opendyslexic/master/compiled/OpenDyslexic-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "OpenDyslexic";
+    src: url("https://raw.githubusercontent.com/antijingoist/opendyslexic/master/compiled/OpenDyslexic-Bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+  }
+`;
+      fontElement = null;
+    }
+  });
 
-  function applyTextAdjustments() {
-    const active = state.textSize !== 100 || state.lineHeight !== 100 || state.letterSpacing !== 100;
-    if (!active) {
+  // src/features/text-adjustments.ts
+  function createGlobalStyles(getState2, t2, motion) {
+    const contrast = createContrastAdjustments(getState2);
+    const originalTextStyles = /* @__PURE__ */ new Map();
+    let styleElement = null;
+    function restoreTextStyles() {
       originalTextStyles.forEach((original, element) => {
         ["font-size", "line-height", "letter-spacing"].forEach((property) => {
           const value = original.inline[property];
@@ -835,1049 +950,603 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
         });
       });
       originalTextStyles.clear();
-      return;
     }
-
-    const textElements = new Set();
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const element = node.parentElement;
-        if (!node.nodeValue.trim() || !element || element.closest(`#${WIDGET_ID}, script, style, noscript`)) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return NodeFilter.FILTER_ACCEPT;
-      },
-    });
-    while (walker.nextNode()) textElements.add(walker.currentNode.parentElement);
-
-    textElements.forEach((element) => {
-      if (originalTextStyles.has(element)) return;
-      const computed = getComputedStyle(element);
-      const fontSize = parseFloat(computed.fontSize) || 16;
-      const lineHeight = computed.lineHeight === "normal" ? fontSize * 1.5 : parseFloat(computed.lineHeight);
-      const letterSpacing = computed.letterSpacing === "normal" ? 0 : parseFloat(computed.letterSpacing);
-      originalTextStyles.set(element, {
-        fontSize,
-        lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.5,
-        letterSpacing: Number.isFinite(letterSpacing) ? letterSpacing : 0,
-        inline: {
-          "font-size": element.style.getPropertyValue("font-size"),
-          "line-height": element.style.getPropertyValue("line-height"),
-          "letter-spacing": element.style.getPropertyValue("letter-spacing"),
-        },
-        priority: {
-          "font-size": element.style.getPropertyPriority("font-size"),
-          "line-height": element.style.getPropertyPriority("line-height"),
-          "letter-spacing": element.style.getPropertyPriority("letter-spacing"),
-        },
-      });
-    });
-
-    originalTextStyles.forEach((original, element) => {
-      element.style.setProperty("font-size", `${original.fontSize * state.textSize / 100}px`, "important");
-      if (state.lineHeight === 100) {
-        const value = original.inline["line-height"];
-        if (value) element.style.setProperty("line-height", value, original.priority["line-height"]);
-        else element.style.removeProperty("line-height");
+    function applyTextAdjustments() {
+      const state2 = getState2();
+      const active = state2.textSize !== 100 || state2.lineHeight !== 100 || state2.letterSpacing !== 100;
+      if (!active) {
+        restoreTextStyles();
+        return;
       }
-      else element.style.setProperty("line-height", `${original.lineHeight * state.lineHeight / 100}px`, "important");
-      if (state.letterSpacing === 100) {
-        const value = original.inline["letter-spacing"];
-        if (value) element.style.setProperty("letter-spacing", value, original.priority["letter-spacing"]);
-        else element.style.removeProperty("letter-spacing");
-      }
-      else {
-        const spacing = original.letterSpacing + (state.letterSpacing / 100 - 1) * 0.2 * original.fontSize;
-        element.style.setProperty("letter-spacing", `${spacing}px`, "important");
-      }
-    });
-  }
-
-  function applyGlobalStyles() {
-    ensureStyleEl();
-    updateReadingFontStylesheet();
-    styleEl.textContent = buildGlobalCSS();
-    applyTextAdjustments();
-    const htmlRoot = document.documentElement;
-
-    // Toggle the a11y-active class on html and body
-    htmlRoot.classList.toggle("a11y-active", state.textSize !== 100 || state.lineHeight !== 100 || state.letterSpacing !== 100);
-
-    // Profile class on body
-    document.body.classList.remove(
-      "a11y-profile-vision",
-      "a11y-profile-dyslexie",
-      "a11y-profile-adhs",
-      "a11y-profile-motor",
-      "a11y-profile-kognitiv",
-      "a11y-profile-epilepsie"
-    );
-    if (state.profile) {
-      document.body.classList.add("a11y-profile-" + state.profile);
-    }
-
-    // Contrast classes on html
-    htmlRoot.classList.remove(
-      "a11y-contrast-normal",
-      "a11y-contrast-dark",
-      "a11y-contrast-light",
-      "a11y-contrast-high"
-    );
-    htmlRoot.classList.add("a11y-contrast-" + state.contrast);
-    htmlRoot.classList.toggle("a11y-link-highlight", !!state.linkHighlight);
-    htmlRoot.classList.toggle("a11y-grayscale", !!state.grayscale);
-    htmlRoot.classList.toggle("a11y-page-filter", state.profile === "vision" || state.grayscale || ["soft", "sepia", "dark"].includes(state.colorTheme) || state.reducedSaturation);
-    applyContrastBorderStyles();
-
-    // Align
-    document.body.classList.remove("a11y-align-left", "a11y-align-center");
-    if (state.textAlign !== "standard") {
-      document.body.classList.add("a11y-align-" + state.textAlign);
-    }
-
-    // Reading aid classes
-    document.body.classList.toggle("a11y-heading-highlight", !!state.headingHighlight);
-    document.body.classList.toggle("a11y-focus-mode", !!state.focusMode);
-    document.body.classList.toggle("a11y-reduce-distractions", !!state.reduceDistractions);
-    document.body.classList.toggle("a11y-hide-distractions", !!state.hideDistractions);
-    document.body.classList.toggle("a11y-bionic", !!state.bionicReading);
-    document.body.classList.toggle("a11y-limit-width", !!state.constrainLineWidth);
-    document.body.classList.toggle("a11y-highlight-paragraph", !!state.highlightParagraph);
-    document.body.classList.toggle("a11y-font-atkinson", state.readingFont === "atkinson");
-    document.body.classList.toggle("a11y-font-lexend", state.readingFont === "lexend");
-    document.body.classList.toggle("a11y-font-opendyslexic", state.readingFont === "opendyslexic");
-    document.body.classList.toggle("a11y-word-spacing", state.wordSpacing !== 100);
-    document.body.classList.toggle("a11y-background-cream", state.colorTheme === "cream");
-    document.body.classList.toggle("a11y-background-lightblue", state.colorTheme === "lightblue");
-    document.body.classList.toggle("a11y-collapse-long", !!state.collapseLongParagraphs);
-    document.documentElement.classList.remove("a11y-large-cursor");
-
-    updateWidgetMotionState();
-    pauseAutoplayMedia();
-    updateMediaObserver();
-  }
-
-  function shouldReduceMotion() {
-    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return state.profile === "epilepsie" || state.reduceDistractions || prefersReducedMotion;
-  }
-
-  function updateWidgetMotionState() {
-    const widget = document.getElementById(WIDGET_ID);
-    if (widget) widget.toggleAttribute("data-reduced-motion", shouldReduceMotion());
-  }
-
-  function pauseAutoplayMedia(root = document) {
-    if (!shouldReduceMotion()) {
-      motionPausedVideos.forEach((hadAutoplay, video) => {
-        if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
-      });
-      motionPausedVideos.clear();
-      return;
-    }
-    const videos = [];
-    if (root instanceof Element && root.matches("video[autoplay]")) videos.push(root);
-    if (root.querySelectorAll) videos.push(...root.querySelectorAll("video[autoplay]"));
-    videos.forEach((video) => {
-      if (!motionPausedVideos.has(video)) motionPausedVideos.set(video, video.hasAttribute("autoplay"));
-      video.pause();
-      video.removeAttribute("autoplay");
-    });
-  }
-
-  function updateMediaObserver() {
-    if (!shouldReduceMotion()) {
-      if (mediaObserver) mediaObserver.disconnect();
-      mediaObserver = null;
-      return;
-    }
-    if (mediaObserver) return;
-
-    mediaObserver = new MutationObserver((records) => {
-      if (!shouldReduceMotion()) return;
-      records.forEach((record) => record.addedNodes.forEach((node) => {
-        if (node.nodeType === Node.ELEMENT_NODE) pauseAutoplayMedia(node);
-      }));
-    });
-    mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
-  }
-
-  // ── Reset global styles on cleanup ─────────────────────────────────
-  function clearGlobalStyles() {
-    restoreContrastBorderStyles();
-    if (styleEl) {
-      styleEl.remove();
-      styleEl = null;
-    }
-    if (readingFontStyleEl) {
-      readingFontStyleEl.remove();
-      readingFontStyleEl = null;
-    }
-    motionPausedVideos.forEach((hadAutoplay, video) => {
-      if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
-    });
-    motionPausedVideos.clear();
-    document.documentElement.classList.remove(
-      "a11y-active", "a11y-contrast-normal", "a11y-contrast-dark",
-      "a11y-contrast-light", "a11y-contrast-high", "a11y-link-highlight",
-      "a11y-grayscale", "a11y-page-filter"
-    );
-    document.body.classList.remove(
-      "a11y-profile-vision", "a11y-profile-dyslexie", "a11y-profile-adhs",
-      "a11y-profile-motor", "a11y-profile-kognitiv", "a11y-profile-epilepsie",
-      "a11y-contrast-normal", "a11y-contrast-dark", "a11y-contrast-light", "a11y-contrast-high",
-      "a11y-align-left", "a11y-align-center",
-      "a11y-link-highlight", "a11y-heading-highlight",
-      "a11y-focus-mode", "a11y-grayscale", "a11y-reduce-distractions",
-      "a11y-hide-distractions", "a11y-bionic", "a11y-limit-width",
-      "a11y-highlight-paragraph", "a11y-font-atkinson", "a11y-font-lexend", "a11y-font-opendyslexic",
-      "a11y-word-spacing", "a11y-page-filter", "a11y-background-cream", "a11y-background-lightblue",
-      "a11y-collapse-long"
-    );
-    document.documentElement.classList.remove("a11y-large-cursor");
-  }
-
-  // ── Shadow DOM Setup ──────────────────────────────────────────────
-  function createWidget() {
-    // Remove existing instance if any
-    const existing = document.getElementById(WIDGET_ID);
-    if (existing) existing.remove();
-
-    const host = document.createElement("div");
-    host.id = WIDGET_ID;
-    host.style.cssText = "position:fixed;bottom:20px;left:20px;z-index:999999;";
-    host.toggleAttribute("data-reduced-motion", shouldReduceMotion());
-    document.body.appendChild(host);
-
-    const shadow = host.attachShadow({ mode: "open" });
-
-    // ── Build Shadow DOM content ────────────────────────────────────
-    shadow.innerHTML = `
-      <style>${widgetCSS()}</style>
-      <div id="wrapper" class="wrapper">
-        <!-- Trigger Button -->
-        <button
-          id="a11y-trigger"
-          class="trigger-btn"
-          aria-label="Barrierefreiheits-Einstellungen öffnen"
-          aria-expanded="false"
-          aria-controls="a11y-panel"
-          title="Barrierefreiheits-Widget"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false">
-            <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="4"/>
-            <circle cx="32" cy="14" r="5" fill="currentColor"/>
-            <path d="M20 30 h24 M32 18 v12 M24 42 l-4 12 M40 42 l4 12" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
-          </svg>
-        </button>
-
-        <!-- Panel -->
-        <div id="a11y-panel" class="panel hidden" role="dialog" aria-label="Barrierefreiheits-Einstellungen" tabindex="-1">
-          <div class="panel-header">
-            <div class="panel-heading">
-              <span class="panel-title">Einstellungen</span>
-              <span id="save-status" class="save-status" role="status" aria-live="polite" aria-atomic="true"></span>
-            </div>
-            <button id="a11y-close" class="icon-btn" aria-label="Panel schließen" title="Schließen">
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </div>
-          <div class="panel-body">
-
-            <label class="select-row language-row" for="language-select">
-              <span>Sprache</span>
-              <select id="language-select" aria-label="Sprache">
-                <option value="auto" ${state.language === "auto" ? "selected" : ""}>Automatisch</option>
-                <option value="de" ${state.language === "de" ? "selected" : ""}>Deutsch</option>
-                <option value="en" ${state.language === "en" ? "selected" : ""}>English</option>
-              </select>
-            </label>
-
-            <label class="select-row" for="widget-theme">
-              <span>Darstellung des Widgets</span>
-              <select id="widget-theme" data-setting="widgetTheme" aria-label="Darstellung des Widgets">
-                <option value="system" ${state.widgetTheme === "system" ? "selected" : ""}>System</option>
-                <option value="light" ${state.widgetTheme === "light" ? "selected" : ""}>Hell</option>
-                <option value="dark" ${state.widgetTheme === "dark" ? "selected" : ""}>Dunkel</option>
-              </select>
-            </label>
-
-            <!-- Tab Navigation -->
-            <nav class="tabs" role="tablist" aria-label="Einstellungs-Kategorien">
-              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-profiles" id="btn-profiles">Profile</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-display" id="btn-display" tabindex="-1">Darstellung</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-reading" id="btn-reading" tabindex="-1">Lesehilfen</button>
-            </nav>
-
-            <!-- Tab: Profiles -->
-            <div class="tab-panel" id="tab-profiles" role="tabpanel" aria-labelledby="btn-profiles">
-              <div class="section-label">Vorlagen</div>
-              <div class="profile-grid">
-                <button class="profile-btn" data-profile="vision" aria-label="Profil Sehbehinderung aktivieren">
-                  <span class="profile-icon">👁</span><span class="profile-name">Sehbehinderung</span>
-                </button>
-                <button class="profile-btn" data-profile="dyslexie" aria-label="Profil Dyslexie aktivieren">
-                  <span class="profile-icon">📖</span><span class="profile-name">Dyslexie</span>
-                </button>
-                <button class="profile-btn" data-profile="adhs" aria-label="ADHS-Modus aktivieren">
-                  <span class="profile-icon">🧠</span><span class="profile-name">ADHS-Modus</span>
-                </button>
-                <button class="profile-btn" data-profile="motor" aria-label="Profil Motorik aktivieren">
-                  <span class="profile-icon">🖱</span><span class="profile-name">Motorik</span>
-                </button>
-                <button class="profile-btn" data-profile="kognitiv" aria-label="Profil Kognitiv aktivieren">
-                  <span class="profile-icon">💡</span><span class="profile-name">Kognitiv</span>
-                </button>
-                <button class="profile-btn" data-profile="epilepsie" aria-label="Profil Epilepsie aktivieren">
-                  <span class="profile-icon">⚡</span><span class="profile-name">Epilepsie</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Tab: Display -->
-            <div class="tab-panel hidden" id="tab-display" role="tabpanel" aria-labelledby="btn-display">
-
-              <div class="section-label">Kontrast</div>
-              <div class="contrast-grid">
-                <button class="contrast-btn active" data-contrast="normal" aria-pressed="true">Normal</button>
-                <button class="contrast-btn" data-contrast="dark" aria-pressed="false">Dunkel</button>
-                <button class="contrast-btn" data-contrast="light" aria-pressed="false">Hell</button>
-                <button class="contrast-btn" data-contrast="high" aria-pressed="false">Hoher Kontrast</button>
-              </div>
-
-              <div class="section-label">Textgröße</div>
-              <div class="stepper-row">
-                <button class="stepper-btn" data-action="textSize-down" aria-label="Textgröße verkleinern">−</button>
-                <span class="stepper-value" id="textSize-val">${state.textSize}%</span>
-                <button class="stepper-btn" data-action="textSize-up" aria-label="Textgröße vergrößern">+</button>
-                <button class="stepper-btn reset" data-action="textSize-reset" aria-label="Textgröße zurücksetzen" title="Zurücksetzen">↺</button>
-              </div>
-
-              <div class="section-label">Zeilenabstand</div>
-              <div class="stepper-row">
-                <button class="stepper-btn" data-action="lineHeight-down" aria-label="Zeilenabstand verkleinern">−</button>
-                <span class="stepper-value" id="lineHeight-val">${state.lineHeight}%</span>
-                <button class="stepper-btn" data-action="lineHeight-up" aria-label="Zeilenabstand vergrößern">+</button>
-                <button class="stepper-btn reset" data-action="lineHeight-reset" aria-label="Zeilenabstand zurücksetzen" title="Zurücksetzen">↺</button>
-              </div>
-
-              <div class="section-label">Buchstabenabstand</div>
-              <div class="stepper-row">
-                <button class="stepper-btn" data-action="letterSpacing-down" aria-label="Buchstabenabstand verkleinern">−</button>
-                <span class="stepper-value" id="letterSpacing-val">${state.letterSpacing}%</span>
-                <button class="stepper-btn" data-action="letterSpacing-up" aria-label="Buchstabenabstand vergrößern">+</button>
-                <button class="stepper-btn reset" data-action="letterSpacing-reset" aria-label="Buchstabenabstand zurücksetzen" title="Zurücksetzen">↺</button>
-              </div>
-
-              <div class="section-label">Textausrichtung</div>
-              <div class="align-row">
-                <button class="align-btn active" data-align="standard" aria-pressed="true">Standard</button>
-                <button class="align-btn" data-align="left" aria-pressed="false">Links</button>
-                <button class="align-btn" data-align="center" aria-pressed="false">Zentriert</button>
-              </div>
-
-            </div>
-
-            <!-- Tab: Reading Aids -->
-            <div class="tab-panel hidden" id="tab-reading" role="tabpanel" aria-labelledby="btn-reading">
-
-              <details class="profile-disclosure" data-profile-settings="general" open>
-                <summary>Allgemeine Lesehilfen</summary>
-                <div class="profile-settings-content reading-aids-grid">
-              <label class="range-row" for="general-text-size">
-                <span>Schriftgröße <output data-value-for="textSize">${state.textSize}%</output></span>
-                <input id="general-text-size" class="range-control" type="range" min="60" max="400" step="10" data-setting="textSize" value="${state.textSize}" aria-label="Schriftgröße">
-              </label>
-              <div class="toggle-row">
-                <span class="toggle-label">Lesefortschritt</span>
-                <button class="toggle" role="switch" aria-checked="${state.readingProgress}" data-toggle="readingProgress" aria-label="Lesefortschritt anzeigen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Lesezeit anzeigen</span>
-                <button class="toggle" role="switch" aria-checked="${state.readingTime}" data-toggle="readingTime" aria-label="Geschätzte Lesezeit anzeigen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div id="reading-time-row" class="info-row"><span>Geschätzte Lesezeit</span><strong id="reading-time">Wird berechnet</strong></div>
-
-              <div class="toggle-row">
-                <span class="toggle-label">Leselineal</span>
-                <button class="toggle" role="switch" aria-checked="${state.readingRuler}" data-toggle="readingRuler" aria-label="Leselineal aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <label class="select-row" for="ruler-movement">
-                <span>Bewegung der Leseleiste</span>
-                <select id="ruler-movement" data-setting="rulerMovement" aria-label="Bewegung der Leseleiste">
-                  <option value="snap" ${state.rulerMovement === "snap" ? "selected" : ""}>Zeilenweise einrasten</option>
-                  <option value="pointer" ${state.rulerMovement === "pointer" ? "selected" : ""}>Mauszeiger folgen</option>
-                </select>
-              </label>
-
-              <div class="toggle-row link-highlight-setting">
-                <span class="toggle-label">
-                  <span>Links hervorheben</span>
-                  <span class="link-highlight-description" id="link-highlight-description">Hebt Links farblich und durch eine stärkere Schrift hervor.</span>
-                </span>
-                <button class="toggle" role="switch" aria-checked="${state.linkHighlight}" data-toggle="linkHighlight" aria-label="Links hervorheben" aria-describedby="link-highlight-description">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Überschriften markieren</span>
-                <button class="toggle" role="switch" aria-checked="${state.headingHighlight}" data-toggle="headingHighlight" aria-label="Überschriften markieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Graustufen</span>
-                <button class="toggle" role="switch" aria-checked="${state.grayscale}" data-toggle="grayscale" aria-label="Graustufen aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Leselupe</span>
-                <button class="toggle" role="switch" aria-checked="${state.readingMagnifier}" data-toggle="readingMagnifier" aria-label="Leselupe aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-
-              <div class="section-label">Vorlesen</div>
-              <div class="action-row">
-                <button class="action-btn" type="button" data-speech="play" aria-label="Markierten Text oder Abschnitt vorlesen">Vorlesen</button>
-                <button class="action-btn" type="button" data-speech="pause" aria-label="Vorlesen pausieren">Pause</button>
-                <button class="action-btn" type="button" data-speech="stop" aria-label="Vorlesen beenden">Stopp</button>
-              </div>
-              <label class="range-row" for="speech-rate">
-                <span>Sprechtempo <output data-value-for="speechRate">${state.speechRate.toFixed(1)}×</output></span>
-                <input id="speech-rate" class="range-control" type="range" min="0.7" max="1.5" step="0.1" data-setting="speechRate" value="${state.speechRate}" aria-label="Sprechtempo">
-              </label>
-              <div id="speech-status" class="inline-status" role="status" aria-live="polite"></div>
-                </div>
-              </details>
-
-                <details class="profile-disclosure" data-profile-settings="vision">
-                  <summary>Sehbehinderung</summary>
-                  <div class="profile-settings-content reading-aids-grid">
-                    <label class="range-row" for="vision-text-size">
-                      <span>Schriftgröße <output data-value-for="textSize">${state.textSize}%</output></span>
-                      <input id="vision-text-size" class="range-control" type="range" min="80" max="200" step="5" data-setting="textSize" value="${state.textSize}" aria-label="Schriftgröße für Sehbehinderung">
-                    </label>
-                    <label class="range-row" for="vision-line-height">
-                      <span>Zeilenabstand <output data-value-for="lineHeight">${state.lineHeight}%</output></span>
-                      <input id="vision-line-height" class="range-control" type="range" min="100" max="220" step="5" data-setting="lineHeight" value="${state.lineHeight}" aria-label="Zeilenabstand für Sehbehinderung">
-                    </label>
-                    <label class="range-row" for="vision-letter-spacing">
-                      <span>Buchstabenabstand <output data-value-for="letterSpacing">${state.letterSpacing}%</output></span>
-                      <input id="vision-letter-spacing" class="range-control" type="range" min="100" max="180" step="5" data-setting="letterSpacing" value="${state.letterSpacing}" aria-label="Buchstabenabstand für Sehbehinderung">
-                    </label>
-                    <label class="select-row" for="vision-font">
-                      <span>Leseschrift</span>
-                      <select id="vision-font" data-setting="readingFont" aria-label="Leseschrift für Sehbehinderung">
-                        <option value="system" ${state.readingFont === "system" ? "selected" : ""}>System</option>
-                        <option value="atkinson" ${state.readingFont === "atkinson" ? "selected" : ""}>Atkinson Hyperlegible</option>
-                        <option value="lexend" ${state.readingFont === "lexend" ? "selected" : ""}>Lexend</option>
-                        <option value="opendyslexic" ${state.readingFont === "opendyslexic" ? "selected" : ""}>OpenDyslexic</option>
-                      </select>
-                    </label>
-                    <div class="toggle-row">
-                      <span class="toggle-label">Links hervorheben</span>
-                      <button class="toggle" role="switch" aria-checked="${state.linkHighlight}" data-toggle="linkHighlight" aria-label="Links für Sehbehinderung hervorheben">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                    <div class="toggle-row">
-                      <span class="toggle-label">Überschriften hervorheben</span>
-                      <button class="toggle" role="switch" aria-checked="${state.headingHighlight}" data-toggle="headingHighlight" aria-label="Überschriften für Sehbehinderung hervorheben">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                    <div class="toggle-row">
-                      <span class="toggle-label">Lange Textzeilen begrenzen</span>
-                      <button class="toggle" role="switch" aria-checked="${state.constrainLineWidth}" data-toggle="constrainLineWidth" aria-label="Lange Textzeilen für Sehbehinderung begrenzen">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                    <div class="toggle-row">
-                      <span class="toggle-label">Graustufen</span>
-                      <button class="toggle" role="switch" aria-checked="${state.grayscale}" data-toggle="grayscale" aria-label="Graustufen für Sehbehinderung aktivieren">
-                        <span class="toggle-thumb"></span>
-                      </button>
-                    </div>
-                  </div>
-                </details>
-
-              <details class="profile-disclosure" data-profile-settings="dyslexie">
-                <summary>Dyslexie-Einstellungen</summary>
-                <div class="profile-settings-content reading-aids-grid">
-                  <label class="select-row" for="dyslexie-font">
-                    <span>Leseschrift</span>
-                    <select id="dyslexie-font" data-setting="readingFont" aria-label="Dyslexie-Leseschrift">
-                      <option value="system" ${state.readingFont === "system" ? "selected" : ""}>System</option>
-                      <option value="opendyslexic" ${state.readingFont === "opendyslexic" ? "selected" : ""}>OpenDyslexic</option>
-                      <option value="lexend" ${state.readingFont === "lexend" ? "selected" : ""}>Lexend</option>
-                      <option value="atkinson" ${state.readingFont === "atkinson" ? "selected" : ""}>Atkinson Hyperlegible</option>
-                    </select>
-                  </label>
-                  <label class="range-row" for="dyslexie-text-size">
-                    <span>Schriftgröße <output data-value-for="textSize">${state.textSize}%</output></span>
-                    <input id="dyslexie-text-size" class="range-control" type="range" min="80" max="200" step="10" data-setting="textSize" value="${state.textSize}" aria-label="Schriftgröße">
-                  </label>
-                  <label class="range-row" for="dyslexie-line-height">
-                    <span>Zeilenabstand <output data-value-for="lineHeight">${state.lineHeight}%</output></span>
-                    <input id="dyslexie-line-height" class="range-control" type="range" min="100" max="220" step="10" data-setting="lineHeight" value="${state.lineHeight}" aria-label="Zeilenabstand">
-                  </label>
-                  <label class="range-row" for="dyslexie-letter-spacing">
-                    <span>Buchstabenabstand <output data-value-for="letterSpacing">${state.letterSpacing}%</output></span>
-                    <input id="dyslexie-letter-spacing" class="range-control" type="range" min="100" max="180" step="5" data-setting="letterSpacing" value="${state.letterSpacing}" aria-label="Buchstabenabstand">
-                  </label>
-                  <label class="range-row" for="dyslexie-word-spacing">
-                    <span>Wortabstand <output data-value-for="wordSpacing">${state.wordSpacing}%</output></span>
-                    <input id="dyslexie-word-spacing" class="range-control" type="range" min="80" max="180" step="5" data-setting="wordSpacing" value="${state.wordSpacing}" aria-label="Wortabstand">
-                  </label>
-                  <div class="toggle-row">
-                    <span class="toggle-label">Lange Textzeilen begrenzen</span>
-                    <button class="toggle" role="switch" aria-checked="${state.constrainLineWidth}" data-toggle="constrainLineWidth" aria-label="Lange Textzeilen begrenzen">
-                      <span class="toggle-thumb"></span>
-                    </button>
-                  </div>
-                  <label class="select-row" for="dyslexie-background">
-                    <span>Hintergrundfarbe</span>
-                    <select id="dyslexie-background" data-setting="colorTheme" aria-label="Hintergrundfarbe">
-                      <option value="normal" ${state.colorTheme === "normal" ? "selected" : ""}>Standard</option>
-                      <option value="cream" ${state.colorTheme === "cream" ? "selected" : ""}>Creme</option>
-                      <option value="lightblue" ${state.colorTheme === "lightblue" ? "selected" : ""}>Hellblau</option>
-                    </select>
-                  </label>
-                </div>
-              </details>
-
-              <details class="profile-disclosure" data-profile-settings="kognitiv">
-                <summary>Kognitive Einstellungen</summary>
-                <div class="profile-settings-content reading-aids-grid">
-                  <label class="select-row" for="kognitiv-font">
-                    <span>Leseschrift</span>
-                    <select id="kognitiv-font" data-setting="readingFont" aria-label="Leseschrift für kognitive Unterstützung">
-                      <option value="system" ${state.readingFont === "system" ? "selected" : ""}>System</option>
-                      <option value="atkinson" ${state.readingFont === "atkinson" ? "selected" : ""}>Atkinson Hyperlegible</option>
-                      <option value="lexend" ${state.readingFont === "lexend" ? "selected" : ""}>Lexend</option>
-                      <option value="opendyslexic" ${state.readingFont === "opendyslexic" ? "selected" : ""}>OpenDyslexic</option>
-                    </select>
-                  </label>
-                  <label class="range-row" for="kognitiv-text-size">
-                    <span>Schriftgröße <output data-value-for="textSize">${state.textSize}%</output></span>
-                    <input id="kognitiv-text-size" class="range-control" type="range" min="80" max="200" step="10" data-setting="textSize" value="${state.textSize}" aria-label="Schriftgröße für kognitive Unterstützung">
-                  </label>
-                  <label class="range-row" for="kognitiv-line-height">
-                    <span>Zeilenabstand <output data-value-for="lineHeight">${state.lineHeight}%</output></span>
-                    <input id="kognitiv-line-height" class="range-control" type="range" min="100" max="220" step="10" data-setting="lineHeight" value="${state.lineHeight}" aria-label="Zeilenabstand für kognitive Unterstützung">
-                  </label>
-                  <label class="range-row" for="kognitiv-letter-spacing">
-                    <span>Buchstabenabstand <output data-value-for="letterSpacing">${state.letterSpacing}%</output></span>
-                    <input id="kognitiv-letter-spacing" class="range-control" type="range" min="100" max="180" step="5" data-setting="letterSpacing" value="${state.letterSpacing}" aria-label="Buchstabenabstand für kognitive Unterstützung">
-                  </label>
-                  <label class="range-row" for="kognitiv-word-spacing">
-                    <span>Wortabstand <output data-value-for="wordSpacing">${state.wordSpacing}%</output></span>
-                    <input id="kognitiv-word-spacing" class="range-control" type="range" min="80" max="180" step="5" data-setting="wordSpacing" value="${state.wordSpacing}" aria-label="Wortabstand für kognitive Unterstützung">
-                  </label>
-                  <label class="select-row" for="kognitiv-text-align">
-                    <span>Textausrichtung</span>
-                    <select id="kognitiv-text-align" data-setting="textAlign" aria-label="Textausrichtung für kognitive Unterstützung">
-                      <option value="standard" ${state.textAlign === "standard" ? "selected" : ""}>Standard</option>
-                      <option value="left" ${state.textAlign === "left" ? "selected" : ""}>Links</option>
-                      <option value="center" ${state.textAlign === "center" ? "selected" : ""}>Zentriert</option>
-                    </select>
-                  </label>
-                  <div class="toggle-row">
-                    <span class="toggle-label">Lange Textzeilen begrenzen</span>
-                    <button class="toggle" role="switch" aria-checked="${state.constrainLineWidth}" data-toggle="constrainLineWidth" aria-label="Textbreite für kognitive Unterstützung begrenzen">
-                      <span class="toggle-thumb"></span>
-                    </button>
-                  </div>
-                  <div class="toggle-row">
-                    <span class="toggle-label">Animationen und Autoplay stoppen</span>
-                    <button class="toggle" role="switch" aria-checked="${state.reduceDistractions}" data-toggle="reduceDistractions" aria-label="Animationen und Autoplay für kognitive Unterstützung stoppen">
-                      <span class="toggle-thumb"></span>
-                    </button>
-                  </div>
-                  <div class="toggle-row">
-                    <span class="toggle-label">Hinweise dezent anzeigen</span>
-                    <button class="toggle" role="switch" aria-checked="${state.calmNotifications}" data-toggle="calmNotifications" aria-label="Dezente Hinweise aktivieren">
-                      <span class="toggle-thumb"></span>
-                    </button>
-                  </div>
-                </div>
-              </details>
-
-              <details class="profile-disclosure" data-profile-settings="adhs">
-                <summary>ADHS-Modus</summary>
-                <div class="profile-settings-content reading-aids-grid">
-                  <div class="section-label">Orientierung</div>
-                  <div class="toggle-row">
-                    <span class="toggle-label">Fokusmaske</span>
-                    <button class="toggle" role="switch" aria-checked="${state.focusMode}" data-toggle="focusMode" aria-label="Fokusmaske aktivieren">
-                      <span class="toggle-thumb"></span>
-                    </button>
-                  </div>
-                  <label class="range-row" for="ruler-height">
-                    <span>Höhe der Lesemaske <output data-value-for="rulerHeight">${state.rulerHeight}%</output></span>
-                    <input id="ruler-height" class="range-control" type="range" min="60" max="240" step="10" data-setting="rulerHeight" value="${state.rulerHeight}" aria-label="Höhe der Lesemaske">
-                  </label>
-
-              <div class="section-label">Ablenkungen</div>
-              <div class="toggle-row">
-                <span class="toggle-label">Animationen und Autoplay stoppen</span>
-                <button class="toggle" role="switch" aria-checked="${state.reduceDistractions}" data-toggle="reduceDistractions" aria-label="Animationen und Autoplay stoppen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Banner und Seitenleisten ausblenden</span>
-                <button class="toggle" role="switch" aria-checked="${state.hideDistractions}" data-toggle="hideDistractions" aria-label="Banner und Seitenleisten ausblenden">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-
-              <div class="section-label">Lesen</div>
-              <div class="toggle-row">
-                <span class="toggle-label">Bionic Reading</span>
-                <button class="toggle" role="switch" aria-checked="${state.bionicReading}" data-toggle="bionicReading" aria-label="Bionic Reading aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <label class="select-row" for="reading-font">
-                <span>Leseschrift</span>
-                <select id="reading-font" data-setting="readingFont" aria-label="Leseschrift">
-                  <option value="system" ${state.readingFont === "system" ? "selected" : ""}>System</option>
-                  <option value="opendyslexic" ${state.readingFont === "opendyslexic" ? "selected" : ""}>OpenDyslexic</option>
-                  <option value="atkinson" ${state.readingFont === "atkinson" ? "selected" : ""}>Atkinson Hyperlegible</option>
-                  <option value="lexend" ${state.readingFont === "lexend" ? "selected" : ""}>Lexend</option>
-                </select>
-              </label>
-              <label class="range-row" for="word-spacing">
-                <span>Wortabstand <output data-value-for="wordSpacing">${state.wordSpacing}%</output></span>
-                <input id="word-spacing" class="range-control" type="range" min="80" max="180" step="5" data-setting="wordSpacing" value="${state.wordSpacing}" aria-label="Wortabstand">
-              </label>
-              <div class="toggle-row">
-                <span class="toggle-label">Textbreite auf 60 Zeichen begrenzen</span>
-                <button class="toggle" role="switch" aria-checked="${state.constrainLineWidth}" data-toggle="constrainLineWidth" aria-label="Textbreite begrenzen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Aktuellen Absatz hervorheben</span>
-                <button class="toggle" role="switch" aria-checked="${state.highlightParagraph}" data-toggle="highlightParagraph" aria-label="Aktuellen Absatz hervorheben">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Satz beim Vorlesen hervorheben</span>
-                <button class="toggle" role="switch" aria-checked="${state.highlightSentence}" data-toggle="highlightSentence" aria-label="Satz hervorheben">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-
-              <div class="section-label">Lesezeit und Fokus-Timer</div>
-              <div class="toggle-row">
-                <span class="toggle-label">Fokus-Timer einschalten</span>
-                <button class="toggle" role="switch" aria-checked="${state.pomodoroEnabled}" data-toggle="pomodoroEnabled" aria-label="Fokus-Timer einschalten">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div id="timer-controls" ${state.pomodoroEnabled ? "" : "hidden"}>
-              <div class="timer-settings">
-                <label for="pomodoro-minutes">Fokus (Min.)</label>
-                <input id="pomodoro-minutes" type="number" min="1" max="90" data-setting="pomodoroMinutes" value="${state.pomodoroMinutes}" aria-label="Fokusdauer in Minuten">
-                <label for="break-minutes">Pause (Min.)</label>
-                <input id="break-minutes" type="number" min="1" max="30" data-setting="breakMinutes" value="${state.breakMinutes}" aria-label="Pausendauer in Minuten">
-              </div>
-              <div class="action-row">
-                <button class="action-btn" type="button" data-timer="start">Start</button>
-                <button class="action-btn" type="button" data-timer="pause">Pause</button>
-                <button class="action-btn" type="button" data-timer="reset">Zurücksetzen</button>
-              </div>
-              <div id="timer-status" class="inline-status" role="timer" aria-live="off">25:00 Fokus</div>
-              <div id="timer-notice" class="calm-notice" role="status" aria-live="polite" hidden>
-                <span id="timer-notice-text"></span>
-                <button type="button" data-dismiss="timer-notice" aria-label="Hinweis schließen">Schließen</button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Sanften Ton am Timerende</span>
-                <button class="toggle" role="switch" aria-checked="${state.timerSound}" data-toggle="timerSound" aria-label="Timer-Ton aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              </div>
-
-              <div class="section-label">Kurzfassung und Struktur</div>
-              <div class="toggle-row">
-                <span class="toggle-label">Inhaltsverzeichnis anzeigen</span>
-                <button class="toggle" role="switch" aria-checked="${state.summaryMode}" data-toggle="summaryMode" aria-label="Inhaltsverzeichnis anzeigen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div id="page-outline" class="page-outline" hidden></div>
-              <div class="toggle-row">
-                <span class="toggle-label">Lange Absätze einklappbar machen</span>
-                <button class="toggle" role="switch" aria-checked="${state.collapseLongParagraphs}" data-toggle="collapseLongParagraphs" aria-label="Lange Absätze einklappbar machen">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="section-label">Ruhige Darstellung</div>
-              <label class="select-row" for="color-theme">
-                <span>Farbschema</span>
-                <select id="color-theme" data-setting="colorTheme" aria-label="Farbschema">
-                  <option value="normal" ${state.colorTheme === "normal" ? "selected" : ""}>Standard</option>
-                  <option value="soft" ${state.colorTheme === "soft" ? "selected" : ""}>Gedämpft</option>
-                  <option value="sepia" ${state.colorTheme === "sepia" ? "selected" : ""}>Sepia</option>
-                  <option value="dark" ${state.colorTheme === "dark" ? "selected" : ""}>Dunkel</option>
-                  <option value="cream" ${state.colorTheme === "cream" ? "selected" : ""}>Creme</option>
-                  <option value="lightblue" ${state.colorTheme === "lightblue" ? "selected" : ""}>Hellblau</option>
-                </select>
-              </label>
-              <div class="toggle-row">
-                <span class="toggle-label">Farbsättigung reduzieren</span>
-                <button class="toggle" role="switch" aria-checked="${state.reducedSaturation}" data-toggle="reducedSaturation" aria-label="Farbsättigung reduzieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-              <div class="toggle-row">
-                <span class="toggle-label">Hinweise dezent anzeigen</span>
-                <button class="toggle" role="switch" aria-checked="${state.calmNotifications}" data-toggle="calmNotifications" aria-label="Dezente Hinweise aktivieren">
-                  <span class="toggle-thumb"></span>
-                </button>
-              </div>
-
-                </div>
-              </details>
-            </div>
-            <button id="reset-all" class="reset-all-btn" type="button">Alles zurücksetzen</button>
-          </div>
-        </div>
-      </div>
-      <div id="reading-progress" class="reading-progress" role="progressbar" aria-label="Lesefortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0 Prozent">
-        <div class="reading-progress-fill" id="reading-progress-fill"></div>
-        <span class="reading-progress-label" id="reading-progress-label">Lesefortschritt 0%</span>
-      </div>
-      <div id="focus-mask-overlay" class="focus-mask-overlay" aria-hidden="true"></div>
-      <div id="reading-ruler" class="reading-ruler" aria-hidden="true"></div>
-      <div id="reading-magnifier" class="reading-magnifier" aria-hidden="true">
-        <span class="reading-magnifier-title">Ausschnitt unter dem Zeiger · 2×</span>
-        <div id="reading-magnifier-viewport" class="reading-magnifier-viewport">
-          <div id="reading-magnifier-content" class="reading-magnifier-content"></div>
-        </div>
-      </div>
-    `;
-
-    // ── Event Wiring ────────────────────────────────────────────────
-    const $ = (sel) => shadow.querySelector(sel);
-    const $$ = (sel) => shadow.querySelectorAll(sel);
-    const trigger = $("#a11y-trigger");
-    const panel = $("#a11y-panel");
-    const closeBtn = $("#a11y-close");
-    const wrapper = $("#wrapper");
-    const readingProgress = $("#reading-progress");
-    const readingProgressFill = $("#reading-progress-fill");
-    const readingProgressLabel = $("#reading-progress-label");
-    const focusMaskOverlay = $("#focus-mask-overlay");
-    const readingRuler = $("#reading-ruler");
-    const readingMagnifier = $("#reading-magnifier");
-    const readingMagnifierViewport = $("#reading-magnifier-viewport");
-    const readingMagnifierContent = $("#reading-magnifier-content");
-    const readingTimeValue = $("#reading-time");
-    const systemColorScheme = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const updateWidgetTheme = () => {
-      const dark = state.widgetTheme === "dark"
-        || (state.widgetTheme === "system" && !!systemColorScheme?.matches);
-      host.toggleAttribute("data-dark-theme", dark);
-    };
-    updateWidgetTheme();
-    if (systemColorScheme?.addEventListener) {
-      systemColorScheme.addEventListener("change", updateWidgetTheme);
-    } else if (systemColorScheme?.addListener) {
-      systemColorScheme.addListener(updateWidgetTheme);
-    }
-
-    applyTranslations(shadow);
-    host.lang = detectLanguage();
-
-    const languageSelect = $("#language-select");
-    languageSelect?.addEventListener("change", () => {
-      state.language = languageSelect.value;
-      host.lang = detectLanguage();
-      document.documentElement.lang = detectLanguage() === "en" ? "en" : "de";
-      applyTranslations(shadow);
-      updateTimerDisplay();
-      calculateReadingTime();
-      saveState();
-    });
-    const readingTimeRow = $("#reading-time-row");
-    const timerControls = $("#timer-controls");
-    const timerStatus = $("#timer-status");
-    const timerNotice = $("#timer-notice");
-    const timerNoticeText = $("#timer-notice-text");
-    const speechStatus = $("#speech-status");
-    let magnifierSource = null;
-    let magnifierClone = null;
-    let currentReadingScope = null;
-    let speechUtterance = null;
-    let speechRoot = null;
-    let speechBaseOffset = 0;
-    let speechSentences = [];
-    let timerInterval = null;
-    let timerDeadline = 0;
-    let timerRemaining = state.pomodoroMinutes * 60;
-    let timerPhase = "Fokus";
-    let readingRulerX = 0;
-    let readingRulerY = 0;
-    let readingRulerHeight = 0;
-    let pointerFrame = 0;
-    let pendingPointer = null;
-    let bionicActive = false;
-    let distractionsPaused = false;
-    let contentObserver = null;
-    let currentParagraph = null;
-    let summaryActive = false;
-    let readingTimeFrame = 0;
-    const bionicOriginals = new Map();
-    const pausedAnimations = new Set();
-    const pausedCarousels = new Map();
-    const collapsedParagraphs = new Map();
-    const generatedHeadingIds = new Map();
-
-    function calculateReadingTime(scope = null) {
-      const source = scope || currentReadingScope || document.querySelector("main, [role='main'], article") || document.body;
-      const words = source.textContent.trim().split(/\s+/).filter(Boolean).length;
-      const minutes = Math.max(1, Math.ceil(words / 200));
-      readingTimeValue.textContent = detectLanguage() === "en" ? `approx. ${minutes} min` : `ca. ${minutes} Min.`;
-    }
-
-    function updateReadingTimeScope(target) {
-      if (!state.readingTime || !(target instanceof Element)) return;
-      const nextScope = target.closest("section, article, main, [role='main']");
-      if (nextScope === currentReadingScope) return;
-      currentReadingScope = nextScope;
-      calculateReadingTime(nextScope);
-    }
-
-    function createTextRange(root, start, end) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
         acceptNode(node) {
-          const parent = node.parentElement;
-          return parent && !parent.closest(`#${WIDGET_ID}, script, style, noscript, [aria-hidden="true"]`)
-            ? NodeFilter.FILTER_ACCEPT
-            : NodeFilter.FILTER_REJECT;
-        },
-      });
-      let offset = 0;
-      let startNode = null;
-      let endNode = null;
-      let startOffset = 0;
-      let endOffset = 0;
-      while (walker.nextNode()) {
-        const node = walker.currentNode;
-        const nextOffset = offset + node.nodeValue.length;
-        if (!startNode && start <= nextOffset) {
-          startNode = node;
-          startOffset = Math.max(0, start - offset);
-        }
-        if (startNode && end <= nextOffset) {
-          endNode = node;
-          endOffset = Math.max(0, end - offset);
-          break;
-        }
-        offset = nextOffset;
-      }
-      if (!startNode || !endNode) return null;
-      const range = document.createRange();
-      range.setStart(startNode, Math.min(startOffset, startNode.nodeValue.length));
-      range.setEnd(endNode, Math.min(endOffset, endNode.nodeValue.length));
-      return range;
-    }
-
-    function clearSpeechHighlight() {
-      if (window.CSS?.highlights) window.CSS.highlights.delete("a11y-speech");
-    }
-
-    function highlightSpeechSentence(charIndex) {
-      if (!state.highlightSentence || speechBaseOffset < 0 || !window.CSS?.highlights || typeof Highlight === "undefined") return;
-      const sentence = speechSentences.find((item) => charIndex >= item.start && charIndex <= item.end);
-      if (!sentence || !speechRoot) return;
-      const range = createTextRange(speechRoot, speechBaseOffset + sentence.start, speechBaseOffset + sentence.end);
-      if (range) window.CSS.highlights.set("a11y-speech", new Highlight(range));
-    }
-
-    function getSpeechSource() {
-      const selection = window.getSelection();
-      if (selection && !selection.isCollapsed && selection.toString().trim()) {
-        const range = selection.getRangeAt(0);
-        const ancestor = range.commonAncestorContainer;
-        const element = ancestor.nodeType === Node.ELEMENT_NODE ? ancestor : ancestor.parentElement;
-        const root = element.closest(CONFIG.textSelectors) || element.closest("main, [role='main'], article") || document.body;
-        const selectedText = selection.toString();
-        let offset = -1;
-        try {
-          const prefix = document.createRange();
-          prefix.selectNodeContents(root);
-          prefix.setEnd(range.startContainer, range.startOffset);
-          offset = prefix.toString().length;
-        } catch (_) { /* Die Auswahl kann über den Textabschnitt hinausgehen. */ }
-        return { root, text: selectedText, offset };
-      }
-      const focused = document.activeElement instanceof Element
-        ? document.activeElement.closest(CONFIG.textSelectors)
-        : null;
-      const root = currentParagraph || focused || document.querySelector("main, [role='main'], article") || document.body;
-      return { root, text: root.textContent, offset: 0 };
-    }
-
-    function startSpeech() {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
-        speechStatus.textContent = translate("Vorlesen wird von diesem Browser nicht unterstützt.");
-        return;
-      }
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-        speechStatus.textContent = translate("Vorlesen fortgesetzt.");
-        return;
-      }
-      if (window.speechSynthesis.speaking) return;
-
-      const source = getSpeechSource();
-      if (!source.text.trim()) {
-        speechStatus.textContent = translate("Kein lesbarer Text gefunden.");
-        return;
-      }
-      speechRoot = source.root;
-      speechBaseOffset = source.offset;
-      speechSentences = [];
-      const sentencePattern = /[^.!?。！？]+(?:[.!?。！？]+|$)/g;
-      let match;
-      while ((match = sentencePattern.exec(source.text))) {
-        speechSentences.push({ start: match.index, end: match.index + match[0].length });
-      }
-
-      speechUtterance = new SpeechSynthesisUtterance(source.text);
-      speechUtterance.lang = detectLanguage() === "en" ? "en-US" : "de-DE";
-      speechUtterance.rate = state.speechRate;
-      speechUtterance.onboundary = (event) => highlightSpeechSentence(event.charIndex || 0);
-      speechUtterance.onend = () => {
-        clearSpeechHighlight();
-        speechStatus.textContent = translate("Vorlesen beendet.");
-      };
-      speechUtterance.onerror = () => {
-        clearSpeechHighlight();
-        speechStatus.textContent = translate("Vorlesen konnte nicht gestartet werden.");
-      };
-      window.speechSynthesis.speak(speechUtterance);
-      speechStatus.textContent = translate("Vorlesen läuft.");
-    }
-
-    function pauseSpeech() {
-      if (!window.speechSynthesis?.speaking) return;
-      window.speechSynthesis.pause();
-      speechStatus.textContent = translate("Vorlesen pausiert.");
-    }
-
-    function stopSpeech() {
-      window.speechSynthesis?.cancel();
-      clearSpeechHighlight();
-      speechStatus.textContent = translate("Vorlesen gestoppt.");
-    }
-
-    function formatTimer(seconds) {
-      const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
-      const remainder = Math.max(0, seconds % 60).toString().padStart(2, "0");
-      return `${minutes}:${remainder}`;
-    }
-
-    function updateTimerDisplay() {
-      timerStatus.textContent = `${formatTimer(timerRemaining)} ${translate(timerPhase)}`;
-    }
-
-    function playTimerTone() {
-      if (!state.timerSound) return;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return;
-      const context = new AudioContextClass();
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      oscillator.type = "sine";
-      oscillator.frequency.value = 660;
-      gain.gain.setValueAtTime(0.04, context.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.35);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start();
-      oscillator.stop(context.currentTime + 0.35);
-      oscillator.onended = () => context.close();
-    }
-
-    function showTimerNotice(message) {
-      timerNoticeText.textContent = message;
-      timerNotice.hidden = false;
-      timerNotice.classList.toggle("assertive", !state.calmNotifications);
-      timerNotice.setAttribute("aria-live", state.calmNotifications ? "polite" : "assertive");
-      playTimerTone();
-    }
-
-    function startTimer() {
-      if (!state.pomodoroEnabled || timerInterval) return;
-      if (timerRemaining <= 0) {
-        timerRemaining = (timerPhase === "Fokus" ? state.pomodoroMinutes : state.breakMinutes) * 60;
-      }
-      timerDeadline = Date.now() + timerRemaining * 1000;
-      timerInterval = window.setInterval(() => {
-        timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
-        updateTimerDisplay();
-        if (timerRemaining === 0) {
-          window.clearInterval(timerInterval);
-          timerInterval = null;
-          const message = timerPhase === "Fokus"
-            ? translate("Fokuszeit beendet. Zeit für eine Pause.")
-            : translate("Pause beendet. Du kannst weiterarbeiten.");
-          timerPhase = timerPhase === "Fokus" ? "Pause" : "Fokus";
-          showTimerNotice(message);
-        }
-      }, 1000);
-    }
-
-    function pauseTimer() {
-      if (!timerInterval) return;
-      timerRemaining = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
-      window.clearInterval(timerInterval);
-      timerInterval = null;
-      updateTimerDisplay();
-    }
-
-    function resetTimer() {
-      if (timerInterval) window.clearInterval(timerInterval);
-      timerInterval = null;
-      timerPhase = "Fokus";
-      timerRemaining = state.pomodoroMinutes * 60;
-      timerNotice.hidden = true;
-      updateTimerDisplay();
-    }
-
-    function applyBionicReading(root) {
-      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-          const parent = node.parentElement;
-          if (!node.nodeValue.trim() || !parent || parent.closest(`#${WIDGET_ID}, script, style, noscript, .a11y-bionic-word, [aria-hidden="true"]`)) {
+          const element = node.parentElement;
+          if (!node.nodeValue?.trim() || !element || element.closest(`#${CONFIG.widgetId}, script, style, noscript`)) {
             return NodeFilter.FILTER_REJECT;
           }
           return NodeFilter.FILTER_ACCEPT;
-        },
+        }
+      });
+      const textElements = /* @__PURE__ */ new Set();
+      while (walker.nextNode()) {
+        const parent = walker.currentNode.parentElement;
+        if (parent instanceof HTMLElement) textElements.add(parent);
+      }
+      textElements.forEach((element) => {
+        if (originalTextStyles.has(element)) return;
+        const computed = getComputedStyle(element);
+        const fontSize = parseFloat(computed.fontSize) || 16;
+        const lineHeight = computed.lineHeight === "normal" ? fontSize * 1.5 : parseFloat(computed.lineHeight);
+        const letterSpacing = computed.letterSpacing === "normal" ? 0 : parseFloat(computed.letterSpacing);
+        originalTextStyles.set(element, {
+          fontSize,
+          lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.5,
+          letterSpacing: Number.isFinite(letterSpacing) ? letterSpacing : 0,
+          inline: {
+            "font-size": element.style.getPropertyValue("font-size"),
+            "line-height": element.style.getPropertyValue("line-height"),
+            "letter-spacing": element.style.getPropertyValue("letter-spacing")
+          },
+          priority: {
+            "font-size": element.style.getPropertyPriority("font-size"),
+            "line-height": element.style.getPropertyPriority("line-height"),
+            "letter-spacing": element.style.getPropertyPriority("letter-spacing")
+          }
+        });
+      });
+      originalTextStyles.forEach((original, element) => {
+        element.style.setProperty(
+          "font-size",
+          `${original.fontSize * state2.textSize / 100}px`,
+          "important"
+        );
+        if (state2.lineHeight === 100) {
+          const value = original.inline["line-height"];
+          if (value) element.style.setProperty("line-height", value, original.priority["line-height"]);
+          else element.style.removeProperty("line-height");
+        } else {
+          element.style.setProperty(
+            "line-height",
+            `${original.lineHeight * state2.lineHeight / 100}px`,
+            "important"
+          );
+        }
+        if (state2.letterSpacing === 100) {
+          const value = original.inline["letter-spacing"];
+          if (value) {
+            element.style.setProperty("letter-spacing", value, original.priority["letter-spacing"]);
+          } else {
+            element.style.removeProperty("letter-spacing");
+          }
+        } else {
+          const spacing = original.letterSpacing + (state2.letterSpacing / 100 - 1) * 0.2 * original.fontSize;
+          element.style.setProperty("letter-spacing", `${spacing}px`, "important");
+        }
+      });
+    }
+    function ensureStyleElement() {
+      if (!styleElement) {
+        styleElement = document.createElement("style");
+        styleElement.id = "a11y-global-styles";
+        document.head.appendChild(styleElement);
+      }
+      return styleElement;
+    }
+    function apply() {
+      const state2 = getState2();
+      ensureStyleElement().textContent = buildGlobalCSS(state2, t2);
+      updateReadingFontStylesheet(state2.readingFont);
+      applyTextAdjustments();
+      const htmlRoot = document.documentElement;
+      htmlRoot.classList.toggle(
+        "a11y-active",
+        state2.textSize !== 100 || state2.lineHeight !== 100 || state2.letterSpacing !== 100
+      );
+      document.body.classList.remove(...PROFILE_CLASSES);
+      if (state2.profile) document.body.classList.add(`a11y-profile-${state2.profile}`);
+      htmlRoot.classList.remove(...CONTRAST_CLASSES);
+      htmlRoot.classList.add(`a11y-contrast-${state2.contrast}`);
+      htmlRoot.classList.toggle("a11y-link-highlight", !!state2.linkHighlight);
+      htmlRoot.classList.toggle("a11y-grayscale", !!state2.grayscale);
+      htmlRoot.classList.toggle(
+        "a11y-page-filter",
+        state2.profile === "vision" || state2.grayscale || ["soft", "sepia", "dark"].includes(state2.colorTheme) || state2.reducedSaturation
+      );
+      contrast.apply();
+      document.body.classList.remove("a11y-align-left", "a11y-align-center");
+      if (state2.textAlign !== "standard") {
+        document.body.classList.add(`a11y-align-${state2.textAlign}`);
+      }
+      document.body.classList.toggle("a11y-heading-highlight", !!state2.headingHighlight);
+      document.body.classList.toggle("a11y-focus-mode", !!state2.focusMode);
+      document.body.classList.toggle("a11y-reduce-distractions", !!state2.reduceDistractions);
+      document.body.classList.toggle("a11y-hide-distractions", !!state2.hideDistractions);
+      document.body.classList.toggle("a11y-bionic", !!state2.bionicReading);
+      document.body.classList.toggle("a11y-limit-width", !!state2.constrainLineWidth);
+      document.body.classList.toggle("a11y-highlight-paragraph", !!state2.highlightParagraph);
+      document.body.classList.toggle("a11y-font-atkinson", state2.readingFont === "atkinson");
+      document.body.classList.toggle("a11y-font-lexend", state2.readingFont === "lexend");
+      document.body.classList.toggle("a11y-font-opendyslexic", state2.readingFont === "opendyslexic");
+      document.body.classList.toggle("a11y-word-spacing", state2.wordSpacing !== 100);
+      document.body.classList.toggle("a11y-background-cream", state2.colorTheme === "cream");
+      document.body.classList.toggle("a11y-background-lightblue", state2.colorTheme === "lightblue");
+      document.body.classList.toggle("a11y-collapse-long", !!state2.collapseLongParagraphs);
+      htmlRoot.classList.remove("a11y-large-cursor");
+      motion.applyGlobal();
+    }
+    function clear() {
+      contrast.restore();
+      restoreTextStyles();
+      styleElement?.remove();
+      styleElement = null;
+      clearReadingFontStylesheet();
+      motion.restore();
+      document.documentElement.classList.remove(...ALL_GLOBAL_CLASSES);
+      document.body.classList.remove(...ALL_GLOBAL_CLASSES);
+      document.documentElement.classList.remove("a11y-large-cursor");
+    }
+    return { apply, clear };
+  }
+  var PROFILE_CLASSES, CONTRAST_CLASSES, ALL_GLOBAL_CLASSES;
+  var init_text_adjustments = __esm({
+    "src/features/text-adjustments.ts"() {
+      "use strict";
+      init_config();
+      init_contrast();
+      init_global();
+      init_fonts();
+      PROFILE_CLASSES = [
+        "a11y-profile-vision",
+        "a11y-profile-dyslexie",
+        "a11y-profile-adhs",
+        "a11y-profile-motor",
+        "a11y-profile-kognitiv",
+        "a11y-profile-epilepsie"
+      ];
+      CONTRAST_CLASSES = [
+        "a11y-contrast-normal",
+        "a11y-contrast-dark",
+        "a11y-contrast-light",
+        "a11y-contrast-high"
+      ];
+      ALL_GLOBAL_CLASSES = [
+        ...PROFILE_CLASSES,
+        ...CONTRAST_CLASSES,
+        "a11y-active",
+        "a11y-link-highlight",
+        "a11y-heading-highlight",
+        "a11y-focus-mode",
+        "a11y-grayscale",
+        "a11y-page-filter",
+        "a11y-reduce-distractions",
+        "a11y-hide-distractions",
+        "a11y-bionic",
+        "a11y-limit-width",
+        "a11y-highlight-paragraph",
+        "a11y-font-atkinson",
+        "a11y-font-lexend",
+        "a11y-font-opendyslexic",
+        "a11y-word-spacing",
+        "a11y-background-cream",
+        "a11y-background-lightblue",
+        "a11y-collapse-long",
+        "a11y-align-left",
+        "a11y-align-center"
+      ];
+    }
+  });
+
+  // src/i18n/de.json
+  var de_default;
+  var init_de = __esm({
+    "src/i18n/de.json"() {
+      de_default = {
+        openSettings: "Barrierefreiheits-Einstellungen öffnen",
+        closeSettings: "Barrierefreiheits-Einstellungen schließen",
+        settingsDialog: "Barrierefreiheits-Einstellungen",
+        widgetTitle: "Barrierefreiheits-Widget",
+        settings: "Einstellungen",
+        closePanel: "Panel schließen",
+        close: "Schließen",
+        settingsCategories: "Einstellungs-Kategorien",
+        profiles: "Profile",
+        display: "Darstellung",
+        readingAids: "Lesehilfen",
+        presets: "Vorlagen",
+        language: "Sprache",
+        widgetAppearance: "Darstellung des Widgets",
+        cognitiveSettings: "Kognitive Einstellungen",
+        automatic: "Automatisch",
+        german: "Deutsch",
+        english: "English",
+        visualImpairment: "Sehbehinderung",
+        enableVisualProfile: "Profil Sehbehinderung aktivieren",
+        dyslexia: "Dyslexie",
+        enableDyslexiaProfile: "Profil Dyslexie aktivieren",
+        adhdMode: "ADHS-Modus",
+        enableAdhdMode: "ADHS-Modus aktivieren",
+        motorSkills: "Motorik",
+        enableMotorProfile: "Profil Motorik aktivieren",
+        cognitive: "Kognitiv",
+        enableCognitiveProfile: "Profil Kognitiv aktivieren",
+        epilepsy: "Epilepsie",
+        enableEpilepsyProfile: "Profil Epilepsie aktivieren",
+        contrast: "Kontrast",
+        normal: "Normal",
+        dark: "Dunkel",
+        light: "Hell",
+        highContrast: "Hoher Kontrast",
+        textSize: "Textgröße",
+        decreaseTextSize: "Textgröße verkleinern",
+        increaseTextSize: "Textgröße vergrößern",
+        resetTextSize: "Textgröße zurücksetzen",
+        reset: "Zurücksetzen",
+        lineHeight: "Zeilenabstand",
+        decreaseLineHeight: "Zeilenabstand verkleinern",
+        increaseLineHeight: "Zeilenabstand vergrößern",
+        resetLineHeight: "Zeilenabstand zurücksetzen",
+        letterSpacing: "Buchstabenabstand",
+        decreaseLetterSpacing: "Buchstabenabstand verkleinern",
+        increaseLetterSpacing: "Buchstabenabstand vergrößern",
+        resetLetterSpacing: "Buchstabenabstand zurücksetzen",
+        textAlign: "Textausrichtung",
+        default: "Standard",
+        left: "Links",
+        centered: "Zentriert",
+        generalReadingAids: "Allgemeine Lesehilfen",
+        readingProgress: "Lesefortschritt",
+        showReadingProgress: "Lesefortschritt anzeigen",
+        showReadingTime: "Lesezeit anzeigen",
+        showEstimatedReadingTime: "Geschätzte Lesezeit anzeigen",
+        estimatedReadingTime: "Geschätzte Lesezeit",
+        calculating: "Wird berechnet",
+        readingRuler: "Leselineal",
+        enableReadingRuler: "Leselineal aktivieren",
+        rulerMovement: "Bewegung der Leseleiste",
+        snapToLines: "Zeilenweise einrasten",
+        followPointer: "Mauszeiger folgen",
+        highlightLinks: "Links hervorheben",
+        highlightLinksDescription: "Hebt Links farblich und durch eine stärkere Schrift hervor.",
+        markHeadings: "Überschriften markieren",
+        highlightHeadings: "Überschriften hervorheben",
+        grayscale: "Graustufen",
+        enableGrayscale: "Graustufen aktivieren",
+        readingMagnifier: "Leselupe",
+        enableReadingMagnifier: "Leselupe aktivieren",
+        readAloud: "Vorlesen",
+        readAloudSelection: "Markierten Text oder Abschnitt vorlesen",
+        pauseReading: "Vorlesen pausieren",
+        pause: "Pause",
+        stopReading: "Vorlesen beenden",
+        stop: "Stopp",
+        speechRate: "Sprechtempo",
+        fontSize: "Schriftgröße",
+        fontSizeVisual: "Schriftgröße für Sehbehinderung",
+        lineHeightVisual: "Zeilenabstand für Sehbehinderung",
+        letterSpacingVisual: "Buchstabenabstand für Sehbehinderung",
+        readingFont: "Leseschrift",
+        readingFontCognitive: "Leseschrift für kognitive Unterstützung",
+        lineHeightCognitive: "Zeilenabstand für kognitive Unterstützung",
+        letterSpacingCognitive: "Buchstabenabstand für kognitive Unterstützung",
+        wordSpacingCognitive: "Wortabstand für kognitive Unterstützung",
+        fontSizeCognitive: "Schriftgröße für kognitive Unterstützung",
+        limitTextWidthCognitive: "Textbreite für kognitive Unterstützung begrenzen",
+        stopAnimationsCognitive: "Animationen und Autoplay für kognitive Unterstützung stoppen",
+        textAlignCognitive: "Textausrichtung für kognitive Unterstützung",
+        readingFontVisual: "Leseschrift für Sehbehinderung",
+        dyslexiaFont: "Dyslexie-Leseschrift",
+        system: "System",
+        wordSpacing: "Wortabstand",
+        limitLongLines: "Lange Textzeilen begrenzen",
+        backgroundColor: "Hintergrundfarbe",
+        cream: "Creme",
+        lightBlue: "Hellblau",
+        dyslexiaSettings: "Dyslexie-Einstellungen",
+        orientation: "Orientierung",
+        focusMask: "Fokusmaske",
+        enableFocusMask: "Fokusmaske aktivieren",
+        maskHeight: "Höhe der Lesemaske",
+        distractions: "Ablenkungen",
+        stopAnimations: "Animationen und Autoplay stoppen",
+        hideBanners: "Banner und Seitenleisten ausblenden",
+        reading: "Lesen",
+        bionicReading: "Bionic Reading",
+        enableBionicReading: "Bionic Reading aktivieren",
+        limitWidth60: "Textbreite auf 60 Zeichen begrenzen",
+        limitTextWidth: "Textbreite begrenzen",
+        highlightCurrentParagraph: "Aktuellen Absatz hervorheben",
+        highlightSentenceWhileReading: "Satz beim Vorlesen hervorheben",
+        highlightSentence: "Satz hervorheben",
+        readingTimeAndTimer: "Lesezeit und Fokus-Timer",
+        enableFocusTimer: "Fokus-Timer einschalten",
+        focusMinutes: "Fokus (Min.)",
+        breakMinutes: "Pause (Min.)",
+        focusDuration: "Fokusdauer in Minuten",
+        breakDuration: "Pausendauer in Minuten",
+        start: "Start",
+        closeNotice: "Hinweis schließen",
+        timerTone: "Sanften Ton am Timerende",
+        enableTimerTone: "Timer-Ton aktivieren",
+        summaryStructure: "Kurzfassung und Struktur",
+        showOutline: "Inhaltsverzeichnis anzeigen",
+        collapsibleParagraphs: "Lange Absätze einklappbar machen",
+        calmAppearance: "Ruhige Darstellung",
+        colorScheme: "Farbschema",
+        muted: "Gedämpft",
+        sepia: "Sepia",
+        reduceSaturation: "Farbsättigung reduzieren",
+        calmNotices: "Hinweise dezent anzeigen",
+        enableCalmNotices: "Dezente Hinweise aktivieren",
+        resetEverything: "Alles zurücksetzen",
+        magnifierTitle: "Ausschnitt unter dem Zeiger · 2×",
+        readingProgressLabel: "Lesefortschritt 0%",
+        readingProgressPercentLabel: "Lesefortschritt {percent}%",
+        readingProgressPercentAria: "{percent} Prozent",
+        saved: "Gespeichert",
+        saveFailed: "Speichern nicht möglich",
+        speechUnsupported: "Vorlesen wird von diesem Browser nicht unterstützt.",
+        speechResumed: "Vorlesen fortgesetzt.",
+        noReadableText: "Kein lesbarer Text gefunden.",
+        speechFinished: "Vorlesen beendet.",
+        speechStartFailed: "Vorlesen konnte nicht gestartet werden.",
+        speechRunning: "Vorlesen läuft.",
+        speechPaused: "Vorlesen pausiert.",
+        speechStopped: "Vorlesen gestoppt.",
+        focusFinished: "Fokuszeit beendet. Zeit für eine Pause.",
+        breakFinished: "Pause beendet. Du kannst weiterarbeiten.",
+        focus: "Fokus",
+        break: "Pause",
+        showMore: "Mehr anzeigen",
+        showLess: "Weniger anzeigen",
+        fontAtkinson: "Atkinson Hyperlegible",
+        fontLexend: "Lexend",
+        fontOpenDyslexic: "OpenDyslexic",
+        visualHighlightLinks: "Links für Sehbehinderung hervorheben",
+        visualHighlightHeadings: "Überschriften für Sehbehinderung hervorheben",
+        visualLimitLines: "Lange Textzeilen für Sehbehinderung begrenzen",
+        visualGrayscale: "Graustufen für Sehbehinderung aktivieren",
+        readingTimeApprox: "ca. {minutes} Min."
+      };
+    }
+  });
+
+  // src/i18n/en.json
+  var en_default;
+  var init_en = __esm({
+    "src/i18n/en.json"() {
+      en_default = {
+        openSettings: "Open accessibility settings",
+        closeSettings: "Close accessibility settings",
+        settingsDialog: "Accessibility settings",
+        widgetTitle: "Accessibility widget",
+        settings: "Settings",
+        closePanel: "Close panel",
+        close: "Close",
+        settingsCategories: "Settings categories",
+        profiles: "Profiles",
+        display: "Display",
+        readingAids: "Reading aids",
+        presets: "Presets",
+        language: "Language",
+        widgetAppearance: "Widget appearance",
+        cognitiveSettings: "Cognitive settings",
+        automatic: "Automatic",
+        german: "German",
+        english: "English",
+        visualImpairment: "Visual impairment",
+        enableVisualProfile: "Enable visual impairment profile",
+        dyslexia: "Dyslexia",
+        enableDyslexiaProfile: "Enable dyslexia profile",
+        adhdMode: "ADHD mode",
+        enableAdhdMode: "Enable ADHD mode",
+        motorSkills: "Motor skills",
+        enableMotorProfile: "Enable motor skills profile",
+        cognitive: "Cognitive",
+        enableCognitiveProfile: "Enable cognitive profile",
+        epilepsy: "Epilepsy",
+        enableEpilepsyProfile: "Enable epilepsy profile",
+        contrast: "Contrast",
+        normal: "Normal",
+        dark: "Dark",
+        light: "Light",
+        highContrast: "High contrast",
+        textSize: "Text size",
+        decreaseTextSize: "Decrease text size",
+        increaseTextSize: "Increase text size",
+        resetTextSize: "Reset text size",
+        reset: "Reset",
+        lineHeight: "Line height",
+        decreaseLineHeight: "Decrease line height",
+        increaseLineHeight: "Increase line height",
+        resetLineHeight: "Reset line height",
+        letterSpacing: "Letter spacing",
+        decreaseLetterSpacing: "Decrease letter spacing",
+        increaseLetterSpacing: "Increase letter spacing",
+        resetLetterSpacing: "Reset letter spacing",
+        textAlign: "Text alignment",
+        default: "Default",
+        left: "Left",
+        centered: "Centered",
+        generalReadingAids: "General reading aids",
+        readingProgress: "Reading progress",
+        showReadingProgress: "Show reading progress",
+        showReadingTime: "Show reading time",
+        showEstimatedReadingTime: "Show estimated reading time",
+        estimatedReadingTime: "Estimated reading time",
+        calculating: "Calculating",
+        readingRuler: "Reading ruler",
+        enableReadingRuler: "Enable reading ruler",
+        rulerMovement: "Reading ruler movement",
+        snapToLines: "Snap to lines",
+        followPointer: "Follow pointer",
+        highlightLinks: "Highlight links",
+        highlightLinksDescription: "Highlights links with color and stronger text.",
+        markHeadings: "Mark headings",
+        highlightHeadings: "Highlight headings",
+        grayscale: "Grayscale",
+        enableGrayscale: "Enable grayscale",
+        readingMagnifier: "Reading magnifier",
+        enableReadingMagnifier: "Enable reading magnifier",
+        readAloud: "Read aloud",
+        readAloudSelection: "Read aloud selected text or section",
+        pauseReading: "Pause reading",
+        pause: "Pause",
+        stopReading: "Stop reading",
+        stop: "Stop",
+        speechRate: "Speech rate",
+        fontSize: "Font size",
+        fontSizeVisual: "Font size for visual impairment",
+        lineHeightVisual: "Line height for visual impairment",
+        letterSpacingVisual: "Letter spacing for visual impairment",
+        readingFont: "Reading font",
+        readingFontCognitive: "Reading font for cognitive support",
+        lineHeightCognitive: "Line height for cognitive support",
+        letterSpacingCognitive: "Letter spacing for cognitive support",
+        wordSpacingCognitive: "Word spacing for cognitive support",
+        fontSizeCognitive: "Font size for cognitive support",
+        limitTextWidthCognitive: "Limit text width for cognitive support",
+        stopAnimationsCognitive: "Stop animations and autoplay for cognitive support",
+        textAlignCognitive: "Text alignment for cognitive support",
+        readingFontVisual: "Reading font for visual impairment",
+        dyslexiaFont: "Dyslexia reading font",
+        system: "System",
+        wordSpacing: "Word spacing",
+        limitLongLines: "Limit long text lines",
+        backgroundColor: "Background color",
+        cream: "Cream",
+        lightBlue: "Light blue",
+        dyslexiaSettings: "Dyslexia settings",
+        orientation: "Orientation",
+        focusMask: "Focus mask",
+        enableFocusMask: "Enable focus mask",
+        maskHeight: "Focus mask height",
+        distractions: "Distractions",
+        stopAnimations: "Stop animations and autoplay",
+        hideBanners: "Hide banners and sidebars",
+        reading: "Reading",
+        bionicReading: "Bionic Reading",
+        enableBionicReading: "Enable Bionic Reading",
+        limitWidth60: "Limit text width to 60 characters",
+        limitTextWidth: "Limit text width",
+        highlightCurrentParagraph: "Highlight current paragraph",
+        highlightSentenceWhileReading: "Highlight sentence while reading",
+        highlightSentence: "Highlight sentence",
+        readingTimeAndTimer: "Reading time and focus timer",
+        enableFocusTimer: "Enable focus timer",
+        focusMinutes: "Focus (min)",
+        breakMinutes: "Break (min)",
+        focusDuration: "Focus duration in minutes",
+        breakDuration: "Break duration in minutes",
+        start: "Start",
+        closeNotice: "Close notice",
+        timerTone: "Play a gentle sound when timer ends",
+        enableTimerTone: "Enable timer sound",
+        summaryStructure: "Summary and structure",
+        showOutline: "Show table of contents",
+        collapsibleParagraphs: "Make long paragraphs collapsible",
+        calmAppearance: "Calm appearance",
+        colorScheme: "Color scheme",
+        muted: "Muted",
+        sepia: "Sepia",
+        reduceSaturation: "Reduce color saturation",
+        calmNotices: "Show notices discreetly",
+        enableCalmNotices: "Enable discreet notices",
+        resetEverything: "Reset everything",
+        magnifierTitle: "Section beneath pointer · 2×",
+        readingProgressLabel: "Reading progress 0%",
+        readingProgressPercentLabel: "Reading progress {percent}%",
+        readingProgressPercentAria: "{percent} percent",
+        saved: "Saved",
+        saveFailed: "Unable to save",
+        speechUnsupported: "Reading aloud is not supported by this browser.",
+        speechResumed: "Reading resumed.",
+        noReadableText: "No readable text found.",
+        speechFinished: "Reading finished.",
+        speechStartFailed: "Reading could not be started.",
+        speechRunning: "Reading is in progress.",
+        speechPaused: "Reading paused.",
+        speechStopped: "Reading stopped.",
+        focusFinished: "Focus time finished. Time for a break.",
+        breakFinished: "Break finished. You can continue working.",
+        focus: "Focus",
+        break: "Break",
+        showMore: "Show more",
+        showLess: "Show less",
+        fontAtkinson: "Atkinson Hyperlegible",
+        fontLexend: "Lexend",
+        fontOpenDyslexic: "OpenDyslexic",
+        visualHighlightLinks: "Highlight links for visual impairment",
+        visualHighlightHeadings: "Highlight headings for visual impairment",
+        visualLimitLines: "Limit long text lines for visual impairment",
+        visualGrayscale: "Enable grayscale for visual impairment",
+        readingTimeApprox: "approx. {minutes} min"
+      };
+    }
+  });
+
+  // src/i18n/index.ts
+  function isTranslationKey(value) {
+    return typeof value === "string" && Object.prototype.hasOwnProperty.call(de_default, value);
+  }
+  function t(key, params, language) {
+    const dictionary = language ? dictionaries[language] : void 0;
+    const template = dictionary?.[key] ?? dictionaries.de[key] ?? String(key);
+    if (!params) return template;
+    return template.replace(/\{(\w+)\}/g, (match, name) => {
+      const value = params[name];
+      return value === void 0 ? match : String(value);
+    });
+  }
+  function applyTranslations(root, language) {
+    root.querySelectorAll("[data-i18n]").forEach((element) => {
+      const key = element.dataset.i18n;
+      if (isTranslationKey(key)) element.textContent = t(key, void 0, language);
+    });
+    attributeBindings.forEach(([dataAttribute, domAttribute]) => {
+      root.querySelectorAll(`[${dataAttribute}]`).forEach((element) => {
+        const key = element.getAttribute(dataAttribute);
+        if (key !== null && isTranslationKey(key)) {
+          element.setAttribute(domAttribute, t(key, void 0, language));
+        }
+      });
+    });
+  }
+  var dictionaries, attributeBindings;
+  var init_i18n = __esm({
+    "src/i18n/index.ts"() {
+      "use strict";
+      init_de();
+      init_en();
+      dictionaries = { de: de_default, en: en_default };
+      attributeBindings = [
+        ["data-i18n-label", "aria-label"],
+        ["data-i18n-title", "title"],
+        ["data-i18n-valuetext", "aria-valuetext"]
+      ];
+    }
+  });
+
+  // src/features/bionic-reading.ts
+  function createBionicReading() {
+    const originals = /* @__PURE__ */ new Map();
+    function apply(root) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!node.nodeValue?.trim() || !parent || parent.closest(
+            `#${CONFIG.widgetId}, script, style, noscript, .a11y-bionic-word, [aria-hidden="true"]`
+          )) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
       });
       const textNodes = [];
-      while (walker.nextNode()) textNodes.push(walker.currentNode);
-
+      while (walker.nextNode()) {
+        if (walker.currentNode instanceof Text) textNodes.push(walker.currentNode);
+      }
       textNodes.forEach((textNode) => {
-        const parts = textNode.nodeValue.match(/\s+|[^\s]+/g);
+        const parts = textNode.nodeValue?.match(/\s+|[^\s]+/g);
         if (!parts || !textNode.parentNode) return;
         const container = document.createElement("span");
         container.className = "a11y-bionic-word";
@@ -1891,83 +1560,52 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
           bold.textContent = part.slice(0, boldLength);
           container.append(bold, document.createTextNode(part.slice(boldLength)));
         });
-        bionicOriginals.set(container, textNode);
+        originals.set(container, textNode);
         textNode.replaceWith(container);
       });
     }
-
-    function restoreBionicReading() {
-      bionicOriginals.forEach((original, container) => {
+    function restore() {
+      originals.forEach((original, container) => {
         if (container.parentNode) container.replaceWith(original);
       });
-      bionicOriginals.clear();
+      originals.clear();
     }
-
-    function pauseAutoplayWithin(root) {
-      pauseAutoplayMedia(root);
+    return { apply, restore };
+  }
+  var init_bionic_reading = __esm({
+    "src/features/bionic-reading.ts"() {
+      "use strict";
+      init_config();
     }
+  });
 
-    function restoreAutoplay() {
-      pauseAutoplayMedia();
+  // src/features/page-outline.ts
+  function elementsMatching(root, selector) {
+    const elements = [];
+    if (root instanceof Element && root.matches(selector)) elements.push(root);
+    const parent = root;
+    if (typeof parent.querySelectorAll === "function") {
+      elements.push(...parent.querySelectorAll(selector));
     }
-
-    function pauseMotionWithin(root) {
-      const carouselSelector = '[data-carousel], [class*="carousel"], [class*="slider"], [class*="swiper"]';
-      const carousels = [];
-      if (root instanceof Element && root.matches(carouselSelector)) carousels.push(root);
-      if (root.querySelectorAll) carousels.push(...root.querySelectorAll(carouselSelector));
-
-      carousels.forEach((element) => {
-        const swiper = element.swiper;
-        if (swiper?.autoplay?.running && !pausedCarousels.has(element)) {
-          swiper.autoplay.stop();
-          pausedCarousels.set(element, () => swiper.autoplay.start());
-        }
-        const jquery = window.jQuery;
-        if (jquery?.fn?.slick && jquery(element).hasClass("slick-initialized") && !pausedCarousels.has(element)) {
-          const slider = jquery(element).slick("getSlick");
-          if (slider?.slickPause) {
-            slider.slickPause();
-            pausedCarousels.set(element, () => slider.slickPlay?.());
-          }
-        }
-      });
-
-      if (!document.getAnimations) return;
-      document.getAnimations().forEach((animation) => {
-        const target = animation.effect?.target;
-        const insideRoot = root === document || target === root || (target && root.contains && root.contains(target));
-        if (insideRoot && animation.playState === "running") {
-          animation.pause();
-          pausedAnimations.add(animation);
-        }
-      });
-    }
-
-    function resumeMotion() {
-      if (shouldReduceMotion()) return;
-      pausedAnimations.forEach((animation) => {
-        if (animation.playState === "paused") animation.play();
-      });
-      pausedAnimations.clear();
-      pausedCarousels.forEach((resume) => resume());
-      pausedCarousels.clear();
-    }
-
-    function updatePageOutline() {
-      const outline = $("#page-outline");
+    return elements;
+  }
+  function createPageOutline(outline, getState2, motion) {
+    const generatedHeadingIds = /* @__PURE__ */ new Map();
+    function update() {
       outline.replaceChildren();
-      outline.hidden = !state.summaryMode;
-      if (!state.summaryMode) {
+      outline.hidden = !getState2().summaryMode;
+      if (!getState2().summaryMode) {
         generatedHeadingIds.forEach((originalId, heading) => {
-          if (originalId === null && heading.id.startsWith("a11y-heading-")) heading.removeAttribute("id");
+          if (originalId === null && heading.id.startsWith("a11y-heading-")) {
+            heading.removeAttribute("id");
+          }
         });
         generatedHeadingIds.clear();
         return;
       }
-
-      const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6"))
-        .filter((heading) => !heading.closest(`#${WIDGET_ID}`) && heading.textContent.trim());
+      const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(
+        (heading) => !heading.closest(`#${CONFIG.widgetId}`) && heading.textContent?.trim()
+      );
       headings.forEach((heading, index) => {
         if (!heading.id) {
           let id = `a11y-heading-${index + 1}`;
@@ -1977,42 +1615,47 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
         }
         const link = document.createElement("a");
         link.href = `#${encodeURIComponent(heading.id)}`;
-        link.textContent = heading.textContent.trim();
+        link.textContent = heading.textContent?.trim() ?? "";
         link.style.paddingInlineStart = `${(Number(heading.tagName.slice(1)) - 1) * 10}px`;
         link.addEventListener("click", (event) => {
           event.preventDefault();
-          heading.scrollIntoView({ behavior: shouldReduceMotion() ? "auto" : "smooth", block: "start" });
+          heading.scrollIntoView({
+            behavior: motion.shouldReduceMotion() ? "auto" : "smooth",
+            block: "start"
+          });
         });
         outline.appendChild(link);
       });
     }
-
-    function updateCollapsibleParagraphs(root) {
-      if (!state.collapseLongParagraphs) {
-        collapsedParagraphs.forEach((original, paragraph) => {
-          paragraph.classList.remove("a11y-collapsible");
-          if (original.role === null) paragraph.removeAttribute("role");
-          else paragraph.setAttribute("role", original.role);
-          if (original.tabIndex === null) paragraph.removeAttribute("tabindex");
-          else paragraph.setAttribute("tabindex", original.tabIndex);
-          if (original.expanded === null) paragraph.removeAttribute("aria-expanded");
-          else paragraph.setAttribute("aria-expanded", original.expanded);
-        });
-        collapsedParagraphs.clear();
+    return { update };
+  }
+  function createCollapsibleParagraphs(getState2) {
+    const originals = /* @__PURE__ */ new Map();
+    function restore() {
+      originals.forEach((original, paragraph) => {
+        paragraph.classList.remove("a11y-collapsible");
+        if (original.role === null) paragraph.removeAttribute("role");
+        else paragraph.setAttribute("role", original.role);
+        if (original.tabIndex === null) paragraph.removeAttribute("tabindex");
+        else paragraph.setAttribute("tabindex", original.tabIndex);
+        if (original.expanded === null) paragraph.removeAttribute("aria-expanded");
+        else paragraph.setAttribute("aria-expanded", original.expanded);
+      });
+      originals.clear();
+    }
+    function update(root = document.body) {
+      if (!getState2().collapseLongParagraphs) {
+        restore();
         return;
       }
-
-      const paragraphs = [];
-      if (root instanceof Element && root.matches("p")) paragraphs.push(root);
-      if (root.querySelectorAll) paragraphs.push(...root.querySelectorAll("p"));
-      paragraphs.forEach((paragraph) => {
-        if (paragraph.closest(`#${WIDGET_ID}`) || collapsedParagraphs.has(paragraph)) return;
+      elementsMatching(root, "p").forEach((paragraph) => {
+        if (paragraph.closest(`#${CONFIG.widgetId}`) || originals.has(paragraph)) return;
         if (paragraph.querySelector("a, button, input, select, textarea, [tabindex]")) return;
-        if (paragraph.textContent.trim().split(/\s+/).length < 90) return;
-        collapsedParagraphs.set(paragraph, {
+        if ((paragraph.textContent?.trim().split(/\s+/).length ?? 0) < 90) return;
+        originals.set(paragraph, {
           role: paragraph.getAttribute("role"),
           tabIndex: paragraph.getAttribute("tabindex"),
-          expanded: paragraph.getAttribute("aria-expanded"),
+          expanded: paragraph.getAttribute("aria-expanded")
         });
         paragraph.classList.add("a11y-collapsible");
         paragraph.setAttribute("role", "button");
@@ -2020,624 +1663,653 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
         paragraph.setAttribute("aria-expanded", "false");
       });
     }
-
-    function scheduleReadingTimeUpdate() {
-      if (!state.readingTime || readingTimeFrame) return;
-      readingTimeFrame = window.requestAnimationFrame(() => {
-        readingTimeFrame = 0;
-        calculateReadingTime();
-      });
-    }
-
-    function toggleCollapsedParagraph(paragraph) {
+    function toggle(paragraph) {
       if (!paragraph || !paragraph.classList.contains("a11y-collapsible")) return;
       const expanded = paragraph.getAttribute("aria-expanded") === "true";
       paragraph.setAttribute("aria-expanded", String(!expanded));
     }
+    return { update, restore, toggle };
+  }
+  var init_page_outline = __esm({
+    "src/features/page-outline.ts"() {
+      "use strict";
+      init_config();
+    }
+  });
 
+  // src/features/dynamic-content.ts
+  function createDynamicContent({
+    getState: getState2,
+    motion,
+    bionic,
+    collapsible,
+    outline,
+    readingTime
+  }) {
+    let bionicActive = false;
+    let distractionsPaused = false;
+    let summaryActive = false;
+    let observer = null;
+    let currentParagraph = null;
     function updateParagraphHighlight(target) {
-      if (!state.highlightParagraph || !(target instanceof Element)) {
-        if (currentParagraph) currentParagraph.removeAttribute("data-a11y-current-paragraph");
+      const state2 = getState2();
+      if (!state2.highlightParagraph || !(target instanceof Element)) {
+        currentParagraph?.removeAttribute("data-a11y-current-paragraph");
         currentParagraph = null;
         return;
       }
       const next = target.closest(CONFIG.textSelectors);
-      if (!next || next.closest(`#${WIDGET_ID}`) || next === currentParagraph) return;
-      if (currentParagraph) currentParagraph.removeAttribute("data-a11y-current-paragraph");
+      if (!next || next.closest(`#${CONFIG.widgetId}`) || next === currentParagraph) return;
+      currentParagraph?.removeAttribute("data-a11y-current-paragraph");
       currentParagraph = next;
       currentParagraph.setAttribute("data-a11y-current-paragraph", "true");
     }
-
-    function updateDynamicReadingAids() {
-      if (state.bionicReading && !bionicActive) {
-        applyBionicReading(document.body);
+    function update() {
+      const state2 = getState2();
+      if (state2.bionicReading && !bionicActive) {
+        bionic.apply(document.body);
         bionicActive = true;
-      } else if (!state.bionicReading && bionicActive) {
-        restoreBionicReading();
+      } else if (!state2.bionicReading && bionicActive) {
+        bionic.restore();
         bionicActive = false;
       }
-
-      const motionReductionActive = shouldReduceMotion();
-      if (motionReductionActive && !distractionsPaused) {
-        pauseAutoplayWithin(document);
-        pauseMotionWithin(document);
+      const reduceMotion = motion.shouldReduceMotion();
+      if (reduceMotion && !distractionsPaused) {
+        motion.pauseWithin(document);
+        motion.pauseAnimationsWithin(document);
         distractionsPaused = true;
-      } else if (!motionReductionActive && distractionsPaused) {
-        restoreAutoplay();
-        resumeMotion();
+      } else if (!reduceMotion && distractionsPaused) {
+        motion.resume();
         distractionsPaused = false;
       }
-
-      const observeContent = state.bionicReading || motionReductionActive || state.readingTime || state.collapseLongParagraphs || state.summaryMode;
-      if (observeContent && !contentObserver) {
-        contentObserver = new MutationObserver((records) => {
-          records.forEach((record) => record.addedNodes.forEach((node) => {
-            if (node.nodeType !== Node.ELEMENT_NODE) return;
-            if (state.bionicReading) applyBionicReading(node);
-            if (shouldReduceMotion()) {
-              pauseAutoplayWithin(node);
-              pauseMotionWithin(node);
-            }
-            if (state.collapseLongParagraphs) updateCollapsibleParagraphs(node);
-          }));
-          if (state.summaryMode) updatePageOutline();
-          scheduleReadingTimeUpdate();
+      const shouldObserve = state2.bionicReading || reduceMotion || state2.readingTime || state2.collapseLongParagraphs || state2.summaryMode;
+      if (shouldObserve && !observer) {
+        observer = new MutationObserver((records) => {
+          records.forEach(
+            (record) => record.addedNodes.forEach((node) => {
+              if (node.nodeType !== Node.ELEMENT_NODE) return;
+              if (getState2().bionicReading) bionic.apply(node);
+              if (motion.shouldReduceMotion()) {
+                motion.pauseWithin(node);
+                motion.pauseAnimationsWithin(node);
+              }
+              if (getState2().collapseLongParagraphs) collapsible.update(node);
+            })
+          );
+          if (getState2().summaryMode) outline.update();
+          readingTime.schedule();
         });
-        contentObserver.observe(document.body, { childList: true, subtree: true });
-      } else if (!observeContent && contentObserver) {
-        contentObserver.disconnect();
-        contentObserver = null;
+        observer.observe(document.body, { childList: true, subtree: true });
+      } else if (!shouldObserve && observer) {
+        observer.disconnect();
+        observer = null;
       }
-
-      updateCollapsibleParagraphs(document.body);
-      if (state.summaryMode !== summaryActive) {
-        summaryActive = state.summaryMode;
-        updatePageOutline();
+      collapsible.update(document.body);
+      if (state2.summaryMode !== summaryActive) {
+        summaryActive = state2.summaryMode;
+        outline.update();
       }
-
-      if (!state.highlightParagraph && currentParagraph) {
+      if (!state2.highlightParagraph && currentParagraph) {
         currentParagraph.removeAttribute("data-a11y-current-paragraph");
         currentParagraph = null;
       }
-      if (!state.highlightSentence) clearSpeechHighlight();
     }
-
-    window.addEventListener("a11y-motion-preference-change", updateDynamicReadingAids);
-
-    function clearReadingBand() {
-      readingRulerHeight = 0;
-      readingRuler.classList.remove("visible");
-      readingRuler.style.removeProperty("height");
-      readingRuler.style.removeProperty("top");
-      focusMaskOverlay.classList.remove("visible");
-      focusMaskOverlay.style.removeProperty("--focus-mask-top");
-      focusMaskOverlay.style.removeProperty("--focus-mask-bottom");
+    return {
+      update,
+      updateParagraphHighlight,
+      getCurrentParagraph: () => currentParagraph
+    };
+  }
+  var init_dynamic_content = __esm({
+    "src/features/dynamic-content.ts"() {
+      "use strict";
+      init_config();
     }
+  });
 
-    function updateReadingAids() {
-      const rulerActive = !!state.readingRuler || !!state.focusMode;
-      const hasBand = rulerActive && Number.isFinite(readingRulerHeight) && readingRulerHeight > 0;
-      readingProgress.classList.toggle("visible", !!state.readingProgress);
-      readingRuler.classList.toggle("visible", hasBand);
-      focusMaskOverlay.classList.toggle("visible", !!state.focusMode && hasBand);
-      if (!hasBand) clearReadingBand();
+  // src/features/focus-mode.ts
+  function createFocusMode(overlay) {
+    function clear() {
+      overlay.classList.remove("visible");
+      overlay.style.removeProperty("--focus-mask-top");
+      overlay.style.removeProperty("--focus-mask-bottom");
+    }
+    function update(top, height) {
+      overlay.style.setProperty("--focus-mask-top", `${top}px`);
+      overlay.style.setProperty("--focus-mask-bottom", `${top + height}px`);
+      overlay.classList.add("visible");
+    }
+    return { update, clear };
+  }
+  var init_focus_mode = __esm({
+    "src/features/focus-mode.ts"() {
+      "use strict";
+    }
+  });
+
+  // src/features/pomodoro.ts
+  function formatTimer(seconds) {
+    const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
+    const remainder = Math.max(0, seconds % 60).toString().padStart(2, "0");
+    return `${minutes}:${remainder}`;
+  }
+  function createPomodoro(elements, getState2, t2) {
+    let interval = null;
+    let deadline = 0;
+    let remaining = getState2().pomodoroMinutes * 60;
+    let phase = "focus";
+    let noticeKey = null;
+    function updateDisplay() {
+      elements.status.textContent = `${formatTimer(remaining)} ${t2(phase)}`;
+    }
+    function playTone() {
+      if (!getState2().timerSound) return;
+      const audioWindow = window;
+      const AudioContextClass = window.AudioContext || audioWindow.webkitAudioContext;
+      if (!AudioContextClass) return;
+      const context = new AudioContextClass();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = 660;
+      gain.gain.setValueAtTime(0.04, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(1e-3, context.currentTime + 0.35);
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.35);
+      oscillator.onended = () => void context.close();
+    }
+    function showNotice(key) {
+      noticeKey = key;
+      elements.noticeText.textContent = t2(key);
+      elements.notice.hidden = false;
+      elements.notice.classList.toggle("assertive", !getState2().calmNotifications);
+      elements.notice.setAttribute(
+        "aria-live",
+        getState2().calmNotifications ? "polite" : "assertive"
+      );
+      playTone();
+    }
+    function start() {
+      if (!getState2().pomodoroEnabled || interval) return;
+      if (remaining <= 0) {
+        remaining = (phase === "focus" ? getState2().pomodoroMinutes : getState2().breakMinutes) * 60;
+      }
+      deadline = Date.now() + remaining * 1e3;
+      interval = window.setInterval(() => {
+        remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1e3));
+        updateDisplay();
+        if (remaining === 0) {
+          const currentInterval = interval;
+          if (currentInterval !== null) window.clearInterval(currentInterval);
+          interval = null;
+          showNotice(phase === "focus" ? "focusFinished" : "breakFinished");
+          phase = phase === "focus" ? "break" : "focus";
+        }
+      }, 1e3);
+    }
+    function pause() {
+      if (!interval) return;
+      remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1e3));
+      window.clearInterval(interval);
+      interval = null;
+      updateDisplay();
+    }
+    function reset() {
+      if (interval) window.clearInterval(interval);
+      interval = null;
+      phase = "focus";
+      remaining = getState2().pomodoroMinutes * 60;
+      noticeKey = null;
+      elements.notice.hidden = true;
+      updateDisplay();
+    }
+    function sync() {
+      elements.controls.hidden = !getState2().pomodoroEnabled;
+      if (!getState2().pomodoroEnabled && interval) pause();
+      updateDisplay();
+    }
+    return {
+      start,
+      pause,
+      reset,
+      sync,
+      updateDisplay,
+      hideNotice: () => {
+        noticeKey = null;
+        elements.notice.hidden = true;
+      },
+      refreshText: () => {
+        updateDisplay();
+        if (!elements.notice.hidden && noticeKey) elements.noticeText.textContent = t2(noticeKey);
+      },
+      resetAfterSettingsChange: () => {
+        if (!interval && phase === "focus") {
+          remaining = getState2().pomodoroMinutes * 60;
+          updateDisplay();
+        }
+      }
+    };
+  }
+  var init_pomodoro = __esm({
+    "src/features/pomodoro.ts"() {
+      "use strict";
+    }
+  });
+
+  // src/features/reading-magnifier.ts
+  function createReadingMagnifier(container, viewport, content, getState2) {
+    let source = null;
+    let clone = null;
+    function clear() {
+      container.classList.remove("visible");
+      source = null;
+      clone = null;
+      content.replaceChildren();
+    }
+    function copyComputedStyles(original, copy) {
+      const computed = getComputedStyle(original);
+      for (let index = 0; index < computed.length; index += 1) {
+        const property = computed[index];
+        copy.style.setProperty(
+          property,
+          computed.getPropertyValue(property),
+          "important"
+        );
+      }
+      Array.from(original.children).forEach((child, index) => {
+        const childCopy = copy.children[index];
+        if (childCopy) copyComputedStyles(child, childCopy);
+      });
+    }
+    function update(x, y) {
+      if (!getState2().readingMagnifier) return;
+      const target = document.elementFromPoint(x, y);
+      if (!target || target.closest(`#${CONFIG.widgetId}, script, style, noscript, iframe, video, audio`)) {
+        clear();
+        return;
+      }
+      const nextSource = target.closest(MAGNIFIER_SOURCE_SELECTOR) || target;
+      const bounds = nextSource.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      if (nextSource !== source) {
+        source = nextSource;
+        clone = source.cloneNode(true);
+        copyComputedStyles(source, clone);
+        clone.setAttribute("aria-hidden", "true");
+        clone.setAttribute("inert", "");
+        const cloneStyle = clone.style;
+        cloneStyle.setProperty("position", "absolute", "important");
+        cloneStyle.setProperty("left", "0", "important");
+        cloneStyle.setProperty("top", "0", "important");
+        cloneStyle.setProperty("width", `${bounds.width}px`, "important");
+        cloneStyle.setProperty("height", `${bounds.height}px`, "important");
+        cloneStyle.setProperty("max-width", "none", "important");
+        cloneStyle.setProperty("max-height", "none", "important");
+        cloneStyle.setProperty("margin", "0", "important");
+        cloneStyle.setProperty("transform-origin", "top left", "important");
+        content.replaceChildren(clone);
+      }
+      const scale = 2;
+      const localX = Math.max(0, Math.min(bounds.width, x - bounds.left));
+      const localY = Math.max(0, Math.min(bounds.height, y - bounds.top));
+      clone?.style.setProperty("transform", `scale(${scale})`, "important");
+      clone?.style.setProperty(
+        "left",
+        `${viewport.clientWidth / 2 - localX * scale}px`,
+        "important"
+      );
+      clone?.style.setProperty(
+        "top",
+        `${viewport.clientHeight / 2 - localY * scale}px`,
+        "important"
+      );
+      const lensLeft = Math.max(8, Math.min(window.innerWidth - 308, x + 24));
+      const lensTop = Math.max(8, Math.min(window.innerHeight - 168, y + 24));
+      container.style.left = `${lensLeft}px`;
+      container.style.top = `${lensTop}px`;
+      container.classList.add("visible");
+    }
+    function sync() {
+      container.classList.toggle("visible", !!getState2().readingMagnifier && !!clone);
+      container.setAttribute("aria-hidden", String(!getState2().readingMagnifier));
+    }
+    return { update, sync, clear };
+  }
+  var MAGNIFIER_SOURCE_SELECTOR;
+  var init_reading_magnifier = __esm({
+    "src/features/reading-magnifier.ts"() {
+      "use strict";
+      init_config();
+      MAGNIFIER_SOURCE_SELECTOR = "p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, td, th, label, article, section, div";
+    }
+  });
+
+  // src/features/reading-progress.ts
+  function createReadingProgress(container, fill, label, getState2, t2) {
+    function update() {
+      container.classList.toggle("visible", !!getState2().readingProgress);
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
       const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
       const percent = Math.round(progress * 100);
-      readingProgressFill.style.width = `${percent}%`;
-      readingProgress.setAttribute("aria-valuenow", String(percent));
-      readingProgress.setAttribute("aria-valuetext", detectLanguage() === "en" ? `${percent} percent` : `${percent} Prozent`);
-      readingProgressLabel.textContent = detectLanguage() === "en" ? `Reading progress ${percent}%` : `Lesefortschritt ${percent}%`;
-      readingMagnifier.classList.toggle("visible", !!state.readingMagnifier && !!magnifierClone);
-      readingMagnifier.setAttribute("aria-hidden", String(!state.readingMagnifier));
+      fill.style.width = `${percent}%`;
+      container.setAttribute("aria-valuenow", String(percent));
+      container.setAttribute("aria-valuetext", t2("readingProgressPercentAria", { percent }));
+      label.textContent = percent === 0 ? t2("readingProgressLabel") : t2("readingProgressPercentLabel", { percent });
     }
+    return { update, refreshText: update };
+  }
+  var init_reading_progress = __esm({
+    "src/features/reading-progress.ts"() {
+      "use strict";
+    }
+  });
 
+  // src/features/reading-ruler.ts
+  function createReadingRuler(ruler, focusMode, getState2) {
+    let bandHeight = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTop = 0;
+    function clearBand() {
+      bandHeight = 0;
+      ruler.classList.remove("visible");
+      ruler.style.removeProperty("height");
+      ruler.style.removeProperty("top");
+      focusMode.clear();
+    }
     function getReadingLineRect(x, y) {
       const target = document.elementFromPoint(x, y);
-      if (!target || target.closest(`#${WIDGET_ID}`)) return null;
-
+      if (!target || target.closest(`#${CONFIG.widgetId}`)) return null;
       let caretRect = null;
       let textElement = null;
       if (document.caretRangeFromPoint) {
         const range = document.caretRangeFromPoint(x, y);
         if (range) {
           caretRect = range.getBoundingClientRect();
-          textElement = range.startContainer.nodeType === Node.ELEMENT_NODE
-            ? range.startContainer
-            : range.startContainer.parentElement;
+          textElement = range.startContainer.nodeType === Node.ELEMENT_NODE ? range.startContainer : range.startContainer.parentElement;
         }
       } else if (document.caretPositionFromPoint) {
-        const position = document.caretPositionFromPoint(x, y);
-        if (position) {
+        const position2 = document.caretPositionFromPoint(x, y);
+        if (position2) {
           const range = document.createRange();
-          range.setStart(position.offsetNode, position.offset);
+          range.setStart(position2.offsetNode, position2.offset);
           range.collapse(true);
           caretRect = range.getBoundingClientRect();
-          textElement = position.offsetNode.nodeType === Node.ELEMENT_NODE
-            ? position.offsetNode
-            : position.offsetNode.parentElement;
+          textElement = position2.offsetNode.nodeType === Node.ELEMENT_NODE ? position2.offsetNode : position2.offsetNode.parentElement;
         }
       }
-
       if (caretRect && caretRect.height && textElement) {
-        const style = getComputedStyle(textElement);
-        const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+        const style2 = getComputedStyle(textElement);
+        const lineHeight2 = parseFloat(style2.lineHeight) || parseFloat(style2.fontSize) * 1.2;
         return {
-          top: caretRect.top + caretRect.height / 2 - lineHeight / 2,
-          height: lineHeight,
+          top: caretRect.top + caretRect.height / 2 - lineHeight2 / 2,
+          height: lineHeight2
         };
       }
-
       const bounds = target.getBoundingClientRect();
       const style = getComputedStyle(target);
       const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
       const lineIndex = Math.max(0, Math.floor((y - bounds.top) / lineHeight));
-      return {
-        top: bounds.top + lineIndex * lineHeight,
-        height: lineHeight,
-      };
+      return { top: bounds.top + lineIndex * lineHeight, height: lineHeight };
     }
-
-    function positionReadingRuler(x, y) {
-      if (!state.readingRuler && !state.focusMode) {
-        clearReadingBand();
+    function position(x, y) {
+      const state2 = getState2();
+      if (!state2.readingRuler && !state2.focusMode) {
+        clearBand();
         return;
       }
-
       const line = getReadingLineRect(x, y);
       if (!line) return;
-
       const viewportHeight = window.innerHeight;
-      const bandHeight = (Number(line.height) || 0) * (Number(state.rulerHeight) || 0) / 100;
-      if (!viewportHeight || !Number.isFinite(bandHeight) || bandHeight <= 0) {
-        clearReadingBand();
+      const bandHeightValue = line.height * state2.rulerHeight / 100;
+      if (!viewportHeight || !Number.isFinite(bandHeightValue) || bandHeightValue <= 0) {
+        clearBand();
         return;
       }
-
-      // Never let the band grow beyond the viewport, and keep a visible band
-      // when the focus mask is on. Otherwise the mask would dim the whole page.
-      const minimumBand = state.focusMode ? 16 : 1;
-      readingRulerHeight = Math.min(Math.max(bandHeight, minimumBand), viewportHeight);
-      const centerY = state.rulerMovement === "snap" ? line.top + line.height / 2 : y;
-      readingRulerY = centerY;
-      readingRulerX = x;
-      const top = centerY - readingRulerHeight / 2;
-      const boundedTop = Math.max(0, Math.min(viewportHeight - readingRulerHeight, top));
-      readingRuler.style.height = `${readingRulerHeight}px`;
-      readingRuler.style.top = `${boundedTop}px`;
-      readingRuler.classList.toggle("visible", !!state.readingRuler || !!state.focusMode);
-      if (state.focusMode) {
-        focusMaskOverlay.style.setProperty("--focus-mask-top", `${boundedTop}px`);
-        focusMaskOverlay.style.setProperty("--focus-mask-bottom", `${boundedTop + readingRulerHeight}px`);
-        focusMaskOverlay.classList.add("visible");
-      } else {
-        focusMaskOverlay.classList.remove("visible");
-        focusMaskOverlay.style.removeProperty("--focus-mask-top");
-        focusMaskOverlay.style.removeProperty("--focus-mask-bottom");
-      }
+      const minimumBand = state2.focusMode ? 16 : 1;
+      bandHeight = Math.min(Math.max(bandHeightValue, minimumBand), viewportHeight);
+      const centerY = state2.rulerMovement === "snap" ? line.top + line.height / 2 : y;
+      lastX = x;
+      lastY = centerY;
+      const top = centerY - bandHeight / 2;
+      const boundedTop = Math.max(0, Math.min(viewportHeight - bandHeight, top));
+      lastTop = boundedTop;
+      ruler.style.height = `${bandHeight}px`;
+      ruler.style.top = `${boundedTop}px`;
+      ruler.classList.toggle("visible", !!state2.readingRuler || !!state2.focusMode);
+      if (state2.focusMode) focusMode.update(boundedTop, bandHeight);
+      else focusMode.clear();
     }
-
-    function stepReadingRuler(event) {
-      if ((!state.readingRuler && !state.focusMode) || !readingRulerHeight) return;
+    function step(event) {
+      const state2 = getState2();
+      if (!state2.readingRuler && !state2.focusMode || !bandHeight) return;
       if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-      if (event.target instanceof Element && event.target.closest(`#${WIDGET_ID}, input, textarea, select, [contenteditable="true"]`)) return;
-
+      if (event.target instanceof Element && event.target.closest(`#${CONFIG.widgetId}, input, textarea, select, [contenteditable="true"]`)) {
+        return;
+      }
       event.preventDefault();
       const direction = event.key === "ArrowDown" ? 1 : -1;
-      const nextY = Math.max(0, Math.min(
-        window.innerHeight - 1,
-        readingRulerY + direction * readingRulerHeight
-      ));
-      positionReadingRuler(readingRulerX, nextY);
+      const nextY = Math.max(
+        0,
+        Math.min(window.innerHeight - 1, lastY + direction * bandHeight)
+      );
+      position(lastX, nextY);
     }
-
-    function updateReadingMagnifier(x, y) {
-      if (!state.readingMagnifier) return;
-      const target = document.elementFromPoint(x, y);
-      if (!target || target.closest(`#${WIDGET_ID}, script, style, noscript, iframe, video, audio`)) {
-        readingMagnifier.classList.remove("visible");
-        magnifierSource = null;
-        magnifierClone = null;
-        readingMagnifierContent.replaceChildren();
+    function update() {
+      const state2 = getState2();
+      const rulerActive = !!state2.readingRuler || !!state2.focusMode;
+      const hasBand = rulerActive && Number.isFinite(bandHeight) && bandHeight > 0;
+      ruler.classList.toggle("visible", hasBand);
+      if (!hasBand) {
+        clearBand();
         return;
       }
-
-      const source = target.closest("p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, td, th, label, article, section, div") || target;
-      const bounds = source.getBoundingClientRect();
-      if (!bounds.width || !bounds.height) return;
-
-      if (source !== magnifierSource) {
-        magnifierSource = source;
-        magnifierClone = source.cloneNode(true);
-
-        const copyComputedStyles = (original, copy) => {
-          if (original.nodeType === Node.ELEMENT_NODE && copy.nodeType === Node.ELEMENT_NODE) {
-            const computed = getComputedStyle(original);
-            for (let index = 0; index < computed.length; index += 1) {
-              const property = computed[index];
-              copy.style.setProperty(property, computed.getPropertyValue(property), "important");
-            }
-            Array.from(original.children).forEach((child, index) => {
-              if (copy.children[index]) copyComputedStyles(child, copy.children[index]);
-            });
-          }
-        };
-
-        copyComputedStyles(source, magnifierClone);
-        magnifierClone.setAttribute("aria-hidden", "true");
-        magnifierClone.setAttribute("inert", "");
-        magnifierClone.style.setProperty("position", "absolute", "important");
-        magnifierClone.style.setProperty("left", "0", "important");
-        magnifierClone.style.setProperty("top", "0", "important");
-        magnifierClone.style.setProperty("width", `${bounds.width}px`, "important");
-        magnifierClone.style.setProperty("height", `${bounds.height}px`, "important");
-        magnifierClone.style.setProperty("max-width", "none", "important");
-        magnifierClone.style.setProperty("max-height", "none", "important");
-        magnifierClone.style.setProperty("margin", "0", "important");
-        magnifierClone.style.setProperty("transform-origin", "top left", "important");
-        readingMagnifierContent.replaceChildren(magnifierClone);
-      }
-
-      const scale = 2;
-      const localX = Math.max(0, Math.min(bounds.width, x - bounds.left));
-      const localY = Math.max(0, Math.min(bounds.height, y - bounds.top));
-      magnifierClone.style.setProperty("transform", `scale(${scale})`, "important");
-      magnifierClone.style.setProperty("left", `${readingMagnifierViewport.clientWidth / 2 - localX * scale}px`, "important");
-      magnifierClone.style.setProperty("top", `${readingMagnifierViewport.clientHeight / 2 - localY * scale}px`, "important");
-
-      const lensLeft = Math.max(8, Math.min(window.innerWidth - 308, x + 24));
-      const lensTop = Math.max(8, Math.min(window.innerHeight - 168, y + 24));
-      readingMagnifier.style.left = `${lensLeft}px`;
-      readingMagnifier.style.top = `${lensTop}px`;
-      readingMagnifier.classList.add("visible");
+      if (state2.focusMode) focusMode.update(lastTop, bandHeight);
+      else focusMode.clear();
     }
-
-    const handlePointerPosition = (event) => {
-      pendingPointer = { x: event.clientX, y: event.clientY, target: event.target };
-      if (pointerFrame) return;
-      pointerFrame = window.requestAnimationFrame(() => {
-        pointerFrame = 0;
-        const pointer = pendingPointer;
-        pendingPointer = null;
-        if (!pointer) return;
-        if (state.readingRuler || state.focusMode) positionReadingRuler(pointer.x, pointer.y);
-        if (state.highlightParagraph) updateParagraphHighlight(pointer.target);
-        updateReadingTimeScope(pointer.target);
-        if (state.readingMagnifier) updateReadingMagnifier(pointer.x, pointer.y);
-      });
-    };
-    document.addEventListener("pointermove", handlePointerPosition, { passive: true });
-    document.addEventListener("pointerdown", handlePointerPosition, { passive: true });
-    document.addEventListener("focusin", (e) => {
-      if (!(e.target instanceof Element)) return;
-      const bounds = e.target.getBoundingClientRect();
-      if (state.readingRuler || state.focusMode) positionReadingRuler(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-      if (state.highlightParagraph) updateParagraphHighlight(e.target);
-      updateReadingTimeScope(e.target);
-      if (state.readingMagnifier) updateReadingMagnifier(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-    });
-    document.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      const paragraph = event.target.closest("p.a11y-collapsible");
-      if (!paragraph || event.target.closest("a, button, input, select, textarea")) return;
-      toggleCollapsedParagraph(paragraph);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (!(event.target instanceof Element) || !event.target.matches("p.a11y-collapsible")) return;
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      toggleCollapsedParagraph(event.target);
-    });
-    document.addEventListener("keydown", stepReadingRuler);
-    window.addEventListener("scroll", updateReadingAids, { passive: true });
-    window.addEventListener("resize", updateReadingAids);
-
-    // ── Panel toggle ────────────────────────────────────────────────
-    let panelOpen = false;
-
-    function openPanel() {
-      panelOpen = true;
-      panel.classList.remove("hidden");
-      trigger.setAttribute("aria-expanded", "true");
-      trigger.setAttribute("aria-label", translate("Barrierefreiheits-Einstellungen schließen"));
-      panel.focus();
-    }
-
-    function closePanel() {
-      panelOpen = false;
-      panel.classList.add("hidden");
-      trigger.setAttribute("aria-expanded", "false");
-      trigger.setAttribute("aria-label", translate("Barrierefreiheits-Einstellungen öffnen"));
-      trigger.focus();
-    }
-
-    function togglePanel() {
-      panelOpen ? closePanel() : openPanel();
-    }
-
-    trigger.addEventListener("click", togglePanel);
-    closeBtn.addEventListener("click", closePanel);
-
-    // Click outside to close
-    document.addEventListener("click", (e) => {
-      if (panelOpen && !e.composedPath().includes(wrapper)) closePanel();
-    });
-
-    // Escape to close
-    shadow.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && panelOpen) closePanel();
-    });
-
-    // Focus trap
-    panel.addEventListener("keydown", (e) => {
-      if (e.key !== "Tab" || !panelOpen) return;
-      const focusable = panel.querySelectorAll(
-        'button:not([disabled]), [tabindex="0"]'
-      );
-      if (!focusable.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (e.shiftKey) {
-        if (shadow.activeElement === first) {
-          e.preventDefault();
-          last.focus();
-        }
-      } else {
-        if (shadow.activeElement === last) {
-          e.preventDefault();
-          first.focus();
-        }
-      }
-    });
-
-    // ── Tab switching ───────────────────────────────────────────────
-    const tabBtns = $$(".tab");
-    const tabPanels = $$(".tab-panel");
-
-    function switchTab(btn) {
-      tabBtns.forEach((b) => {
-        b.classList.remove("active");
-        b.setAttribute("aria-selected", "false");
-        b.setAttribute("tabindex", "-1");
-      });
-      tabPanels.forEach((p) => p.classList.add("hidden"));
-      btn.classList.add("active");
-      btn.setAttribute("aria-selected", "true");
-      btn.setAttribute("tabindex", "0");
-      const target = shadow.getElementById(btn.getAttribute("aria-controls"));
-      if (target) target.classList.remove("hidden");
-    }
-
-    tabBtns.forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn));
-      btn.addEventListener("keydown", (e) => {
-        const tabs = Array.from(tabBtns);
-        const idx = tabs.indexOf(btn);
-        let next = -1;
-        if (e.key === "ArrowRight") next = (idx + 1) % tabs.length;
-        if (e.key === "ArrowLeft") next = (idx - 1 + tabs.length) % tabs.length;
-        if (next >= 0) {
-          e.preventDefault();
-          tabs[next].focus();
-          switchTab(tabs[next]);
-        }
-      });
-    });
-
-    // ── Profile buttons ─────────────────────────────────────────────
-    $$(".profile-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const p = btn.dataset.profile;
-        const preset = CONFIG[`${p}Preset`];
-        if (preset) {
-          if (state.profile !== p) {
-            const previousPreset = CONFIG[`${state.profile}Preset`];
-            if (previousPreset) {
-              Object.keys(previousPreset).forEach((key) => {
-                state[key] = defaults[key];
-              });
-            }
-            state.profile = p;
-          }
-          Object.assign(state, preset);
-        } else {
-          const previousPreset = CONFIG[`${state.profile}Preset`];
-          if (previousPreset) {
-            Object.keys(previousPreset).forEach((key) => {
-              state[key] = defaults[key];
-            });
-          }
-          state.profile = state.profile === p ? null : p;
-        }
-        let openedProfileSettings = null;
-        shadow.querySelectorAll("[data-profile-settings]").forEach((details) => {
-          details.open = details.dataset.profileSettings === "general" || details.dataset.profileSettings === p;
-          if (details.open) openedProfileSettings = details;
-        });
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-        if (preset) {
-          switchTab($("#btn-reading"));
-          if (openedProfileSettings) {
-            window.requestAnimationFrame(() => {
-              openedProfileSettings.scrollIntoView({
-                block: "nearest",
-                behavior: shouldReduceMotion() ? "auto" : "smooth",
-              });
-            });
-          }
-        }
-      });
-    });
-
-    $("#reset-all").addEventListener("click", () => {
-      stopSpeech();
-      if (timerInterval) window.clearInterval(timerInterval);
-      timerInterval = null;
-      state = { ...defaults };
-      timerPhase = "Fokus";
-      timerRemaining = state.pomodoroMinutes * 60;
-      timerNotice.hidden = true;
-      syncUI();
-      languageSelect.value = state.language;
-      host.lang = detectLanguage();
-      applyTranslations(shadow);
-      updateTimerDisplay();
-      applyGlobalStyles();
-      saveState();
-    });
-
-    $$('[data-speech]').forEach((button) => {
-      button.addEventListener("click", () => {
-        if (button.dataset.speech === "play") startSpeech();
-        if (button.dataset.speech === "pause") pauseSpeech();
-        if (button.dataset.speech === "stop") stopSpeech();
-      });
-    });
-
-    $$('[data-timer]').forEach((button) => {
-      button.addEventListener("click", () => {
-        if (button.dataset.timer === "start") startTimer();
-        if (button.dataset.timer === "pause") pauseTimer();
-        if (button.dataset.timer === "reset") resetTimer();
-      });
-    });
-
-    $('[data-dismiss="timer-notice"]').addEventListener("click", () => {
-      timerNotice.hidden = true;
-    });
-
-    // ── Contrast buttons ────────────────────────────────────────────
-    $$(".contrast-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.contrast = btn.dataset.contrast;
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-      });
-    });
-
-    // ── Steppers ────────────────────────────────────────────────────
-    const STEPS = { textSize: 10, lineHeight: 10, letterSpacing: 5 };
-    const MIN = { textSize: 60, lineHeight: 60, letterSpacing: 50 };
-    const MAX = { textSize: 400, lineHeight: 200, letterSpacing: 200 };
-
-    $$(".stepper-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const [prop, action] = btn.dataset.action.split("-");
-        if (action === "reset") {
-          state[prop] = defaults[prop];
-        } else if (action === "up") {
-          state[prop] = Math.min(state[prop] + STEPS[prop], MAX[prop]);
-        } else if (action === "down") {
-          state[prop] = Math.max(state[prop] - STEPS[prop], MIN[prop]);
-        }
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-      });
-    });
-
-    // ── Alignment buttons ───────────────────────────────────────────
-    $$(".align-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.textAlign = btn.dataset.align;
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-      });
-    });
-
-    $$('[data-setting]').forEach((input) => {
-      const updateSetting = () => {
-        const key = input.dataset.setting;
-        if (input.type === "range" || input.type === "number") {
-          const value = Number(input.value);
-          state[key] = Math.min(Number(input.max) || value, Math.max(Number(input.min) || value, value));
-        } else {
-          state[key] = input.value;
-        }
-        if ((key === "pomodoroMinutes" || key === "breakMinutes") && !timerInterval && timerPhase === "Fokus") {
-          timerRemaining = state.pomodoroMinutes * 60;
-        }
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-      };
-      input.addEventListener(input.type === "range" ? "input" : "change", updateSetting);
-    });
-
-    // ── Toggle switches ─────────────────────────────────────────────
-    $$(".toggle").forEach((t) => {
-      t.addEventListener("click", () => {
-        const key = t.dataset.toggle;
-        state[key] = !state[key];
-        if (key === "readingRuler" && !state.readingRuler) state.focusMode = false;
-        syncUI();
-        applyGlobalStyles();
-        saveState();
-      });
-    });
-
-    // ── Sync UI to state ────────────────────────────────────────────
-    function syncUI() {
-      updateWidgetTheme();
-
-      // Profiles
-      $$(".profile-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.profile === state.profile);
-      });
-
-      // Contrast
-      $$(".contrast-btn").forEach((b) => {
-        const active = b.dataset.contrast === state.contrast;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-pressed", String(active));
-      });
-
-      // Steppers
-      $$(".stepper-value").forEach((v) => {
-        const prop = v.id.replace("-val", "");
-        v.textContent = state[prop] + "%";
-      });
-
-      // Alignment
-      $$(".align-btn").forEach((b) => {
-        const active = b.dataset.align === state.textAlign;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-pressed", String(active));
-      });
-
-      // Toggles
-      $$(".toggle").forEach((t) => {
-        const key = t.dataset.toggle;
-        const on = !!state[key];
-        t.setAttribute("aria-checked", String(on));
-        t.classList.toggle("on", on);
-      });
-
-      $$('[data-setting]').forEach((input) => {
-        const key = input.dataset.setting;
-        input.value = state[key];
-        shadow.querySelectorAll(`[data-value-for="${key}"]`).forEach((output) => {
-          output.textContent = key === "speechRate" ? `${Number(state[key]).toFixed(1)}×` : `${state[key]}%`;
-        });
-      });
-
-      readingTimeRow.hidden = !state.readingTime;
-      timerControls.hidden = !state.pomodoroEnabled;
-      if (!state.pomodoroEnabled && timerInterval) pauseTimer();
-      if (state.readingTime) calculateReadingTime();
-      updateTimerDisplay();
-      updateReadingAids();
-      updateDynamicReadingAids();
-    }
-
-    syncUI();
+    return { position, step, update, clearBand };
   }
+  var init_reading_ruler = __esm({
+    "src/features/reading-ruler.ts"() {
+      "use strict";
+      init_config();
+    }
+  });
 
-  // ── Widget Shadow DOM CSS ────────────────────────────────────────
+  // src/features/reading-time.ts
+  function createReadingTime(row, output, getState2, t2) {
+    let currentScope = null;
+    let frame = 0;
+    function calculate(scope = null) {
+      const source = scope || currentScope || document.querySelector("main, [role='main'], article") || document.body;
+      const words = source.textContent?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+      const minutes = Math.max(1, Math.ceil(words / 200));
+      output.textContent = t2("readingTimeApprox", { minutes });
+    }
+    function updateScope(target) {
+      if (!getState2().readingTime || !(target instanceof Element)) return;
+      const nextScope = target.closest("section, article, main, [role='main']");
+      if (nextScope === currentScope) return;
+      currentScope = nextScope;
+      calculate(nextScope);
+    }
+    function schedule() {
+      if (!getState2().readingTime || frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        calculate();
+      });
+    }
+    function sync() {
+      row.hidden = !getState2().readingTime;
+      if (getState2().readingTime) calculate();
+    }
+    return { calculate, updateScope, schedule, sync, refreshText: () => calculate() };
+  }
+  var init_reading_time = __esm({
+    "src/features/reading-time.ts"() {
+      "use strict";
+    }
+  });
+
+  // src/features/text-to-speech.ts
+  function createTextRange(root, start, end) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const parent = node.parentElement;
+        return parent && !parent.closest(`#${CONFIG.widgetId}, script, style, noscript, [aria-hidden="true"]`) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let offset = 0;
+    let startNode = null;
+    let endNode = null;
+    let startOffset = 0;
+    let endOffset = 0;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const nextOffset = offset + (node.nodeValue ?? "").length;
+      if (!startNode && start <= nextOffset) {
+        startNode = node;
+        startOffset = Math.max(0, start - offset);
+      }
+      if (startNode && end <= nextOffset) {
+        endNode = node;
+        endOffset = Math.max(0, end - offset);
+        break;
+      }
+      offset = nextOffset;
+    }
+    if (!startNode || !endNode) return null;
+    const range = document.createRange();
+    range.setStart(startNode, Math.min(startOffset, startNode.nodeValue?.length ?? 0));
+    range.setEnd(endNode, Math.min(endOffset, endNode.nodeValue?.length ?? 0));
+    return range;
+  }
+  function createTextToSpeech(status, getState2, t2, getCurrentParagraph) {
+    let utterance = null;
+    let speechRoot = null;
+    let baseOffset = 0;
+    let sentences = [];
+    let statusKey = null;
+    function setStatus(key) {
+      statusKey = key;
+      status.textContent = t2(key);
+    }
+    function clearHighlight() {
+      const css = window.CSS;
+      css?.highlights?.delete("a11y-speech");
+    }
+    function highlightSentence(charIndex) {
+      const css = window.CSS;
+      const HighlightClass = window.Highlight;
+      if (!getState2().highlightSentence || baseOffset < 0 || !css?.highlights || !HighlightClass) {
+        return;
+      }
+      const sentence = sentences.find((item) => charIndex >= item.start && charIndex <= item.end);
+      if (!sentence || !speechRoot) return;
+      const range = createTextRange(
+        speechRoot,
+        baseOffset + sentence.start,
+        baseOffset + sentence.end
+      );
+      if (range) css.highlights.set("a11y-speech", new HighlightClass(range));
+    }
+    function getSource() {
+      const selection = window.getSelection();
+      if (selection && !selection.isCollapsed && selection.toString().trim()) {
+        const range = selection.getRangeAt(0);
+        const ancestor = range.commonAncestorContainer;
+        const element = ancestor.nodeType === Node.ELEMENT_NODE ? ancestor : ancestor.parentElement;
+        const root2 = element?.closest(CONFIG.textSelectors) || element?.closest("main, [role='main'], article") || document.body;
+        const selectedText = selection.toString();
+        let offset = -1;
+        try {
+          const prefix = document.createRange();
+          prefix.selectNodeContents(root2);
+          prefix.setEnd(range.startContainer, range.startOffset);
+          offset = prefix.toString().length;
+        } catch {
+        }
+        return { root: root2, text: selectedText, offset };
+      }
+      const focused = document.activeElement instanceof Element ? document.activeElement.closest(CONFIG.textSelectors) : null;
+      const root = getCurrentParagraph() || focused || document.querySelector("main, [role='main'], article") || document.body;
+      return { root, text: root.textContent ?? "", offset: 0 };
+    }
+    function start() {
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        setStatus("speechUnsupported");
+        return;
+      }
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+        setStatus("speechResumed");
+        return;
+      }
+      if (window.speechSynthesis.speaking) return;
+      const source = getSource();
+      if (!source.text.trim()) {
+        setStatus("noReadableText");
+        return;
+      }
+      speechRoot = source.root;
+      baseOffset = source.offset;
+      sentences = [];
+      const sentencePattern = /[^.!?。！？]+(?:[.!?。！？]+|$)/g;
+      let match;
+      while (match = sentencePattern.exec(source.text)) {
+        sentences.push({ start: match.index, end: match.index + match[0].length });
+      }
+      utterance = new SpeechSynthesisUtterance(source.text);
+      utterance.lang = detectLanguage(getState2().language) === "en" ? "en-US" : "de-DE";
+      utterance.rate = getState2().speechRate;
+      utterance.onboundary = (event) => highlightSentence(event.charIndex || 0);
+      utterance.onend = () => {
+        clearHighlight();
+        setStatus("speechFinished");
+      };
+      utterance.onerror = () => {
+        clearHighlight();
+        setStatus("speechStartFailed");
+      };
+      window.speechSynthesis.speak(utterance);
+      setStatus("speechRunning");
+    }
+    function pause() {
+      if (!window.speechSynthesis?.speaking) return;
+      window.speechSynthesis.pause();
+      setStatus("speechPaused");
+    }
+    function stop() {
+      window.speechSynthesis?.cancel();
+      clearHighlight();
+      setStatus("speechStopped");
+    }
+    function syncHighlight() {
+      if (!getState2().highlightSentence) clearHighlight();
+    }
+    return {
+      start,
+      pause,
+      stop,
+      clearHighlight,
+      syncHighlight,
+      refreshText: () => {
+        if (statusKey) status.textContent = t2(statusKey);
+      }
+    };
+  }
+  var init_text_to_speech = __esm({
+    "src/features/text-to-speech.ts"() {
+      "use strict";
+      init_config();
+      init_language();
+    }
+  });
+
+  // src/styles/widget.ts
   function widgetCSS() {
     return `
       :host {
@@ -3535,29 +3207,911 @@ body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
       }
     `;
   }
-
-  // ── Init ────────────────────────────────────────────────────────
-  function init() {
-    loadState();
-    const motionPreference = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
-    const handleMotionPreferenceChange = () => {
-      updateWidgetMotionState();
-      pauseAutoplayMedia();
-      updateMediaObserver();
-      window.dispatchEvent(new Event("a11y-motion-preference-change"));
-    };
-    if (motionPreference?.addEventListener) {
-      motionPreference.addEventListener("change", handleMotionPreferenceChange);
-    } else if (motionPreference?.addListener) {
-      motionPreference.addListener(handleMotionPreferenceChange);
+  var init_widget = __esm({
+    "src/styles/widget.ts"() {
+      "use strict";
     }
-    applyGlobalStyles();
-    createWidget();
-  }
+  });
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  // src/ui/panel.ts
+  function text(key, t2) {
+    return `<span data-i18n="${key}">${t2(key)}</span>`;
   }
+  function selectedAttribute(state2, setting, value) {
+    return String(state2[setting]) === value ? " selected" : "";
+  }
+  function selectRow(state2, t2, options) {
+    const choices = options.options.map(
+      (option) => `<option value="${option.value}"${selectedAttribute(state2, options.setting, option.value)} data-i18n="${option.labelKey}">${t2(option.labelKey)}</option>`
+    ).join("");
+    return `
+    <label class="select-row" for="${options.id}">
+      ${text(options.labelKey, t2)}
+      <select id="${options.id}" data-setting="${options.setting}" data-i18n-label="${options.ariaKey}" aria-label="${t2(options.ariaKey)}">
+        ${choices}
+      </select>
+    </label>`;
+  }
+  function rangeRow(state2, t2, options) {
+    const output = options.setting === "speechRate" ? `${Number(state2[options.setting]).toFixed(1)}×` : `${String(state2[options.setting])}%`;
+    return `
+    <label class="range-row" for="${options.id}">
+      <span>${text(options.labelKey, t2)} <output data-value-for="${options.setting}">${output}</output></span>
+      <input id="${options.id}" class="range-control" type="range" min="${options.min}" max="${options.max}" step="${options.step}" data-setting="${options.setting}" value="${String(state2[options.setting])}" data-i18n-label="${options.ariaKey}" aria-label="${t2(options.ariaKey)}">
+    </label>`;
+  }
+  function toggleRow(state2, t2, options) {
+    const className = options.extraClass ? ` ${options.extraClass}` : "";
+    const description = options.extraClass ? `<span class="link-highlight-description" id="link-highlight-description" data-i18n="highlightLinksDescription">${t2("highlightLinksDescription")}</span>` : "";
+    return `
+    <div class="toggle-row${className}">
+      <span class="toggle-label">${text(options.labelKey, t2)}${description}</span>
+      <button class="toggle" role="switch" aria-checked="${state2[options.setting]}" data-toggle="${options.setting}" data-i18n-label="${options.ariaKey}" aria-label="${t2(options.ariaKey)}"${options.extraClass ? ' aria-describedby="link-highlight-description"' : ""}>
+        <span class="toggle-thumb"></span>
+      </button>
+    </div>`;
+  }
+  function stepper(state2, t2, options) {
+    return `
+    <div class="section-label" data-i18n="${options.labelKey}">${t2(options.labelKey)}</div>
+    <div class="stepper-row">
+      <button class="stepper-btn" data-action="${options.setting}-down" data-i18n-label="${options.downKey}" aria-label="${t2(options.downKey)}">−</button>
+      <span class="stepper-value" id="${options.setting}-val">${String(state2[options.setting])}%</span>
+      <button class="stepper-btn" data-action="${options.setting}-up" data-i18n-label="${options.upKey}" aria-label="${t2(options.upKey)}">+</button>
+      <button class="stepper-btn reset" data-action="${options.setting}-reset" data-i18n-label="${options.resetKey}" aria-label="${t2(options.resetKey)}" data-i18n-title="reset" title="${t2("reset")}">↺</button>
+    </div>`;
+  }
+  function buildPanelMarkup(state2, t2) {
+    return `
+      <style id="a11y-widget-style"></style>
+      <div id="wrapper" class="wrapper">
+        <button
+          id="a11y-trigger"
+          class="trigger-btn"
+          data-i18n-label="openSettings"
+          aria-label="${t2("openSettings")}"
+          aria-expanded="false"
+          aria-controls="a11y-panel"
+          data-i18n-title="widgetTitle"
+          title="${t2("widgetTitle")}"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="28" height="28" aria-hidden="true" focusable="false">
+            <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="4"/>
+            <circle cx="32" cy="14" r="5" fill="currentColor"/>
+            <path d="M20 30 h24 M32 18 v12 M24 42 l-4 12 M40 42 l4 12" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+
+        <div id="a11y-panel" class="panel hidden" role="dialog" data-i18n-label="settingsDialog" aria-label="${t2("settingsDialog")}" tabindex="-1">
+          <div class="panel-header">
+            <div class="panel-heading">
+              <span class="panel-title" data-i18n="settings">${t2("settings")}</span>
+              <span id="save-status" class="save-status" role="status" aria-live="polite" aria-atomic="true"></span>
+            </div>
+            <button id="a11y-close" class="icon-btn" data-i18n-label="closePanel" aria-label="${t2("closePanel")}" data-i18n-title="close" title="${t2("close")}">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+                <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="panel-body">
+
+            <label class="select-row language-row" for="language-select">
+              ${text("language", t2)}
+              <select id="language-select" data-i18n-label="language" aria-label="${t2("language")}">
+                <option value="auto"${selectedAttribute(state2, "language", "auto")} data-i18n="automatic">${t2("automatic")}</option>
+                <option value="de"${selectedAttribute(state2, "language", "de")} data-i18n="german">${t2("german")}</option>
+                <option value="en"${selectedAttribute(state2, "language", "en")} data-i18n="english">${t2("english")}</option>
+              </select>
+            </label>
+
+            ${selectRow(state2, t2, {
+      id: "widget-theme",
+      labelKey: "widgetAppearance",
+      setting: "widgetTheme",
+      ariaKey: "widgetAppearance",
+      options: [
+        { value: "system", labelKey: "system" },
+        { value: "light", labelKey: "light" },
+        { value: "dark", labelKey: "dark" }
+      ]
+    })}
+
+            <nav class="tabs" role="tablist" data-i18n-label="settingsCategories" aria-label="${t2("settingsCategories")}">
+              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-profiles" id="btn-profiles" data-i18n="profiles">${t2("profiles")}</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-display" id="btn-display" tabindex="-1" data-i18n="display">${t2("display")}</button>
+              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-reading" id="btn-reading" tabindex="-1" data-i18n="readingAids">${t2("readingAids")}</button>
+            </nav>
+
+            <div class="tab-panel" id="tab-profiles" role="tabpanel" aria-labelledby="btn-profiles">
+              <div class="section-label" data-i18n="presets">${t2("presets")}</div>
+              <div class="profile-grid">
+                <button class="profile-btn" data-profile="vision" data-i18n-label="enableVisualProfile" aria-label="${t2("enableVisualProfile")}">
+                  <span class="profile-icon">👁</span><span class="profile-name" data-i18n="visualImpairment">${t2("visualImpairment")}</span>
+                </button>
+                <button class="profile-btn" data-profile="dyslexie" data-i18n-label="enableDyslexiaProfile" aria-label="${t2("enableDyslexiaProfile")}">
+                  <span class="profile-icon">📖</span><span class="profile-name" data-i18n="dyslexia">${t2("dyslexia")}</span>
+                </button>
+                <button class="profile-btn" data-profile="adhs" data-i18n-label="enableAdhdMode" aria-label="${t2("enableAdhdMode")}">
+                  <span class="profile-icon">🧠</span><span class="profile-name" data-i18n="adhdMode">${t2("adhdMode")}</span>
+                </button>
+                <button class="profile-btn" data-profile="motor" data-i18n-label="enableMotorProfile" aria-label="${t2("enableMotorProfile")}">
+                  <span class="profile-icon">🖱</span><span class="profile-name" data-i18n="motorSkills">${t2("motorSkills")}</span>
+                </button>
+                <button class="profile-btn" data-profile="kognitiv" data-i18n-label="enableCognitiveProfile" aria-label="${t2("enableCognitiveProfile")}">
+                  <span class="profile-icon">💡</span><span class="profile-name" data-i18n="cognitive">${t2("cognitive")}</span>
+                </button>
+                <button class="profile-btn" data-profile="epilepsie" data-i18n-label="enableEpilepsyProfile" aria-label="${t2("enableEpilepsyProfile")}">
+                  <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="epilepsy">${t2("epilepsy")}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="tab-panel hidden" id="tab-display" role="tabpanel" aria-labelledby="btn-display">
+              <div class="section-label" data-i18n="contrast">${t2("contrast")}</div>
+              <div class="contrast-grid">
+                <button class="contrast-btn${state2.contrast === "normal" ? " active" : ""}" data-contrast="normal" aria-pressed="${state2.contrast === "normal"}" data-i18n="normal">${t2("normal")}</button>
+                <button class="contrast-btn${state2.contrast === "dark" ? " active" : ""}" data-contrast="dark" aria-pressed="${state2.contrast === "dark"}" data-i18n="dark">${t2("dark")}</button>
+                <button class="contrast-btn${state2.contrast === "light" ? " active" : ""}" data-contrast="light" aria-pressed="${state2.contrast === "light"}" data-i18n="light">${t2("light")}</button>
+                <button class="contrast-btn${state2.contrast === "high" ? " active" : ""}" data-contrast="high" aria-pressed="${state2.contrast === "high"}" data-i18n="highContrast">${t2("highContrast")}</button>
+              </div>
+
+              ${stepper(state2, t2, { setting: "textSize", labelKey: "textSize", downKey: "decreaseTextSize", upKey: "increaseTextSize", resetKey: "resetTextSize" })}
+              ${stepper(state2, t2, { setting: "lineHeight", labelKey: "lineHeight", downKey: "decreaseLineHeight", upKey: "increaseLineHeight", resetKey: "resetLineHeight" })}
+              ${stepper(state2, t2, { setting: "letterSpacing", labelKey: "letterSpacing", downKey: "decreaseLetterSpacing", upKey: "increaseLetterSpacing", resetKey: "resetLetterSpacing" })}
+
+              <div class="section-label" data-i18n="textAlign">${t2("textAlign")}</div>
+              <div class="align-row">
+                ${ALIGN_OPTIONS.map(
+      (option) => `<button class="align-btn${String(state2.textAlign) === option.value ? " active" : ""}" data-align="${option.value}" aria-pressed="${String(state2.textAlign) === option.value}" data-i18n="${option.labelKey}">${t2(option.labelKey)}</button>`
+    ).join("")}
+              </div>
+            </div>
+
+            <div class="tab-panel hidden" id="tab-reading" role="tabpanel" aria-labelledby="btn-reading">
+              <details class="profile-disclosure" data-profile-settings="general" open>
+                <summary data-i18n="generalReadingAids">${t2("generalReadingAids")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  ${rangeRow(state2, t2, { id: "general-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSize", min: 60, max: 400, step: 10 })}
+                  ${toggleRow(state2, t2, { labelKey: "readingProgress", setting: "readingProgress", ariaKey: "showReadingProgress" })}
+                  ${toggleRow(state2, t2, { labelKey: "showReadingTime", setting: "readingTime", ariaKey: "showEstimatedReadingTime" })}
+                  <div id="reading-time-row" class="info-row"><span data-i18n="estimatedReadingTime">${t2("estimatedReadingTime")}</span><strong id="reading-time">${t2("calculating")}</strong></div>
+
+                  ${toggleRow(state2, t2, { labelKey: "readingRuler", setting: "readingRuler", ariaKey: "enableReadingRuler" })}
+                  ${selectRow(state2, t2, {
+      id: "ruler-movement",
+      labelKey: "rulerMovement",
+      setting: "rulerMovement",
+      ariaKey: "rulerMovement",
+      options: [
+        { value: "snap", labelKey: "snapToLines" },
+        { value: "pointer", labelKey: "followPointer" }
+      ]
+    })}
+                  ${toggleRow(state2, t2, { labelKey: "highlightLinks", setting: "linkHighlight", ariaKey: "highlightLinks", extraClass: "link-highlight-setting" })}
+                  ${toggleRow(state2, t2, { labelKey: "markHeadings", setting: "headingHighlight", ariaKey: "markHeadings" })}
+                  ${toggleRow(state2, t2, { labelKey: "grayscale", setting: "grayscale", ariaKey: "enableGrayscale" })}
+                  ${toggleRow(state2, t2, { labelKey: "readingMagnifier", setting: "readingMagnifier", ariaKey: "enableReadingMagnifier" })}
+
+                  <div class="section-label" data-i18n="readAloud">${t2("readAloud")}</div>
+                  <div class="action-row">
+                    <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloudSelection" aria-label="${t2("readAloudSelection")}" data-i18n="readAloud">${t2("readAloud")}</button>
+                    <button class="action-btn" type="button" data-speech="pause" data-i18n-label="pauseReading" aria-label="${t2("pauseReading")}" data-i18n="pause">${t2("pause")}</button>
+                    <button class="action-btn" type="button" data-speech="stop" data-i18n-label="stopReading" aria-label="${t2("stopReading")}" data-i18n="stop">${t2("stop")}</button>
+                  </div>
+                  ${rangeRow(state2, t2, { id: "speech-rate", labelKey: "speechRate", setting: "speechRate", ariaKey: "speechRate", min: 0.7, max: 1.5, step: 0.1 })}
+                  <div id="speech-status" class="inline-status" role="status" aria-live="polite"></div>
+                </div>
+              </details>
+
+              <details class="profile-disclosure" data-profile-settings="vision">
+                <summary data-i18n="visualImpairment">${t2("visualImpairment")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  ${rangeRow(state2, t2, { id: "vision-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSizeVisual", min: 80, max: 200, step: 5 })}
+                  ${rangeRow(state2, t2, { id: "vision-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeightVisual", min: 100, max: 220, step: 5 })}
+                  ${rangeRow(state2, t2, { id: "vision-letter-spacing", labelKey: "letterSpacing", setting: "letterSpacing", ariaKey: "letterSpacingVisual", min: 100, max: 180, step: 5 })}
+                  ${selectRow(state2, t2, { id: "vision-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "readingFontVisual", options: FONT_OPTIONS })}
+                  ${toggleRow(state2, t2, { labelKey: "highlightLinks", setting: "linkHighlight", ariaKey: "visualHighlightLinks" })}
+                  ${toggleRow(state2, t2, { labelKey: "highlightHeadings", setting: "headingHighlight", ariaKey: "visualHighlightHeadings" })}
+                  ${toggleRow(state2, t2, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "visualLimitLines" })}
+                  ${toggleRow(state2, t2, { labelKey: "grayscale", setting: "grayscale", ariaKey: "visualGrayscale" })}
+                </div>
+              </details>
+
+              <details class="profile-disclosure" data-profile-settings="dyslexie">
+                <summary data-i18n="dyslexiaSettings">${t2("dyslexiaSettings")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  ${selectRow(state2, t2, { id: "dyslexie-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "dyslexiaFont", options: DYSLEXIA_FONT_OPTIONS })}
+                  ${rangeRow(state2, t2, { id: "dyslexie-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSize", min: 80, max: 200, step: 10 })}
+                  ${rangeRow(state2, t2, { id: "dyslexie-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeight", min: 100, max: 220, step: 10 })}
+                  ${rangeRow(state2, t2, { id: "dyslexie-letter-spacing", labelKey: "letterSpacing", setting: "letterSpacing", ariaKey: "letterSpacing", min: 100, max: 180, step: 5 })}
+                  ${rangeRow(state2, t2, { id: "dyslexie-word-spacing", labelKey: "wordSpacing", setting: "wordSpacing", ariaKey: "wordSpacing", min: 80, max: 180, step: 5 })}
+                  ${toggleRow(state2, t2, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "limitLongLines" })}
+                  ${selectRow(state2, t2, {
+      id: "dyslexie-background",
+      labelKey: "backgroundColor",
+      setting: "colorTheme",
+      ariaKey: "backgroundColor",
+      options: [
+        { value: "normal", labelKey: "default" },
+        { value: "cream", labelKey: "cream" },
+        { value: "lightblue", labelKey: "lightBlue" }
+      ]
+    })}
+                </div>
+              </details>
+
+              <details class="profile-disclosure" data-profile-settings="kognitiv">
+                <summary data-i18n="cognitiveSettings">${t2("cognitiveSettings")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  ${selectRow(state2, t2, { id: "kognitiv-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "readingFontCognitive", options: FONT_OPTIONS })}
+                  ${rangeRow(state2, t2, { id: "kognitiv-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSizeCognitive", min: 80, max: 200, step: 10 })}
+                  ${rangeRow(state2, t2, { id: "kognitiv-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeightCognitive", min: 100, max: 220, step: 10 })}
+                  ${rangeRow(state2, t2, { id: "kognitiv-letter-spacing", labelKey: "letterSpacing", setting: "letterSpacing", ariaKey: "letterSpacingCognitive", min: 100, max: 180, step: 5 })}
+                  ${rangeRow(state2, t2, { id: "kognitiv-word-spacing", labelKey: "wordSpacing", setting: "wordSpacing", ariaKey: "wordSpacingCognitive", min: 80, max: 180, step: 5 })}
+                  ${selectRow(state2, t2, { id: "kognitiv-text-align", labelKey: "textAlign", setting: "textAlign", ariaKey: "textAlignCognitive", options: ALIGN_OPTIONS })}
+                  ${toggleRow(state2, t2, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "limitTextWidthCognitive" })}
+                  ${toggleRow(state2, t2, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimationsCognitive" })}
+                  ${toggleRow(state2, t2, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "enableCalmNotices" })}
+                </div>
+              </details>
+
+              <details class="profile-disclosure" data-profile-settings="adhs">
+                <summary data-i18n="adhdMode">${t2("adhdMode")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  <div class="section-label" data-i18n="orientation">${t2("orientation")}</div>
+                  ${toggleRow(state2, t2, { labelKey: "focusMask", setting: "focusMode", ariaKey: "enableFocusMask" })}
+                  ${rangeRow(state2, t2, { id: "ruler-height", labelKey: "maskHeight", setting: "rulerHeight", ariaKey: "maskHeight", min: 60, max: 240, step: 10 })}
+
+                  <div class="section-label" data-i18n="distractions">${t2("distractions")}</div>
+                  ${toggleRow(state2, t2, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimations" })}
+                  ${toggleRow(state2, t2, { labelKey: "hideBanners", setting: "hideDistractions", ariaKey: "hideBanners" })}
+
+                  <div class="section-label" data-i18n="reading">${t2("reading")}</div>
+                  ${toggleRow(state2, t2, { labelKey: "bionicReading", setting: "bionicReading", ariaKey: "enableBionicReading" })}
+                  ${selectRow(state2, t2, { id: "reading-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "readingFont", options: ADHD_FONT_OPTIONS })}
+                  ${rangeRow(state2, t2, { id: "word-spacing", labelKey: "wordSpacing", setting: "wordSpacing", ariaKey: "wordSpacing", min: 80, max: 180, step: 5 })}
+                  ${toggleRow(state2, t2, { labelKey: "limitWidth60", setting: "constrainLineWidth", ariaKey: "limitTextWidth" })}
+                  ${toggleRow(state2, t2, { labelKey: "highlightCurrentParagraph", setting: "highlightParagraph", ariaKey: "highlightCurrentParagraph" })}
+                  ${toggleRow(state2, t2, { labelKey: "highlightSentenceWhileReading", setting: "highlightSentence", ariaKey: "highlightSentence" })}
+
+                  <div class="section-label" data-i18n="readingTimeAndTimer">${t2("readingTimeAndTimer")}</div>
+                  ${toggleRow(state2, t2, { labelKey: "enableFocusTimer", setting: "pomodoroEnabled", ariaKey: "enableFocusTimer" })}
+                  <div id="timer-controls"${state2.pomodoroEnabled ? "" : " hidden"}>
+                    <div class="timer-settings">
+                      <label for="pomodoro-minutes" data-i18n="focusMinutes">${t2("focusMinutes")}</label>
+                      <input id="pomodoro-minutes" type="number" min="1" max="90" data-setting="pomodoroMinutes" value="${String(state2.pomodoroMinutes)}" data-i18n-label="focusDuration" aria-label="${t2("focusDuration")}">
+                      <label for="break-minutes" data-i18n="breakMinutes">${t2("breakMinutes")}</label>
+                      <input id="break-minutes" type="number" min="1" max="30" data-setting="breakMinutes" value="${String(state2.breakMinutes)}" data-i18n-label="breakDuration" aria-label="${t2("breakDuration")}">
+                    </div>
+                    <div class="action-row">
+                      <button class="action-btn" type="button" data-timer="start" data-i18n="start">${t2("start")}</button>
+                      <button class="action-btn" type="button" data-timer="pause" data-i18n="pause">${t2("pause")}</button>
+                      <button class="action-btn" type="button" data-timer="reset" data-i18n="reset">${t2("reset")}</button>
+                    </div>
+                    <div id="timer-status" class="inline-status" role="timer" aria-live="off">${String(state2.pomodoroMinutes).padStart(2, "0")}:00 ${t2("focus")}</div>
+                    <div id="timer-notice" class="calm-notice" role="status" aria-live="polite" hidden>
+                      <span id="timer-notice-text"></span>
+                      <button type="button" data-dismiss="timer-notice" data-i18n-label="closeNotice" aria-label="${t2("closeNotice")}" data-i18n="close">${t2("close")}</button>
+                    </div>
+                    ${toggleRow(state2, t2, { labelKey: "timerTone", setting: "timerSound", ariaKey: "enableTimerTone" })}
+                  </div>
+
+                  <div class="section-label" data-i18n="summaryStructure">${t2("summaryStructure")}</div>
+                  ${toggleRow(state2, t2, { labelKey: "showOutline", setting: "summaryMode", ariaKey: "showOutline" })}
+                  <div id="page-outline" class="page-outline" hidden></div>
+                  ${toggleRow(state2, t2, { labelKey: "collapsibleParagraphs", setting: "collapseLongParagraphs", ariaKey: "collapsibleParagraphs" })}
+
+                  <div class="section-label" data-i18n="calmAppearance">${t2("calmAppearance")}</div>
+                  ${selectRow(state2, t2, {
+      id: "color-theme",
+      labelKey: "colorScheme",
+      setting: "colorTheme",
+      ariaKey: "colorScheme",
+      options: [
+        { value: "normal", labelKey: "default" },
+        { value: "soft", labelKey: "muted" },
+        { value: "sepia", labelKey: "sepia" },
+        { value: "dark", labelKey: "dark" },
+        { value: "cream", labelKey: "cream" },
+        { value: "lightblue", labelKey: "lightBlue" }
+      ]
+    })}
+                  ${toggleRow(state2, t2, { labelKey: "reduceSaturation", setting: "reducedSaturation", ariaKey: "reduceSaturation" })}
+                  ${toggleRow(state2, t2, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "enableCalmNotices" })}
+                </div>
+              </details>
+            </div>
+            <button id="reset-all" class="reset-all-btn" type="button" data-i18n="resetEverything">${t2("resetEverything")}</button>
+          </div>
+        </div>
+      </div>
+      <div id="reading-progress" class="reading-progress" role="progressbar" data-i18n-label="readingProgress" aria-label="${t2("readingProgress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="${t2("readingProgressPercentAria", { percent: 0 })}">
+        <div class="reading-progress-fill" id="reading-progress-fill"></div>
+        <span class="reading-progress-label" id="reading-progress-label">${t2("readingProgressLabel")}</span>
+      </div>
+      <div id="focus-mask-overlay" class="focus-mask-overlay" aria-hidden="true"></div>
+      <div id="reading-ruler" class="reading-ruler" aria-hidden="true"></div>
+      <div id="reading-magnifier" class="reading-magnifier" aria-hidden="true">
+        <span class="reading-magnifier-title" data-i18n="magnifierTitle">${t2("magnifierTitle")}</span>
+        <div id="reading-magnifier-viewport" class="reading-magnifier-viewport">
+          <div id="reading-magnifier-content" class="reading-magnifier-content"></div>
+        </div>
+      </div>
+    `;
+  }
+  var SYSTEM_FONT, ATKINSON_FONT, LEXEND_FONT, OPEN_DYSLEXIC_FONT, FONT_OPTIONS, DYSLEXIA_FONT_OPTIONS, ADHD_FONT_OPTIONS, ALIGN_OPTIONS;
+  var init_panel = __esm({
+    "src/ui/panel.ts"() {
+      "use strict";
+      SYSTEM_FONT = { value: "system", labelKey: "system" };
+      ATKINSON_FONT = { value: "atkinson", labelKey: "fontAtkinson" };
+      LEXEND_FONT = { value: "lexend", labelKey: "fontLexend" };
+      OPEN_DYSLEXIC_FONT = {
+        value: "opendyslexic",
+        labelKey: "fontOpenDyslexic"
+      };
+      FONT_OPTIONS = [SYSTEM_FONT, ATKINSON_FONT, LEXEND_FONT, OPEN_DYSLEXIC_FONT];
+      DYSLEXIA_FONT_OPTIONS = [SYSTEM_FONT, OPEN_DYSLEXIC_FONT, LEXEND_FONT, ATKINSON_FONT];
+      ADHD_FONT_OPTIONS = [SYSTEM_FONT, OPEN_DYSLEXIC_FONT, ATKINSON_FONT, LEXEND_FONT];
+      ALIGN_OPTIONS = [
+        { value: "standard", labelKey: "default" },
+        { value: "left", labelKey: "left" },
+        { value: "center", labelKey: "centered" }
+      ];
+    }
+  });
+
+  // src/ui/controls.ts
+  function setupControls(ctx, hooks) {
+    const { shadow } = ctx;
+    ctx.shadow.querySelector("#language-select")?.addEventListener("change", (event) => {
+      const value = event.currentTarget.value;
+      setSetting("language", value === "de" || value === "en" ? value : "auto");
+      hooks.onLanguageChange(getState().language);
+    });
+    shadow.querySelectorAll(".profile-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const profile = button.dataset.profile;
+        if (!profile) return;
+        const preset = PROFILE_PRESETS[profile];
+        const state2 = getState();
+        if (preset) {
+          if (state2.profile !== profile) {
+            const previous = state2.profile ? PROFILE_PRESETS[state2.profile] : void 0;
+            if (previous) {
+              Object.keys(previous).forEach((key) => {
+                Object.assign(state2, { [key]: DEFAULTS[key] });
+              });
+            }
+            state2.profile = profile;
+          }
+          Object.assign(state2, preset);
+        } else {
+          const previous = state2.profile ? PROFILE_PRESETS[state2.profile] : void 0;
+          if (previous) {
+            Object.keys(previous).forEach((key) => {
+              Object.assign(state2, { [key]: DEFAULTS[key] });
+            });
+          }
+          state2.profile = state2.profile === profile ? null : profile;
+        }
+        let scrollTarget = null;
+        shadow.querySelectorAll("[data-profile-settings]").forEach((details) => {
+          details.toggleAttribute("open", details.dataset.profileSettings === "general" || details.dataset.profileSettings === profile);
+          if (details.hasAttribute("open")) scrollTarget = details;
+        });
+        hooks.applyChange();
+        if (preset) hooks.onPresetApplied(scrollTarget);
+      });
+    });
+    shadow.querySelector("#reset-all")?.addEventListener("click", hooks.onReset);
+    shadow.querySelectorAll("button[data-speech]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const action = button.dataset.speech;
+        if (action === "play" || action === "pause" || action === "stop") hooks.onSpeech(action);
+      });
+    });
+    shadow.querySelectorAll("button[data-timer]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const action = button.dataset.timer;
+        if (action === "start" || action === "pause" || action === "reset") hooks.onTimer(action);
+      });
+    });
+    shadow.querySelector('[data-dismiss="timer-notice"]')?.addEventListener("click", hooks.onDismissNotice);
+    shadow.querySelectorAll(".contrast-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.contrast;
+        if (value === "normal" || value === "dark" || value === "light" || value === "high") {
+          setSetting("contrast", value);
+          hooks.applyChange();
+        }
+      });
+    });
+    shadow.querySelectorAll(".stepper-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const [rawKey, action] = (button.dataset.action ?? "").split("-");
+        if (rawKey !== "textSize" && rawKey !== "lineHeight" && rawKey !== "letterSpacing") return;
+        const key = rawKey;
+        const limits = STEPPERS[key];
+        const current = getState()[key];
+        if (action === "reset") setSetting(key, DEFAULTS[key]);
+        else if (action === "up") setSetting(key, Math.min(current + limits.step, limits.max));
+        else if (action === "down") setSetting(key, Math.max(current - limits.step, limits.min));
+        else return;
+        hooks.applyChange();
+      });
+    });
+    shadow.querySelectorAll(".align-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.align;
+        if (value === "standard" || value === "left" || value === "center") {
+          setSetting("textAlign", value);
+          hooks.applyChange();
+        }
+      });
+    });
+    shadow.querySelectorAll("[data-setting]").forEach((input) => {
+      const updateSetting = () => {
+        const key = input.dataset.setting;
+        if (!key) return;
+        if (input instanceof HTMLInputElement && (input.type === "range" || input.type === "number")) {
+          const numeric = Number(input.value);
+          const min = Number(input.min) || numeric;
+          const max = Number(input.max) || numeric;
+          setValidatedSetting(key, Math.min(max, Math.max(min, numeric)));
+        } else {
+          setValidatedSetting(key, input.value);
+        }
+        if (key === "pomodoroMinutes" || key === "breakMinutes") hooks.onTimerSettingChange();
+        hooks.applyChange();
+      };
+      input.addEventListener(input instanceof HTMLInputElement && input.type === "range" ? "input" : "change", updateSetting);
+    });
+    shadow.querySelectorAll("button.toggle").forEach((button) => {
+      button.addEventListener("click", () => {
+        const key = button.dataset.toggle;
+        if (!key) return;
+        toggleBooleanSetting(key);
+        if (key === "readingRuler" && !getState().readingRuler) setSetting("focusMode", false);
+        hooks.applyChange();
+      });
+    });
+  }
+  var init_controls = __esm({
+    "src/ui/controls.ts"() {
+      "use strict";
+      init_config();
+      init_state();
+      init_accessibility();
+    }
+  });
+
+  // src/ui/tabs.ts
+  function setupTabs(shadow) {
+    const tabButtons = Array.from(shadow.querySelectorAll("button.tab"));
+    const panels = Array.from(shadow.querySelectorAll(".tab-panel"));
+    function switchTab(button) {
+      tabButtons.forEach((candidate) => {
+        candidate.classList.remove("active");
+        candidate.setAttribute("aria-selected", "false");
+        candidate.setAttribute("tabindex", "-1");
+      });
+      panels.forEach((panel) => panel.classList.add("hidden"));
+      button.classList.add("active");
+      button.setAttribute("aria-selected", "true");
+      button.setAttribute("tabindex", "0");
+      const controls = button.getAttribute("aria-controls");
+      const target = controls ? shadow.getElementById(controls) : null;
+      if (target) target.classList.remove("hidden");
+    }
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => switchTab(button));
+      button.addEventListener("keydown", (event) => {
+        const index = tabButtons.indexOf(button);
+        let next = -1;
+        if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
+        if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+        if (next >= 0) {
+          event.preventDefault();
+          tabButtons[next].focus();
+          switchTab(tabButtons[next]);
+        }
+      });
+    });
+    return {
+      switchTab(id) {
+        const button = shadow.getElementById(id);
+        if (button instanceof HTMLButtonElement) switchTab(button);
+      }
+    };
+  }
+  var init_tabs = __esm({
+    "src/ui/tabs.ts"() {
+      "use strict";
+    }
+  });
+
+  // src/ui/theme.ts
+  function setupWidgetTheme(host, getState2) {
+    const systemScheme = window.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
+    function update() {
+      const dark = getState2().widgetTheme === "dark" || getState2().widgetTheme === "system" && !!systemScheme?.matches;
+      host.toggleAttribute("data-dark-theme", dark);
+    }
+    if (systemScheme?.addEventListener) {
+      systemScheme.addEventListener("change", update);
+    } else if (systemScheme?.addListener) {
+      systemScheme.addListener(update);
+    }
+    return { update };
+  }
+  var init_theme = __esm({
+    "src/ui/theme.ts"() {
+      "use strict";
+    }
+  });
+
+  // src/ui/widget.ts
+  function get(root, selector) {
+    const element = root.querySelector(selector);
+    if (!element) throw new Error(`Accessibility widget element missing: ${selector}`);
+    return element;
+  }
+  function createWidget(globalStyles, motion) {
+    document.getElementById(CONFIG.widgetId)?.remove();
+    const host = document.createElement("div");
+    host.id = CONFIG.widgetId;
+    host.style.cssText = "position:fixed;bottom:20px;left:20px;z-index:999999;";
+    host.toggleAttribute("data-reduced-motion", motion.shouldReduceMotion());
+    document.body.appendChild(host);
+    const shadow = host.attachShadow({ mode: "open" });
+    const language = () => detectLanguage(getState().language);
+    const t2 = (key, params) => t(key, params, language());
+    const ctx = {
+      host,
+      shadow,
+      getState,
+      language,
+      t: t2,
+      save: saveState,
+      motion,
+      globalStyles
+    };
+    shadow.innerHTML = buildPanelMarkup(getState(), t2);
+    get(shadow, "#a11y-widget-style").textContent = widgetCSS();
+    applyTranslations(shadow, language());
+    host.lang = language();
+    setSaveStatusHandler((success) => {
+      const status = shadow.getElementById("save-status");
+      if (!status) return;
+      status.textContent = t2(success ? "saved" : "saveFailed");
+      status.classList.remove("error");
+      status.classList.toggle("visible", true);
+      if (!success) status.classList.add("error");
+    });
+    const trigger = get(shadow, "#a11y-trigger");
+    const panel = get(shadow, "#a11y-panel");
+    const wrapper = get(shadow, "#wrapper");
+    const languageSelect = get(shadow, "#language-select");
+    const progress = createReadingProgress(
+      get(shadow, "#reading-progress"),
+      get(shadow, "#reading-progress-fill"),
+      get(shadow, "#reading-progress-label"),
+      getState,
+      t2
+    );
+    const focusMask = createFocusMode(get(shadow, "#focus-mask-overlay"));
+    const ruler = createReadingRuler(get(shadow, "#reading-ruler"), focusMask, getState);
+    const magnifier = createReadingMagnifier(
+      get(shadow, "#reading-magnifier"),
+      get(shadow, "#reading-magnifier-viewport"),
+      get(shadow, "#reading-magnifier-content"),
+      getState
+    );
+    const readingTime = createReadingTime(
+      get(shadow, "#reading-time-row"),
+      get(shadow, "#reading-time"),
+      getState,
+      t2
+    );
+    const pomodoro = createPomodoro(
+      {
+        controls: get(shadow, "#timer-controls"),
+        status: get(shadow, "#timer-status"),
+        notice: get(shadow, "#timer-notice"),
+        noticeText: get(shadow, "#timer-notice-text")
+      },
+      getState,
+      t2
+    );
+    const bionic = createBionicReading();
+    const collapsible = createCollapsibleParagraphs(getState);
+    const outline = createPageOutline(get(shadow, "#page-outline"), getState, motion);
+    const dynamic = createDynamicContent({
+      getState,
+      motion,
+      bionic,
+      collapsible,
+      outline,
+      readingTime
+    });
+    const speech = createTextToSpeech(
+      get(shadow, "#speech-status"),
+      getState,
+      t2,
+      dynamic.getCurrentParagraph
+    );
+    const tabs = setupTabs(shadow);
+    const theme = setupWidgetTheme(host, getState);
+    function refreshDynamicText() {
+      pomodoro.refreshText();
+      readingTime.refreshText();
+      progress.refreshText();
+      speech.refreshText();
+      globalStyles.apply();
+    }
+    function syncUI() {
+      theme.update();
+      shadow.querySelectorAll(".profile-btn").forEach((button) => {
+        button.classList.toggle("active", button.dataset.profile === getState().profile);
+      });
+      shadow.querySelectorAll(".contrast-btn").forEach((button) => {
+        const active = button.dataset.contrast === getState().contrast;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      shadow.querySelectorAll(".stepper-value").forEach((value) => {
+        const key = value.id.replace("-val", "");
+        value.textContent = `${getState()[key]}%`;
+      });
+      shadow.querySelectorAll(".align-btn").forEach((button) => {
+        const active = button.dataset.align === getState().textAlign;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      shadow.querySelectorAll("button.toggle").forEach((button) => {
+        const key = button.dataset.toggle;
+        const on = !!getState()[key];
+        button.setAttribute("aria-checked", String(on));
+        button.classList.toggle("on", on);
+      });
+      shadow.querySelectorAll("[data-setting]").forEach((input) => {
+        const key = input.dataset.setting;
+        input.value = String(getState()[key]);
+        shadow.querySelectorAll(`[data-value-for="${key}"]`).forEach((output) => {
+          output.textContent = key === "speechRate" ? `${Number(getState()[key]).toFixed(1)}×` : `${String(getState()[key])}%`;
+        });
+      });
+      readingTime.sync();
+      pomodoro.sync();
+      progress.update();
+      magnifier.sync();
+      ruler.update();
+      dynamic.update();
+      speech.syncHighlight();
+    }
+    function applyChange() {
+      syncUI();
+      globalStyles.apply();
+      ctx.save();
+    }
+    setupControls(ctx, {
+      applyChange,
+      onLanguageChange: () => {
+        const current = language();
+        host.lang = current;
+        setDocumentLanguage(current);
+        languageSelect.value = getState().language;
+        applyTranslations(shadow, current);
+        refreshDynamicText();
+        ctx.save();
+      },
+      onReset: () => {
+        speech.stop();
+        resetState();
+        pomodoro.reset();
+        languageSelect.value = getState().language;
+        host.lang = language();
+        applyTranslations(shadow, language());
+        pomodoro.refreshText();
+        readingTime.refreshText();
+        syncUI();
+        globalStyles.apply();
+        ctx.save();
+      },
+      onPresetApplied: (scrollTarget) => {
+        tabs.switchTab("btn-reading");
+        if (!scrollTarget) return;
+        window.requestAnimationFrame(() => {
+          scrollTarget.scrollIntoView({
+            block: "nearest",
+            behavior: motion.shouldReduceMotion() ? "auto" : "smooth"
+          });
+        });
+      },
+      onSpeech: (action) => {
+        if (action === "play") speech.start();
+        if (action === "pause") speech.pause();
+        if (action === "stop") speech.stop();
+      },
+      onTimer: (action) => {
+        if (action === "start") pomodoro.start();
+        if (action === "pause") pomodoro.pause();
+        if (action === "reset") pomodoro.reset();
+      },
+      onTimerSettingChange: () => {
+        pomodoro.resetAfterSettingsChange();
+        pomodoro.updateDisplay();
+      },
+      onDismissNotice: () => pomodoro.hideNotice()
+    });
+    let panelOpen = false;
+    function openPanel() {
+      panelOpen = true;
+      panel.classList.remove("hidden");
+      trigger.setAttribute("aria-expanded", "true");
+      trigger.setAttribute("data-i18n-label", "closeSettings");
+      trigger.setAttribute("aria-label", t2("closeSettings"));
+      panel.focus();
+    }
+    function closePanel() {
+      panelOpen = false;
+      panel.classList.add("hidden");
+      trigger.setAttribute("aria-expanded", "false");
+      trigger.setAttribute("data-i18n-label", "openSettings");
+      trigger.setAttribute("aria-label", t2("openSettings"));
+      trigger.focus();
+    }
+    trigger.addEventListener("click", () => panelOpen ? closePanel() : openPanel());
+    get(shadow, "#a11y-close").addEventListener("click", closePanel);
+    document.addEventListener("click", (event) => {
+      if (panelOpen && !event.composedPath().includes(wrapper)) closePanel();
+    });
+    shadow.addEventListener("keydown", (event) => {
+      if (event instanceof KeyboardEvent && event.key === "Escape" && panelOpen) closePanel();
+    });
+    panel.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab" || !panelOpen) return;
+      const focusable = Array.from(
+        panel.querySelectorAll('button:not([disabled]), [tabindex="0"]')
+      );
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && shadow.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && shadow.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+    let pointerFrame = 0;
+    let pendingPointer = null;
+    function handlePointerPosition(event) {
+      pendingPointer = { x: event.clientX, y: event.clientY, target: event.target };
+      if (pointerFrame) return;
+      pointerFrame = window.requestAnimationFrame(() => {
+        pointerFrame = 0;
+        const pointer = pendingPointer;
+        pendingPointer = null;
+        if (!pointer) return;
+        if (getState().readingRuler || getState().focusMode) {
+          ruler.position(pointer.x, pointer.y);
+        }
+        if (getState().highlightParagraph) {
+          dynamic.updateParagraphHighlight(pointer.target);
+        }
+        readingTime.updateScope(pointer.target);
+        if (getState().readingMagnifier) magnifier.update(pointer.x, pointer.y);
+      });
+    }
+    document.addEventListener("pointermove", handlePointerPosition, { passive: true });
+    document.addEventListener("pointerdown", handlePointerPosition, { passive: true });
+    document.addEventListener("focusin", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const bounds = event.target.getBoundingClientRect();
+      const x = bounds.left + bounds.width / 2;
+      const y = bounds.top + bounds.height / 2;
+      if (getState().readingRuler || getState().focusMode) ruler.position(x, y);
+      if (getState().highlightParagraph) dynamic.updateParagraphHighlight(event.target);
+      readingTime.updateScope(event.target);
+      if (getState().readingMagnifier) magnifier.update(x, y);
+    });
+    document.addEventListener("click", (event) => {
+      if (!(event.target instanceof Element)) return;
+      const paragraph = event.target.closest("p.a11y-collapsible");
+      if (!paragraph || event.target.closest("a, button, input, select, textarea")) return;
+      collapsible.toggle(paragraph);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!(event.target instanceof Element) || !event.target.matches("p.a11y-collapsible")) return;
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      collapsible.toggle(event.target);
+    });
+    document.addEventListener("keydown", ruler.step);
+    window.addEventListener("scroll", () => {
+      progress.update();
+      ruler.update();
+      magnifier.sync();
+    }, { passive: true });
+    window.addEventListener("resize", () => {
+      progress.update();
+      ruler.update();
+      magnifier.sync();
+    });
+    onMotionPreferenceChange(() => {
+      motion.applyGlobal();
+      dynamic.update();
+    });
+    syncUI();
+  }
+  var init_widget2 = __esm({
+    "src/ui/widget.ts"() {
+      "use strict";
+      init_config();
+      init_events();
+      init_language();
+      init_state();
+      init_bionic_reading();
+      init_page_outline();
+      init_dynamic_content();
+      init_focus_mode();
+      init_pomodoro();
+      init_reading_magnifier();
+      init_reading_progress();
+      init_reading_ruler();
+      init_reading_time();
+      init_text_to_speech();
+      init_i18n();
+      init_widget();
+      init_panel();
+      init_controls();
+      init_tabs();
+      init_theme();
+    }
+  });
+
+  // src/index.ts
+  var require_index = __commonJS({
+    "src/index.ts"() {
+      init_config();
+      init_events();
+      init_language();
+      init_state();
+      init_motion_reduction();
+      init_text_adjustments();
+      init_i18n();
+      init_widget2();
+      function init() {
+        loadState();
+        const translator = (key, params) => t(key, params, detectLanguage(getState().language));
+        const motion = createMotionReduction(
+          getState,
+          () => document.getElementById(CONFIG.widgetId)
+        );
+        const globalStyles = createGlobalStyles(getState, translator, motion);
+        const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
+        const handleMotionPreferenceChange = () => {
+          motion.applyGlobal();
+          dispatchMotionPreferenceChange();
+        };
+        if (motionPreference?.addEventListener) {
+          motionPreference.addEventListener("change", handleMotionPreferenceChange);
+        } else if (motionPreference?.addListener) {
+          motionPreference.addListener(handleMotionPreferenceChange);
+        }
+        globalStyles.apply();
+        createWidget(globalStyles, motion);
+      }
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init, { once: true });
+      } else {
+        init();
+      }
+    }
+  });
+  require_index();
 })();

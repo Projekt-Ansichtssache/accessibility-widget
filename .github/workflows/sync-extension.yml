@@ -1,12 +1,24 @@
-
 name: Sync Widget to Extension
 
 on:
   push:
     branches:
       - main
+    # Die Extension bekommt das gebaute Minifikat. Neben dem Artefakt selbst
+    # lösen auch alle Build-Inputs einen Sync aus: Der Workflow baut das Widget
+    # vor dem Kopieren neu, damit Änderungen an src/, Skripten oder Abhängigkeiten
+    # im Extension-PR ankommen. Der dist-Pfad ist zusätzlich enthalten, falls das
+    # Artefakt eingecheckt wird.
     paths:
-      - "accessibility-widget.js"
+      - "src/**"
+      - "build.mjs"
+      - "build-options.mjs"
+      - "watch.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "dist/accessibility-widget.min.js"
+      - ".github/workflows/sync-extension.yml"
 
   workflow_dispatch:
 
@@ -21,6 +33,17 @@ jobs:
       - name: Checkout source repository
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies and build widget
+        run: |
+          npm install
+          npm run build
+
       - name: Clone extension repository
         env:
           GH_TOKEN: ${{ secrets.EXTENSION_SYNC_TOKEN }}
@@ -31,8 +54,7 @@ jobs:
       - name: Copy widget
         run: |
           mkdir -p extension/vendor
-          cp accessibility-widget.js extension/vendor/accessibility-widget.js
-
+          cp dist/accessibility-widget.min.js extension/vendor/accessibility-widget.js
 
       - name: Create or update pull request
         env:
@@ -69,5 +91,5 @@ jobs:
               --base main \
               --head sync/widget \
               --title "chore: Update accessibility widget" \
-              --body "Automated synchronization of the latest accessibility-widget.js."
+              --body "Automated synchronization of the latest minified accessibility widget build."
           fi
