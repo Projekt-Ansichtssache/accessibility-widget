@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-Watch mode rebuilds automatically whenever a file under `src/` changes.
+Watch mode rebuilds automatically whenever a file under `src/` changes. `npm run test-server` includes the same watch behavior, so running both commands in parallel is not necessary.
 
 ## Build
 
@@ -55,7 +55,7 @@ Runs TypeScript according to `tsconfig.json` with `strict` and `noEmit`.
 ## Tests
 
 - `npm test` builds the widget and then runs the unit tests (`tests/*.test.mjs`) with the built-in Node test runner (state migration, i18n keys, build artifacts). No pre-existing `dist/` directory is required.
-- `npm run test-server` starts the local test server at `http://localhost:4173` (configurable via the `PORT` environment variable). It loads a target page through a local proxy and injects the widget build; additional paths of the target page go through the same proxy session. The menu in the bottom right lets you change the address, reset the target page, and temporarily hide the widget. The test server requires an existing build and otherwise aborts with a hint to run `npm run build`.
+- `npm run test-server` starts the local test server at `http://localhost:4173` (configurable via the `PORT` environment variable). It loads a target page through a local proxy and injects the widget; additional paths of the target page go through the same proxy session. The menu in the bottom right lets you change the address, reset the target page, and temporarily hide the widget. The server compiles the current `src/` sources on startup and rebuilds them in memory whenever they change, so no previous `npm run build` and no parallel `npm run dev` is required. It does not modify `dist/`.
 
 The test server is intended for development and manual testing only, not for production use.
 
@@ -101,7 +101,7 @@ Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. Th
 .
 ├── build.mjs, build-options.mjs, watch.mjs   # esbuild build and watch mode
 ├── .gitignore                                # ignores node_modules/ and generated dist/
-├── test-server.js                            # local proxy test server
+├── test-server.js                            # local proxy test server with built-in watch
 ├── package.json, tsconfig.json               # scripts and TypeScript configuration
 ├── src/
 │   ├── index.ts                              # bundle entry point
