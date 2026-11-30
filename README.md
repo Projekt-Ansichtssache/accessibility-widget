@@ -1,59 +1,128 @@
 # Accessibility Widget
 
-A standalone, dependency-free accessibility widget for websites. It is implemented in vanilla JavaScript and adds a floating, keyboard-accessible control panel without requiring a build step.
+A standalone, framework-free accessibility widget for websites. The source code is written in TypeScript and built with esbuild into two standalone browser scripts: `dist/accessibility-widget.js` (readable) and `dist/accessibility-widget.min.js` (minified). Both builds are IIFEs and have no runtime dependencies.
 
 ## Features
 
-- Accessibility profiles for vision, dyslexia, ADHD, motor, cognitive and epilepsy-related needs; the cognitive profile improves readability and reduces motion
-- Cognitive profile settings are available in the reading aids panel, including font, text size, spacing, alignment, line width and motion reduction
-- The vision profile increases readability with larger text, stronger contrast and clearer structure
-- Display adjustments including contrast modes, text size, line height, letter and word spacing, alignment, fonts and color themes
-- Reading aids such as reading progress, reading time, reading ruler, focus mask, magnifier, paragraph and heading highlighting
-- Text-to-speech with adjustable speed and optional sentence highlighting
-- Distraction reduction, Bionic Reading, collapsible long paragraphs and a page outline
-- Focus timer with configurable focus and break durations
-- Preferences and the selected profile are persisted in `localStorage` and restored automatically
-- The widget follows the device's light or dark color scheme by default, with independent system, light and dark appearance options
-- Shadow DOM isolation for the widget UI and support for `prefers-reduced-motion`
+- Profiles for visual impairment, dyslexia, ADHD, motor impairments, cognitive support, and epilepsy
+- Display options: contrast, font size, line/letter/word spacing, alignment, fonts, and color themes
+- Reading aids: reading progress, reading time, reading ruler, focus mask, magnifier, paragraph/heading highlighting, and page outline
+- Text-to-speech with speed control and optional sentence highlighting
+- Distraction reduction, Bionic Reading, collapsible long paragraphs, and a focus timer
+- Settings and the active profile are stored in `localStorage` and restored automatically
+- Automatic adaptation to the system's light or dark color scheme, with the option to set it manually
+- Keyboard-accessible interface in the Shadow DOM and support for `prefers-reduced-motion`
 
-## Usage
+Some features depend on browser APIs, including the Web Speech API, Web Audio API, and CSS Custom Highlight API.
 
-Include the script on the page you want to enhance:
+## Prerequisites
 
-```html
-<script
-  src="https://cdn.jsdelivr.net/gh/Projekt-Ansichtssache/accessibility-widget@main/accessibility-widget.js"
-  defer
-></script>
-```
+- Node.js 18 or newer (CI uses Node.js 22)
+- npm (included with Node.js)
 
-The widget initializes automatically after the document is ready. No configuration or additional dependencies are required. Some features depend on browser support, including the Web Speech API, Web Audio API and CSS Custom Highlight API.
+For use in the browser, only a build is required; there are no runtime dependencies.
 
-For production deployments, pin the CDN URL to a reviewed commit or release instead of `main`.
-
-## Testserver
-
-Using the local test server, you can test the widget on any website:
+## Installation
 
 ```bash
-npm run test-server
+npm install
 ```
 
-Then open `http://localhost:4173` in your browser and enter a domain. The server loads
-the target page through a local proxy and injects the local `accessibility-widget.js` file.
-Subsequent paths such as Next.js assets, CSS, fonts, and client requests are forwarded
-through the same local proxy session.
-The bottom-right test-server menu can be used to enter a new address, reset the target,
-or temporarily hide the accessibility widget.
-This is intended for development and manual testing, not for production use.
-Some websites may not function fully if they rely heavily on
-cookies, a specific origin, or strict security policies.
+## Development
 
-## Technology
+```bash
+npm run dev
+```
 
-- Vanilla JavaScript
-- Shadow DOM
-- Browser APIs: `localStorage`, Web Speech, Web Audio, MutationObserver and CSS Custom Highlight
+Watch mode rebuilds automatically whenever a file under `src/` changes. `npm run test-server` includes the same watch behavior, so running both commands in parallel is not necessary.
+
+## Build
+
+```bash
+npm run build
+```
+
+Produces `dist/accessibility-widget.js` and `dist/accessibility-widget.min.js`. Both files are generated and ignored by Git; CI creates them from the TypeScript sources.
+
+## Type checking
+
+```bash
+npm run typecheck
+```
+
+Runs TypeScript according to `tsconfig.json` with `strict` and `noEmit`.
+
+## Tests
+
+- `npm test` builds the widget and then runs the unit tests (`tests/*.test.mjs`) with the built-in Node test runner (state migration, i18n keys, build artifacts). No pre-existing `dist/` directory is required.
+- `npm run test-server` starts the local test server at `http://localhost:4173` (configurable via the `PORT` environment variable). It loads a target page through a local proxy and injects the widget; additional paths of the target page go through the same proxy session. The menu in the bottom right lets you change the address, reset the target page, and temporarily hide the widget. The server compiles the current `src/` sources on startup and rebuilds them in memory whenever they change, so no previous `npm run build` and no parallel `npm run dev` is required. It does not modify `dist/`.
+
+The test server is intended for development and manual testing only, not for production use.
+
+## Integration
+
+For a local or self-hosted copy:
+
+```html
+<script src="dist/accessibility-widget.min.js" defer></script>
+```
+
+The widget initializes automatically as soon as the document is ready. If you need the readable variant, include `dist/accessibility-widget.js`. Generated bundles live only in `dist/`; they are rebuilt from the TypeScript sources and are not committed to the repository.
+
+### CDN and deployment
+
+Build artifacts are generated by `npm run build` (or by CI) and must be deployed from `dist/`. Copy the generated file into your web project or upload it as a release/deployment asset, then reference the public URL:
+
+```html
+<script src="https://cdn.example.com/accessibility-widget.min.js" defer></script>
+```
+
+Do not point a CDN at `dist/` in the repository, because that path is generated and intentionally not versioned. Pin production URLs to an immutable release or asset version.
+
+### Self-hosting
+
+After `npm run build`, copy `dist/accessibility-widget.min.js` into your web project and include the file with a `<script>` tag. The file must be served with a JavaScript MIME type. No additional widget files are required; the optional Atkinson, Lexend, and OpenDyslexic reading fonts are loaded from their providers when selected.
+
+## Browser extension
+
+`.github/workflows/sync-extension.yml` installs dependencies, builds the widget, and copies the freshly generated `dist/accessibility-widget.min.js` into the extension repository at `vendor/accessibility-widget.js` (`extension/vendor/accessibility-widget.js` in the workflow checkout). A pull request against `main` is then created or an existing one updated. The sync does not depend on committed build artifacts.
+
+## Internationalization
+
+Translations are stored in `src/i18n/de.json` and `src/i18n/en.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. `src/i18n/index.ts` provides the translation function; if a key is missing in English, the German text is used as a fallback. By default, the widget detects the browser language automatically (`language: "auto"`) and falls back to German for unknown languages. The dictionaries are embedded in the script at build time; no language files are loaded at runtime.
+
+## Storage and encapsulation
+
+Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. The widget creates a host element with the ID `a11y-widget-root` at the end of `<body>` and renders its interface in an open shadow root. This keeps the widget's markup and styles separate from the page. Global adjustments such as font size or filters are applied to the page via CSS classes without modifying the widget host.
+
+## Project structure
+
+```text
+.
+├── build.mjs, build-options.mjs, watch.mjs   # esbuild build and watch mode
+├── .gitignore                                # ignores node_modules/ and generated dist/
+├── test-server.js                            # local proxy test server with built-in watch
+├── package.json, tsconfig.json               # scripts and TypeScript configuration
+├── src/
+│   ├── index.ts                              # bundle entry point
+│   ├── core/                                 # config.ts, events.ts, language.ts, state.ts, storage.ts
+│   ├── features/                             # bionic-reading.ts, contrast.ts, dynamic-content.ts,
+│   │                                         # focus-mode.ts, motion-reduction.ts, page-outline.ts,
+│   │                                         # pomodoro.ts, reading-magnifier.ts, reading-progress.ts,
+│   │                                         # reading-ruler.ts, reading-time.ts, text-adjustments.ts,
+│   │                                         # text-to-speech.ts
+│   ├── i18n/                                 # de.json, en.json, index.ts
+│   ├── presets/                              # accessibility.ts
+│   ├── styles/                               # fonts.ts, global.ts, widget.ts
+│   ├── types/                                # config.ts, features.ts, i18n.ts, index.ts, state.ts
+│   └── ui/                                   # controls.ts, panel.ts, tabs.ts, theme.ts, widget.ts
+├── dist/                                     # generated, git-ignored build output
+└── .github/workflows/                        # build.yml, sync-extension.yml
+```
+
+## Continuous Integration
+
+`.github/workflows/build.yml` runs `npm ci`, checks types, builds both bundles, runs the built-in Node tests, and uploads `dist/` as a CI artifact for deployments. `.github/workflows/sync-extension.yml` builds the minified bundle itself and transfers it to the browser extension. Neither workflow expects generated files to be present in Git.
 
 ## License
 

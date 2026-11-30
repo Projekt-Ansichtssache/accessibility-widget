@@ -1,0 +1,176 @@
+import { DEFAULTS, PROFILE_IDS } from "./config";
+import { readStoredState, writeStoredState } from "./storage";
+import { PREVIOUS_DYSLEXIA_PRESETS, PROFILE_PRESETS } from "../presets/accessibility";
+import type { WidgetState } from "../types";
+
+let state: WidgetState = { ...DEFAULTS };
+let saveStatusHandler: ((success: boolean) => void) | null = null;
+
+function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === "string" && allowed.includes(value as T) ? (value as T) : fallback;
+}
+
+function nullableOneOf<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+): T | null {
+  return typeof value === "string" && allowed.includes(value as T) ? (value as T) : null;
+}
+
+function numberValue(value: unknown, fallback: number): number {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  // Older releases occasionally persisted numeric values as strings.
+  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
+  return fallback;
+}
+
+function booleanValue(value: unknown, fallback: boolean): boolean {
+  return typeof value === "boolean" ? value : fallback;
+}
+
+/** Convert untrusted stored JSON into a fully typed state without blind assertions. */
+export function normalizeState(raw: unknown): WidgetState {
+  const source: Record<string, unknown> =
+    typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+
+  return {
+    language: oneOf(source.language, ["auto", "de", "en"], DEFAULTS.language),
+    widgetTheme: oneOf(source.widgetTheme, ["system", "light", "dark"], DEFAULTS.widgetTheme),
+    profile: nullableOneOf(source.profile, PROFILE_IDS),
+    contrast: oneOf(source.contrast, ["normal", "dark", "light", "high"], DEFAULTS.contrast),
+    textSize: numberValue(source.textSize, DEFAULTS.textSize),
+    lineHeight: numberValue(source.lineHeight, DEFAULTS.lineHeight),
+    letterSpacing: numberValue(source.letterSpacing, DEFAULTS.letterSpacing),
+    textAlign: oneOf(source.textAlign, ["standard", "left", "center"], DEFAULTS.textAlign),
+    linkHighlight: booleanValue(source.linkHighlight, DEFAULTS.linkHighlight),
+    headingHighlight: booleanValue(source.headingHighlight, DEFAULTS.headingHighlight),
+    focusMode: booleanValue(source.focusMode, DEFAULTS.focusMode),
+    reduceDistractions: booleanValue(source.reduceDistractions, DEFAULTS.reduceDistractions),
+    hideDistractions: booleanValue(source.hideDistractions, DEFAULTS.hideDistractions),
+    bionicReading: booleanValue(source.bionicReading, DEFAULTS.bionicReading),
+    wordSpacing: numberValue(source.wordSpacing, DEFAULTS.wordSpacing),
+    readingFont: oneOf(
+      source.readingFont,
+      ["system", "atkinson", "lexend", "opendyslexic"],
+      DEFAULTS.readingFont,
+    ),
+    constrainLineWidth: booleanValue(source.constrainLineWidth, DEFAULTS.constrainLineWidth),
+    highlightParagraph: booleanValue(source.highlightParagraph, DEFAULTS.highlightParagraph),
+    highlightSentence: booleanValue(source.highlightSentence, DEFAULTS.highlightSentence),
+    grayscale: booleanValue(source.grayscale, DEFAULTS.grayscale),
+    readingRuler: booleanValue(source.readingRuler, DEFAULTS.readingRuler),
+    rulerMovement: oneOf(source.rulerMovement, ["snap", "pointer"], DEFAULTS.rulerMovement),
+    readingProgress: booleanValue(source.readingProgress, DEFAULTS.readingProgress),
+    readingMagnifier: booleanValue(source.readingMagnifier, DEFAULTS.readingMagnifier),
+    speechRate: numberValue(source.speechRate, DEFAULTS.speechRate),
+    readingTime: booleanValue(source.readingTime, DEFAULTS.readingTime),
+    pomodoroEnabled: booleanValue(source.pomodoroEnabled, DEFAULTS.pomodoroEnabled),
+    pomodoroMinutes: numberValue(source.pomodoroMinutes, DEFAULTS.pomodoroMinutes),
+    breakMinutes: numberValue(source.breakMinutes, DEFAULTS.breakMinutes),
+    timerSound: booleanValue(source.timerSound, DEFAULTS.timerSound),
+    summaryMode: booleanValue(source.summaryMode, DEFAULTS.summaryMode),
+    collapseLongParagraphs: booleanValue(
+      source.collapseLongParagraphs,
+      DEFAULTS.collapseLongParagraphs,
+    ),
+    colorTheme: oneOf(
+      source.colorTheme,
+      ["normal", "soft", "sepia", "dark", "cream", "lightblue"],
+      DEFAULTS.colorTheme,
+    ),
+    reducedSaturation: booleanValue(source.reducedSaturation, DEFAULTS.reducedSaturation),
+    calmNotifications: booleanValue(source.calmNotifications, DEFAULTS.calmNotifications),
+    rulerHeight: numberValue(source.rulerHeight, DEFAULTS.rulerHeight),
+  };
+}
+
+/** Apply the same compatibility repairs the legacy widget applied after loading state. */
+export function migrateState(current: WidgetState): boolean {
+  let migrated = false;
+
+  if (current.rulerHeight < 60 || current.rulerHeight > 240) {
+    // Very thin bands made the focus mask look like a blank page in older versions.
+    current.rulerHeight = Math.min(240, Math.max(60, current.rulerHeight));
+    migrated = true;
+  }
+  if (current.profile === "adhs" && current.colorTheme === "soft") {
+    current.colorTheme = DEFAULTS.colorTheme;
+    migrated = true;
+  }
+  if (current.profile === "adhs" && current.focusMode && !current.readingRuler) {
+    current.readingRuler = true;
+    migrated = true;
+  }
+  if (current.profile === "dyslexie") {
+    const usesDefaultTypography =
+      current.readingFont === DEFAULTS.readingFont &&
+      current.textSize === DEFAULTS.textSize &&
+      current.lineHeight === DEFAULTS.lineHeight &&
+      current.letterSpacing === DEFAULTS.letterSpacing &&
+      current.wordSpacing === DEFAULTS.wordSpacing;
+    const usesPreviousPreset = PREVIOUS_DYSLEXIA_PRESETS.some((preset) =>
+      Object.entries(preset).every(
+        ([key, value]) => current[key as keyof WidgetState] === value,
+      ),
+    );
+
+    if (usesDefaultTypography || usesPreviousPreset) {
+      Object.assign(current, PROFILE_PRESETS.dyslexie);
+      migrated = true;
+    }
+  }
+
+  return migrated;
+}
+
+export function getState(): WidgetState {
+  return state;
+}
+
+export function setSetting<K extends keyof WidgetState>(key: K, value: WidgetState[K]): void {
+  state[key] = value;
+}
+
+/** Applies a value coming from a typed-in form control without trusting its key. */
+export function setValidatedSetting(key: string, value: string | number): void {
+  if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key)) return;
+  const field = key as keyof WidgetState;
+  const current = state[field];
+
+  if (typeof current === "number" && typeof value === "number" && Number.isFinite(value)) {
+    Object.assign(state, { [field]: value });
+  } else if (typeof current === "string" && typeof value === "string") {
+    Object.assign(state, { [field]: value });
+  }
+}
+
+/** Flips a boolean setting identified by a data attribute. */
+export function toggleBooleanSetting(key: string): void {
+  if (!Object.prototype.hasOwnProperty.call(DEFAULTS, key)) return;
+  const field = key as keyof WidgetState;
+  if (typeof state[field] !== "boolean") return;
+  Object.assign(state, { [field]: !state[field] });
+}
+
+export function loadState(): void {
+  const stored = readStoredState();
+  if (stored === null) return;
+
+  state = normalizeState(stored);
+  if (migrateState(state)) writeStoredState(state);
+}
+
+export function setSaveStatusHandler(handler: (success: boolean) => void): void {
+  saveStatusHandler = handler;
+}
+
+export function saveState(): void {
+  const success = writeStoredState(state);
+  saveStatusHandler?.(success);
+}
+
+export function resetState(): void {
+  state = { ...DEFAULTS };
+}

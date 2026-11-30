@@ -1,13 +1,20 @@
-
 name: Sync Widget to Extension
 
 on:
   push:
     branches:
       - main
+    # The extension receives a freshly generated minified bundle. Build inputs
+    # trigger a sync as well; dist/ is intentionally not part of the repository.
     paths:
-      - "accessibility-widget.js"
-
+      - "src/**"
+      - "build.mjs"
+      - "build-options.mjs"
+      - "watch.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - ".github/workflows/sync-extension.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,7 +26,18 @@ jobs:
 
     steps:
       - name: Checkout source repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies and build widget
+        run: |
+          npm ci
+          npm run build
 
       - name: Clone extension repository
         env:
@@ -31,8 +49,7 @@ jobs:
       - name: Copy widget
         run: |
           mkdir -p extension/vendor
-          cp accessibility-widget.js extension/vendor/accessibility-widget.js
-
+          cp dist/accessibility-widget.min.js extension/vendor/accessibility-widget.js
 
       - name: Create or update pull request
         env:
@@ -69,5 +86,5 @@ jobs:
               --base main \
               --head sync/widget \
               --title "chore: Update accessibility widget" \
-              --body "Automated synchronization of the latest accessibility-widget.js."
+              --body "Automated synchronization of the latest minified accessibility widget build."
           fi

@@ -1,0 +1,186 @@
+name: Publish Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Update npm
+        run: npm install --global npm@latest
+
+      - name: Validate release tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag: $RELEASE_TAG"
+            echo "Expected format: v1.0.0 or v1.0.0-beta.1"
+            exit 1
+          fi
+
+          VERSION="${RELEASE_TAG#v}"
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+          if [[ "$VERSION" == *-* ]]; then
+            echo "npm_tag=next" >> "$GITHUB_OUTPUT"
+          else
+            echo "npm_tag=latest" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build widget
+        run: npm run build
+
+      - name: Verify build artifacts
+        run: |
+          test -s dist/accessibility-widget.js
+          test -s dist/accessibility-widget.min.js
+
+      - name: Prepare npm package
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          PACKAGE_DIR="$RUNNER_TEMP/npm-package"
+
+          mkdir -p "$PACKAGE_DIR"
+
+          cp dist/accessibility-widget.js \
+            "$PACKAGE_DIR/accessibility-widget.js"
+
+          cp dist/accessibility-widget.min.js \
+            "$PACKAGE_DIR/accessibility-widget.min.js"
+
+          cp README.npm.md "$PACKAGE_DIR/README.md"
+          cp package.npm.json "$PACKAGE_DIR/package.json"
+          cp LICENSE "$PACKAGE_DIR/LICENSE"
+
+          node -e '
+            const fs = require("node:fs");
+            const path = process.argv[1];
+            const version = process.env.RELEASE_VERSION;
+
+            const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
+            pkg.version = version;
+
+            fs.writeFileSync(
+              path,
+              JSON.stringify(pkg, null, 2) + "\n"
+            );
+          ' "$PACKAGE_DIR/package.json"
+
+          echo "PACKAGE_DIR=$PACKAGE_DIR" >> "$GITHUB_ENV"
+
+      - name: Verify npm package contents
+        run: |
+          cd "$PACKAGE_DIR"
+
+          echo "Package contents:"
+          npm pack --dry-run
+
+          test -s package.json
+          test -s README.md
+          test -s LICENSE
+          test -s accessibility-widget.js
+          test -s accessibility-widget.min.js
+
+      - name: Publish to npm
+        env:
+          PACKAGE_NAME: "@projekt-ansichtssache/accessibility-widget"
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          NPM_TAG: ${{ steps.version.outputs.npm_tag }}
+        run: |
+          cd "$PACKAGE_DIR"
+
+          EXISTING_VERSION="$(npm view "$PACKAGE_NAME@$RELEASE_VERSION" version 2>/dev/null || true)"
+
+          if [ "$EXISTING_VERSION" = "$RELEASE_VERSION" ]; then
+            echo "Version $RELEASE_VERSION is already published. Skipping npm publish."
+          else
+            npm publish --access public --tag "$NPM_TAG"
+          fi
+
+      - name: Upload bundles to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            dist/accessibility-widget.js \
+            dist/accessibility-widget.min.js \
+            --clobber
+
+      - name: Add npm link to GitHub Release description
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          PACKAGE_NAME="@projekt-ansichtssache/accessibility-widget"
+
+          NPM_URL="https://www.npmjs.com/package/${PACKAGE_NAME}/v/${RELEASE_VERSION}"
+
+          gh release view "$RELEASE_TAG" \
+            --json body \
+            --jq '.body // ""' \
+            > "$RUNNER_TEMP/release-notes.md"
+
+          if ! grep -Fq "$NPM_URL" "$RUNNER_TEMP/release-notes.md"; then
+            cat >> "$RUNNER_TEMP/release-notes.md" <<EOF
+
+          ---
+
+          ## npm package
+
+          Published version: [${PACKAGE_NAME}@${RELEASE_VERSION}](${NPM_URL})
+
+          Install using:
+
+          \`\`\`bash
+          npm install ${PACKAGE_NAME}@${RELEASE_VERSION}
+          \`\`\`
+
+          CDN:
+
+          \`\`\`html
+          <script src="https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@${RELEASE_VERSION}/accessibility-widget.min.js" defer></script>
+          \`\`\`
+          EOF
+          fi
+
+          gh release edit "$RELEASE_TAG" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"

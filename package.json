@@ -1,9 +1,19 @@
 {
   "name": "accessibility-widget",
+  "version": "2.0.0",
   "private": true,
+  "description": "Standalone, framework-free accessibility widget built with TypeScript and esbuild",
   "type": "commonjs",
   "scripts": {
-    "test-server": "node test-server.js"
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit",
+    "dev": "node watch.mjs",
+    "test-server": "node test-server.js",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
   },
   "engines": {
     "node": ">=18"

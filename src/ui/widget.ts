@@ -1,0 +1,343 @@
+import { CONFIG } from "../core/config";
+import { onMotionPreferenceChange } from "../core/events";
+import { detectLanguage, setDocumentLanguage } from "../core/language";
+import { getState, resetState, saveState, setSaveStatusHandler } from "../core/state";
+import { createBionicReading } from "../features/bionic-reading";
+import { createCollapsibleParagraphs, createPageOutline } from "../features/page-outline";
+import { createDynamicContent } from "../features/dynamic-content";
+import { createFocusMode } from "../features/focus-mode";
+import { createPomodoro } from "../features/pomodoro";
+import { createReadingMagnifier } from "../features/reading-magnifier";
+import { createReadingProgress } from "../features/reading-progress";
+import { createReadingRuler } from "../features/reading-ruler";
+import { createReadingTime } from "../features/reading-time";
+import { createTextToSpeech } from "../features/text-to-speech";
+import { applyTranslations, t as translate } from "../i18n";
+import { widgetCSS } from "../styles/widget";
+import type { GlobalStyleController, MotionController, WidgetContext } from "../types";
+import { buildPanelMarkup } from "./panel";
+import { setupControls } from "./controls";
+import { setupTabs } from "./tabs";
+import { setupWidgetTheme } from "./theme";
+
+function get<T extends Element>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (!element) throw new Error(`Accessibility widget element missing: ${selector}`);
+  return element;
+}
+
+/** Creates the shadow-DOM widget and connects all feature controllers. */
+export function createWidget(
+  globalStyles: GlobalStyleController,
+  motion: MotionController,
+): void {
+  document.getElementById(CONFIG.widgetId)?.remove();
+
+  const host = document.createElement("div");
+  host.id = CONFIG.widgetId;
+  host.style.cssText = "position:fixed;bottom:20px;left:20px;z-index:999999;";
+  host.toggleAttribute("data-reduced-motion", motion.shouldReduceMotion());
+  document.body.appendChild(host);
+
+  const shadow = host.attachShadow({ mode: "open" });
+  const language = (): "de" | "en" => detectLanguage(getState().language);
+  const t: WidgetContext["t"] = (key, params) => translate(key, params, language());
+  const ctx: WidgetContext = {
+    host,
+    shadow,
+    getState,
+    language,
+    t,
+    save: saveState,
+    motion,
+  };
+
+  shadow.innerHTML = buildPanelMarkup(getState(), t);
+  get<HTMLStyleElement>(shadow, "#a11y-widget-style").textContent = widgetCSS();
+  applyTranslations(shadow, language());
+  host.lang = language();
+
+  setSaveStatusHandler((success) => {
+    const status = shadow.getElementById("save-status");
+    if (!status) return;
+    status.textContent = t(success ? "saved" : "saveFailed");
+    status.classList.remove("error");
+    status.classList.toggle("visible", true);
+    if (!success) status.classList.add("error");
+  });
+
+  const trigger = get<HTMLButtonElement>(shadow, "#a11y-trigger");
+  const panel = get<HTMLElement>(shadow, "#a11y-panel");
+  const wrapper = get<HTMLElement>(shadow, "#wrapper");
+  const languageSelect = get<HTMLSelectElement>(shadow, "#language-select");
+  const progress = createReadingProgress(
+    get<HTMLElement>(shadow, "#reading-progress"),
+    get<HTMLElement>(shadow, "#reading-progress-fill"),
+    get<HTMLElement>(shadow, "#reading-progress-label"),
+    getState,
+    t,
+  );
+  const focusMask = createFocusMode(get<HTMLElement>(shadow, "#focus-mask-overlay"));
+  const ruler = createReadingRuler(get<HTMLElement>(shadow, "#reading-ruler"), focusMask, getState);
+  const magnifier = createReadingMagnifier(
+    get<HTMLElement>(shadow, "#reading-magnifier"),
+    get<HTMLElement>(shadow, "#reading-magnifier-viewport"),
+    get<HTMLElement>(shadow, "#reading-magnifier-content"),
+    getState,
+  );
+  const readingTime = createReadingTime(
+    get<HTMLElement>(shadow, "#reading-time-row"),
+    get<HTMLElement>(shadow, "#reading-time"),
+    getState,
+    t,
+  );
+  const pomodoro = createPomodoro(
+    {
+      controls: get<HTMLElement>(shadow, "#timer-controls"),
+      status: get<HTMLElement>(shadow, "#timer-status"),
+      notice: get<HTMLElement>(shadow, "#timer-notice"),
+      noticeText: get<HTMLElement>(shadow, "#timer-notice-text"),
+    },
+    getState,
+    t,
+  );
+  const bionic = createBionicReading();
+  const collapsible = createCollapsibleParagraphs(getState);
+  const outline = createPageOutline(get<HTMLElement>(shadow, "#page-outline"), getState, motion);
+  const dynamic = createDynamicContent({
+    getState,
+    motion,
+    bionic,
+    collapsible,
+    outline,
+    readingTime,
+  });
+  const speech = createTextToSpeech(
+    get<HTMLElement>(shadow, "#speech-status"),
+    getState,
+    t,
+    dynamic.getCurrentParagraph,
+  );
+  const tabs = setupTabs(shadow);
+  const theme = setupWidgetTheme(host, getState);
+
+  function refreshDynamicText(): void {
+    pomodoro.refreshText();
+    readingTime.refreshText();
+    progress.refreshText();
+    speech.refreshText();
+    globalStyles.apply();
+  }
+
+  function syncUI(): void {
+    theme.update();
+    shadow.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
+      button.classList.toggle("active", button.dataset.profile === getState().profile);
+    });
+    shadow.querySelectorAll<HTMLButtonElement>(".contrast-btn").forEach((button) => {
+      const active = button.dataset.contrast === getState().contrast;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    shadow.querySelectorAll<HTMLElement>(".stepper-value").forEach((value) => {
+      const key = value.id.replace("-val", "") as "textSize" | "lineHeight" | "letterSpacing";
+      value.textContent = `${getState()[key]}%`;
+    });
+    shadow.querySelectorAll<HTMLButtonElement>(".align-btn").forEach((button) => {
+      const active = button.dataset.align === getState().textAlign;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    shadow.querySelectorAll<HTMLButtonElement>("button.toggle").forEach((button) => {
+      const key = button.dataset.toggle as keyof ReturnType<typeof getState>;
+      const on = !!getState()[key];
+      button.setAttribute("aria-checked", String(on));
+      button.classList.toggle("on", on);
+    });
+    shadow.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-setting]").forEach((input) => {
+      const key = input.dataset.setting as keyof ReturnType<typeof getState>;
+      input.value = String(getState()[key]);
+      shadow.querySelectorAll<HTMLOutputElement>(`[data-value-for="${key}"]`).forEach((output) => {
+        output.textContent = key === "speechRate"
+          ? `${Number(getState()[key]).toFixed(1)}×`
+          : `${String(getState()[key])}%`;
+      });
+    });
+
+    readingTime.sync();
+    pomodoro.sync();
+    progress.update();
+    magnifier.sync();
+    ruler.update();
+    dynamic.update();
+    speech.syncHighlight();
+  }
+
+  function applyChange(): void {
+    syncUI();
+    globalStyles.apply();
+    ctx.save();
+  }
+
+  setupControls(ctx, {
+    applyChange,
+    onLanguageChange: () => {
+      const current = language();
+      host.lang = current;
+      setDocumentLanguage(current);
+      languageSelect.value = getState().language;
+      applyTranslations(shadow, current);
+      refreshDynamicText();
+      ctx.save();
+    },
+    onReset: () => {
+      speech.stop();
+      resetState();
+      pomodoro.reset();
+      languageSelect.value = getState().language;
+      host.lang = language();
+      applyTranslations(shadow, language());
+      syncUI();
+      setDocumentLanguage(language());
+      refreshDynamicText();
+      ctx.save();
+    },
+    onPresetApplied: (scrollTarget) => {
+      tabs.switchTab("btn-reading");
+      if (!scrollTarget) return;
+      window.requestAnimationFrame(() => {
+        scrollTarget.scrollIntoView({
+          block: "nearest",
+          behavior: motion.shouldReduceMotion() ? "auto" : "smooth",
+        });
+      });
+    },
+    onSpeech: (action) => {
+      if (action === "play") speech.start();
+      if (action === "pause") speech.pause();
+      if (action === "stop") speech.stop();
+    },
+    onTimer: (action) => {
+      if (action === "start") pomodoro.start();
+      if (action === "pause") pomodoro.pause();
+      if (action === "reset") pomodoro.reset();
+    },
+    onTimerSettingChange: () => {
+      pomodoro.resetAfterSettingsChange();
+      pomodoro.updateDisplay();
+    },
+    onDismissNotice: () => pomodoro.hideNotice(),
+  });
+
+  let panelOpen = false;
+
+  function openPanel(): void {
+    panelOpen = true;
+    panel.classList.remove("hidden");
+    trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("data-i18n-label", "closeSettings");
+    trigger.setAttribute("aria-label", t("closeSettings"));
+    panel.focus();
+  }
+
+  function closePanel(): void {
+    panelOpen = false;
+    panel.classList.add("hidden");
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("data-i18n-label", "openSettings");
+    trigger.setAttribute("aria-label", t("openSettings"));
+    trigger.focus();
+  }
+
+  trigger.addEventListener("click", () => (panelOpen ? closePanel() : openPanel()));
+  get<HTMLButtonElement>(shadow, "#a11y-close").addEventListener("click", closePanel);
+  document.addEventListener("click", (event) => {
+    if (panelOpen && !event.composedPath().includes(wrapper)) closePanel();
+  });
+  shadow.addEventListener("keydown", (event: Event) => {
+    if (event instanceof KeyboardEvent && event.key === "Escape" && panelOpen) closePanel();
+  });
+  panel.addEventListener("keydown", (event) => {
+    if (event.key !== "Tab" || !panelOpen) return;
+    const focusable = Array.from(
+      panel.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && shadow.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && shadow.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  let pointerFrame = 0;
+  let pendingPointer: { x: number; y: number; target: EventTarget | null } | null = null;
+
+  function handlePointerPosition(event: PointerEvent): void {
+    pendingPointer = { x: event.clientX, y: event.clientY, target: event.target };
+    if (pointerFrame) return;
+    pointerFrame = window.requestAnimationFrame(() => {
+      pointerFrame = 0;
+      const pointer = pendingPointer;
+      pendingPointer = null;
+      if (!pointer) return;
+      if (getState().readingRuler || getState().focusMode) {
+        ruler.position(pointer.x, pointer.y);
+      }
+      if (getState().highlightParagraph) {
+        dynamic.updateParagraphHighlight(pointer.target);
+      }
+      readingTime.updateScope(pointer.target);
+      if (getState().readingMagnifier) magnifier.update(pointer.x, pointer.y);
+    });
+  }
+
+  document.addEventListener("pointermove", handlePointerPosition, { passive: true });
+  document.addEventListener("pointerdown", handlePointerPosition, { passive: true });
+  document.addEventListener("focusin", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const bounds = event.target.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2;
+    const y = bounds.top + bounds.height / 2;
+    if (getState().readingRuler || getState().focusMode) ruler.position(x, y);
+    if (getState().highlightParagraph) dynamic.updateParagraphHighlight(event.target);
+    readingTime.updateScope(event.target);
+    if (getState().readingMagnifier) magnifier.update(x, y);
+  });
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const paragraph = event.target.closest("p.a11y-collapsible");
+    if (!paragraph || event.target.closest("a, button, input, select, textarea")) return;
+    collapsible.toggle(paragraph);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!(event.target instanceof Element) || !event.target.matches("p.a11y-collapsible")) return;
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    collapsible.toggle(event.target);
+  });
+  document.addEventListener("keydown", ruler.step);
+  window.addEventListener("scroll", () => {
+    progress.update();
+    ruler.update();
+    magnifier.sync();
+  }, { passive: true });
+  window.addEventListener("resize", () => {
+    progress.update();
+    ruler.update();
+    magnifier.sync();
+  });
+
+  onMotionPreferenceChange(() => {
+    motion.applyGlobal();
+    dynamic.update();
+  });
+
+  syncUI();
+}

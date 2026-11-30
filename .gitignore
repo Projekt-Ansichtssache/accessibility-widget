@@ -1,0 +1,16 @@
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# Local system files
+.DS_Store
+Thumbs.db
+
+# Generated build output (reproducible via `npm run build`)
+dist/

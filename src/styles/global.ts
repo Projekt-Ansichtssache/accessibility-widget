@@ -1,0 +1,315 @@
+import type { Translator, WidgetState } from "../types";
+
+const EXCLUDE = ":not(#a11y-widget-root)";
+
+/** CSS injected into the host page; visually identical to the legacy stylesheet. */
+export function buildGlobalCSS(state: WidgetState, t: Translator): string {
+  const txtScale = state.textSize / 100;
+  const lh = state.lineHeight / 100;
+  const ls = state.letterSpacing / 100;
+  const wordSpacing = (state.wordSpacing / 100 - 1) * 0.25;
+  const fontFamilies: Record<string, string> = {
+    system: "Arial, Helvetica, sans-serif",
+    atkinson: '"Atkinson Hyperlegible", Arial, sans-serif',
+    lexend: "Lexend, Arial, sans-serif",
+    opendyslexic: '"OpenDyslexic", Arial, sans-serif',
+  };
+  const readingFontFamily = fontFamilies[state.readingFont] || fontFamilies.system;
+  const pageFilters: string[] = [];
+  if (state.profile === "vision") pageFilters.push("contrast(1.2)");
+  if (state.grayscale) pageFilters.push("grayscale(1)");
+  if (state.colorTheme === "sepia") pageFilters.push("sepia(0.35)");
+  if (state.colorTheme === "dark") pageFilters.push("invert(0.92) hue-rotate(180deg)");
+  if (state.colorTheme === "soft") pageFilters.push("saturate(0.72)");
+  if (state.reducedSaturation) pageFilters.push("saturate(0.55)");
+  const pageFilter = pageFilters.join(" ") || "none";
+
+  return `
+/* ── A11y Widget Global Styles ─────────────────────────────── */
+
+/* Text sizing & spacing on html */
+html.a11y-active {
+  font-size: ${Math.round(txtScale * 100) / 100 * 100}% !important;
+}
+html.a11y-active {
+  line-height: ${lh} !important;
+  letter-spacing: ${(ls - 1) * 0.2}em !important;
+}
+
+body.a11y-profile-vision ${EXCLUDE} :focus-visible,
+body.a11y-profile-motor ${EXCLUDE} :focus-visible {
+  outline: 3px solid #005fcc !important;
+  outline-offset: 3px !important;
+}
+
+/* ── Profiles ──────────────────────────────────────────────── */
+
+/* Page filters remain limited to page content. */
+html.a11y-page-filter body > :not(#a11y-widget-root) {
+  filter: ${pageFilter};
+}
+
+/* Dyslexia */
+body.a11y-profile-dyslexie${EXCLUDE},
+body.a11y-profile-dyslexie ${EXCLUDE} {
+  font-family: ${readingFontFamily} !important;
+  letter-spacing: ${(ls - 1) * 0.2}em !important;
+  word-spacing: ${wordSpacing}em !important;
+  line-height: ${lh} !important;
+  text-align: left !important;
+}
+
+/* Motor */
+body.a11y-profile-motor ${EXCLUDE} a,
+body.a11y-profile-motor ${EXCLUDE} button,
+body.a11y-profile-motor ${EXCLUDE} input,
+body.a11y-profile-motor ${EXCLUDE} select,
+body.a11y-profile-motor ${EXCLUDE} textarea,
+body.a11y-profile-motor ${EXCLUDE} [role="button"],
+body.a11y-profile-motor ${EXCLUDE} [onclick] {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  padding: 12px 18px !important;
+  font-size: 1.1em !important;
+}
+/* Cognitive */
+body.a11y-profile-kognitiv${EXCLUDE} {
+  font-family: ${readingFontFamily} !important;
+  line-height: ${lh} !important;
+  letter-spacing: ${(ls - 1) * 0.2}em !important;
+}
+body.a11y-profile-kognitiv${EXCLUDE} *:not(#a11y-widget-root) {
+  font-family: ${readingFontFamily} !important;
+  line-height: ${lh} !important;
+  letter-spacing: ${(ls - 1) * 0.2}em !important;
+}
+body.a11y-profile-kognitiv ${EXCLUDE} img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Epilepsy – kill animations */
+body.a11y-profile-epilepsie > :not(#a11y-widget-root),
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) *,
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::before,
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) video,
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) iframe {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body > :not(#a11y-widget-root),
+  body > :not(#a11y-widget-root) *,
+  body > :not(#a11y-widget-root) *::before,
+  body > :not(#a11y-widget-root) *::after {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ── Contrast modes ────────────────────────────────────────── */
+html.a11y-contrast-dark body {
+  background-color: #1a1a2e !important;
+  color: #e0e0e0 !important;
+}
+html.a11y-contrast-dark body${EXCLUDE} * {
+  border-color: #444 !important;
+}
+html.a11y-contrast-dark body ${EXCLUDE} img {
+  opacity: 0.85;
+}
+
+html.a11y-contrast-light body {
+  background-color: #fdfdfd !important;
+  color: #222 !important;
+}
+
+html.a11y-contrast-high {
+  background-color: #000 !important;
+}
+html.a11y-contrast-high body {
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+}
+html.a11y-contrast-high body > :not(#a11y-widget-root),
+html.a11y-contrast-high body > :not(#a11y-widget-root) * {
+  background-color: #000 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border-color: #fff !important;
+}
+html.a11y-contrast-high body ${EXCLUDE} a {
+  color: #0ff !important;
+}
+@media (prefers-color-scheme: light) {
+  html.a11y-contrast-high {
+    background-color: #fff !important;
+  }
+  html.a11y-contrast-high body {
+    background-color: #fff !important;
+    background-image: none !important;
+    color: #111 !important;
+  }
+  html.a11y-contrast-high body > :not(#a11y-widget-root),
+  html.a11y-contrast-high body > :not(#a11y-widget-root) * {
+    background-color: #fff !important;
+    background-image: none !important;
+    color: #111 !important;
+    border-color: #111 !important;
+  }
+  html.a11y-contrast-high body ${EXCLUDE} a {
+    color: #005fcc !important;
+  }
+}
+
+/* ── Text alignment ────────────────────────────────────────── */
+body.a11y-align-left ${EXCLUDE} * {
+  text-align: left !important;
+}
+body.a11y-align-center ${EXCLUDE} * {
+  text-align: center !important;
+}
+
+/* ── Link highlight ────────────────────────────────────────── */
+html.a11y-link-highlight body${EXCLUDE} a,
+html.a11y-link-highlight body${EXCLUDE} a * {
+  color: #006b5f !important;
+  font-weight: 650 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 2px !important;
+  background-color: transparent !important;
+  border-bottom: none !important;
+  padding-bottom: 0 !important;
+  border-radius: 0 !important;
+}
+html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a,
+html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a * {
+  color: #ffeb3b !important;
+}
+@media (prefers-color-scheme: light) {
+  html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a,
+  html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a * {
+    color: #006b5f !important;
+  }
+}
+
+/* ── Heading highlight ─────────────────────────────────────── */
+body.a11y-heading-highlight ${EXCLUDE} h1,
+body.a11y-heading-highlight ${EXCLUDE} h2,
+body.a11y-heading-highlight ${EXCLUDE} h3,
+body.a11y-heading-highlight ${EXCLUDE} h4,
+body.a11y-heading-highlight ${EXCLUDE} h5,
+body.a11y-heading-highlight ${EXCLUDE} h6 {
+  border-left: 5px solid #ff6600 !important;
+  background-color: rgba(255, 102, 0, 0.10) !important;
+  padding: 8px 14px !important;
+  margin: 12px 0 !important;
+  border-radius: 0 8px 8px 0 !important;
+}
+
+body.a11y-reduce-distractions > :not(#a11y-widget-root),
+body.a11y-reduce-distractions > :not(#a11y-widget-root) *,
+body.a11y-reduce-distractions > :not(#a11y-widget-root) *::before,
+body.a11y-reduce-distractions > :not(#a11y-widget-root) *::after {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  animation-play-state: paused !important;
+  transition-duration: 0.001s !important;
+  scroll-behavior: auto !important;
+}
+body.a11y-hide-distractions ${EXCLUDE} :is(aside, [role="dialog"], [aria-modal="true"], [class*="cookie"], [class*="banner"], [class*="popup"], [class*="newsletter"], [class*="sidebar"]) {
+  display: none !important;
+}
+body.a11y-reduce-distractions ${EXCLUDE} :is([data-parallax], [class*="parallax"]) {
+  background-attachment: scroll !important;
+  transform: none !important;
+}
+body.a11y-reduce-distractions ${EXCLUDE} :is([data-carousel], [class*="carousel"], [class*="slider"], [class*="swiper"], marquee, blink) {
+  animation-play-state: paused !important;
+  scroll-behavior: auto !important;
+}
+body.a11y-bionic ${EXCLUDE} .a11y-bionic-word strong {
+  font-weight: 800 !important;
+}
+body.a11y-font-atkinson ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
+  font-family: "Atkinson Hyperlegible", Arial, sans-serif !important;
+}
+body.a11y-font-lexend ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
+  font-family: Lexend, Arial, sans-serif !important;
+}
+body.a11y-font-opendyslexic ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
+  font-family: "OpenDyslexic", Arial, sans-serif !important;
+}
+body.a11y-background-cream > :not(#a11y-widget-root),
+body.a11y-background-cream ${EXCLUDE} :is(main, [role="main"], article, section, p, li, blockquote) {
+  background-color: #f5f0df !important;
+  color: #20252b !important;
+}
+body.a11y-background-lightblue > :not(#a11y-widget-root),
+body.a11y-background-lightblue ${EXCLUDE} :is(main, [role="main"], article, section, p, li, blockquote) {
+  background-color: #eaf4fb !important;
+  color: #1c2833 !important;
+}
+body.a11y-word-spacing ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
+  word-spacing: ${wordSpacing}em !important;
+}
+body.a11y-limit-width ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
+  max-width: 60ch !important;
+  margin-inline: auto !important;
+}
+body.a11y-highlight-paragraph ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th):not([data-a11y-current-paragraph]) {
+  opacity: 0.55 !important;
+}
+body.a11y-highlight-paragraph ${EXCLUDE} [data-a11y-current-paragraph] {
+  background-color: rgba(255, 220, 80, 0.22) !important;
+  outline: 2px solid rgba(120, 90, 0, 0.55) !important;
+  outline-offset: 3px !important;
+  opacity: 1 !important;
+}
+body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:not([aria-expanded="true"]) {
+  max-height: 7em !important;
+  overflow: hidden !important;
+  position: relative !important;
+  padding-bottom: 1.7em !important;
+  cursor: pointer;
+}
+body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible::after {
+  content: "${t("showMore")}";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 6px 0 0;
+  background: inherit;
+  color: #004b9b;
+  font-weight: 700;
+  text-decoration: underline;
+}
+body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible[aria-expanded="true"]::after {
+  content: "${t("showLess")}";
+}
+body.a11y-collapse-long ${EXCLUDE} p.a11y-collapsible:focus-visible {
+  outline: 3px solid #005fcc !important;
+  outline-offset: 3px !important;
+}
+::highlight(a11y-speech) {
+  background-color: #ffe66d;
+  color: #111;
+}
+
+`;
+}

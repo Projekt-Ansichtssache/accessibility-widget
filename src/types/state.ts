@@ -1,0 +1,67 @@
+export type Language = "auto" | "de" | "en";
+export type EffectiveLanguage = "de" | "en";
+export type WidgetTheme = "system" | "light" | "dark";
+export type ProfileId =
+  | "vision"
+  | "dyslexie"
+  | "adhs"
+  | "motor"
+  | "kognitiv"
+  | "epilepsie";
+export type ContrastMode = "normal" | "dark" | "light" | "high";
+export type TextAlignment = "standard" | "left" | "center";
+export type ReadingFont = "system" | "atkinson" | "lexend" | "opendyslexic";
+export type ColorTheme =
+  | "normal"
+  | "soft"
+  | "sepia"
+  | "dark"
+  | "cream"
+  | "lightblue";
+export type RulerMovement = "snap" | "pointer";
+
+/** Persisted widget preferences. Keys intentionally match the legacy storage format. */
+export interface WidgetState {
+  language: Language;
+  widgetTheme: WidgetTheme;
+  profile: ProfileId | null;
+  contrast: ContrastMode;
+  textSize: number;
+  lineHeight: number;
+  letterSpacing: number;
+  textAlign: TextAlignment;
+  linkHighlight: boolean;
+  headingHighlight: boolean;
+  focusMode: boolean;
+  reduceDistractions: boolean;
+  hideDistractions: boolean;
+  bionicReading: boolean;
+  wordSpacing: number;
+  readingFont: ReadingFont;
+  constrainLineWidth: boolean;
+  highlightParagraph: boolean;
+  highlightSentence: boolean;
+  grayscale: boolean;
+  readingRuler: boolean;
+  rulerMovement: RulerMovement;
+  readingProgress: boolean;
+  readingMagnifier: boolean;
+  speechRate: number;
+  readingTime: boolean;
+  pomodoroEnabled: boolean;
+  pomodoroMinutes: number;
+  breakMinutes: number;
+  timerSound: boolean;
+  summaryMode: boolean;
+  collapseLongParagraphs: boolean;
+  colorTheme: ColorTheme;
+  reducedSaturation: boolean;
+  calmNotifications: boolean;
+  rulerHeight: number;
+}
+
+export type NumericStateKey = {
+  [K in keyof WidgetState]: WidgetState[K] extends number ? K : never;
+}[keyof WidgetState];
+
+export type ProfileSettings = Partial<WidgetState>;

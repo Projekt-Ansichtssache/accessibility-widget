@@ -1,9 +1,69 @@
 const http = require("node:http");
-const { readFile } = require("node:fs/promises");
 const { URL } = require("node:url");
+const { context } = require("esbuild");
 
 const PORT = Number(process.env.PORT) || 4173;
-const WIDGET_PATH = require.resolve("./accessibility-widget.js");
+const WIDGET_BUILDS = [
+  { urlPath: "/dist/accessibility-widget.js", minify: false },
+  { urlPath: "/dist/accessibility-widget.min.js", minify: true },
+];
+const WIDGET = WIDGET_BUILDS[0];
+const WIDGET_URLS = new Set(WIDGET_BUILDS.map((build) => build.urlPath));
+
+// The test server builds the current sources into memory and keeps them up to
+// date while it runs. It therefore neither needs an existing `dist/` build nor
+// a parallel `npm run dev`, and it cannot serve a stale bundle.
+const bundles = new Map();
+let buildContexts = [];
+let stopping = false;
+
+async function watchBundles(root) {
+  const { createBuildOptions } = await import("./build-options.mjs");
+
+  return Promise.all(
+    WIDGET_BUILDS.map(async (variant) => {
+      let initialBuildFinished;
+      const firstBuild = new Promise((resolve) => {
+        initialBuildFinished = resolve;
+      });
+
+      const ctx = await context({
+        ...createBuildOptions(root, { minify: variant.minify }),
+        write: false,
+        logLevel: "silent",
+        plugins: [
+          {
+            name: "test-server-bundle",
+            setup(build) {
+              build.onEnd((result) => {
+                initialBuildFinished();
+                if (result.errors.length > 0) {
+                  console.error(
+                    `[test-server] Build failed for ${variant.urlPath}: ` +
+                      result.errors.map((error) => error.text).join("; "),
+                  );
+                  return;
+                }
+                const output = result.outputFiles?.[0];
+                if (!output) return;
+                bundles.set(variant.urlPath, Buffer.from(output.contents));
+                console.log(`[test-server] Rebuilt ${variant.urlPath}`);
+              });
+            },
+          },
+        ],
+      });
+
+      await ctx.watch();
+      await firstBuild;
+      if (!bundles.has(variant.urlPath)) {
+        throw new Error(`Initial build of ${variant.urlPath} failed.`);
+      }
+      return ctx;
+    }),
+  );
+}
+
 const PROXY_CONTROLS = `
 (function () {
   const enabledKey = "accessibility-widget-proxy-enabled";
@@ -45,16 +105,16 @@ const PROXY_CONTROLS = `
       ".toggle input { width: auto; }",
       "</style>",
       '<div class="wrapper">',
-      '<button class="trigger" type="button" aria-label="Testserver-Menü öffnen" aria-expanded="false">⋯</button>',
-      '<section class="panel" hidden aria-label="Testserver-Menü">',
-      "<h2>Testserver</h2>",
+      '<button class="trigger" type="button" aria-label="Open test server menu" aria-expanded="false">⋯</button>',
+      '<section class="panel" hidden aria-label="Test server menu">',
+      "<h2>Test server</h2>",
       '<form action="/proxy" method="get">',
-      '<label for="proxy-address">Neue Adresse</label>',
+      '<label for="proxy-address">New address</label>',
       '<input id="proxy-address" name="url" type="url" placeholder="https://example.com" required>',
-      '<div class="actions"><button class="primary" type="submit">Website öffnen</button></div>',
+      '<div class="actions"><button class="primary" type="submit">Open website</button></div>',
       "</form>",
-      '<label class="toggle"><input id="proxy-widget" type="checkbox"> Accessibility-Widget anzeigen</label>',
-      '<div class="actions"><a class="secondary" href="/reset">Zielseite zurücksetzen</a></div>',
+      '<label class="toggle"><input id="proxy-widget" type="checkbox"> Show accessibility widget</label>',
+      '<div class="actions"><a class="secondary" href="/reset">Reset target page</a></div>',
       "</section>",
       "</div>",
     ].join("");
@@ -87,11 +147,11 @@ const PROXY_CONTROLS = `
 `;
 
 const TEST_PAGE = `<!doctype html>
-<html lang="de">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Accessibility Widget testen</title>
+    <title>Test the Accessibility Widget</title>
     <style>
       body { font: 16px system-ui, sans-serif; margin: 0; background: #f5f7fb; color: #172033; }
       main { box-sizing: border-box; max-width: 720px; margin: 8rem auto; padding: 2rem; background: white; border-radius: 1rem; box-shadow: 0 0.5rem 2rem #1720331a; }
@@ -107,16 +167,16 @@ const TEST_PAGE = `<!doctype html>
   </head>
   <body>
     <main>
-      <h1>Accessibility Widget testen</h1>
-      <p>Gib die Adresse der Website ein, auf der das Widget getestet werden soll.</p>
+      <h1>Test the Accessibility Widget</h1>
+      <p>Enter the address of the website where you want to test the widget.</p>
       <form action="/proxy" method="get">
-        <label for="url">Website-Adresse</label>
+        <label for="url">Website address</label>
         <div class="row">
           <input id="url" name="url" type="text" inputmode="url" placeholder="example.com" required>
-          <button type="submit">Öffnen</button>
+          <button type="submit">Open</button>
         </div>
       </form>
-      <p class="hint">Die Seite wird lokal geladen und das Widget automatisch eingefügt. Verwende nur Websites, die du testen darfst.</p>
+      <p class="hint">The page is loaded locally and the widget is injected automatically. Only use websites you are allowed to test.</p>
     </main>
   </body>
 </html>`;
@@ -137,7 +197,7 @@ function parseTarget(value) {
   const target = new URL(withProtocol);
 
   if (!["http:", "https:"].includes(target.protocol) || !target.hostname) {
-    throw new Error("Nur HTTP- und HTTPS-Adressen werden unterstützt.");
+    throw new Error("Only HTTP and HTTPS addresses are supported.");
   }
 
   return target;
@@ -155,7 +215,7 @@ function injectWidget(html, baseHref, proxyOrigin) {
   const withoutBase = withoutCsp.replace(/<base\b[^>]*>/gi, "");
   const base = `<base href="${escapeAttribute(baseHref)}">`;
   const script = [
-    `<script src="${escapeAttribute(proxyOrigin)}/accessibility-widget.js" defer></script>`,
+    `<script src="${escapeAttribute(proxyOrigin)}${WIDGET.urlPath}" defer></script>`,
     `<script src="${escapeAttribute(proxyOrigin)}/proxy-controls.js" defer></script>`,
   ].join("");
   const headStart = withoutBase.search(/<head\b[^>]*>/i);
@@ -197,7 +257,7 @@ async function proxyPage(request, response, target, proxyOrigin, setTargetCookie
     response.writeHead(upstream.status, { "content-type": contentType, "cache-control": "no-store" });
     response.end(body);
   } catch (error) {
-    send(response, 502, "text/html", `<h1>Website konnte nicht geladen werden</h1><p>${error.message}</p>`);
+    send(response, 502, "text/html", `<h1>Could not load website</h1><p>${error.message}</p>`);
   }
 }
 
@@ -217,8 +277,12 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "GET" && requestUrl.pathname === "/accessibility-widget.js") {
-    const widget = await readFile(WIDGET_PATH);
+  if (request.method === "GET" && WIDGET_URLS.has(requestUrl.pathname)) {
+    const widget = bundles.get(requestUrl.pathname);
+    if (!widget) {
+      send(response, 503, "text/plain", "Widget bundle not available yet");
+      return;
+    }
     response.writeHead(200, {
       "content-type": "application/javascript; charset=utf-8",
       "cache-control": "no-store",
@@ -250,26 +314,48 @@ const server = http.createServer(async (request, response) => {
     try {
       target = parseTarget(requestUrl.searchParams.get("url") || "");
     } catch (error) {
-      send(response, 400, "text/html", `<h1>Ungültige Adresse</h1><p>${error.message}</p>`);
+      send(response, 400, "text/html", `<h1>Invalid address</h1><p>${error.message}</p>`);
       return;
     }
     await proxyPage(request, response, target, proxyOrigin, true);
     return;
   }
 
-  if (request.method === "GET" && savedTarget && requestUrl.pathname !== "/accessibility-widget.js") {
+  if (request.method === "GET" && savedTarget && !WIDGET_URLS.has(requestUrl.pathname)) {
     try {
       const target = new URL(requestUrl.pathname + requestUrl.search, savedTarget);
       await proxyPage(request, response, target, proxyOrigin, false);
     } catch (error) {
-      send(response, 502, "text/html", `<h1>Website konnte nicht geladen werden</h1><p>${error.message}</p>`);
+      send(response, 502, "text/html", `<h1>Could not load website</h1><p>${error.message}</p>`);
     }
     return;
   }
 
-  send(response, 404, "text/plain", "Nicht gefunden");
+  send(response, 404, "text/plain", "Not found");
 });
 
-server.listen(PORT, () => {
-  console.log(`Testserver läuft auf http://localhost:${PORT}`);
-});
+async function shutdown() {
+  if (stopping) return;
+  stopping = true;
+  if (server.listening) server.close();
+  await Promise.all(buildContexts.map((ctx) => ctx.dispose()));
+  process.exit(0);
+}
+
+process.once("SIGINT", shutdown);
+process.once("SIGTERM", shutdown);
+
+watchBundles(__dirname)
+  .then((contexts) => {
+    buildContexts = contexts;
+    server.listen(PORT, () => {
+      console.log(`Test server running at http://localhost:${PORT}`);
+      console.log(
+        `Widget injected: ${WIDGET.urlPath} (rebuilt automatically when files in src/ change)`,
+      );
+    });
+  })
+  .catch((error) => {
+    console.error("Test server could not be started:", error);
+    process.exit(1);
+  });
