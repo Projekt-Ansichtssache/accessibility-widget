@@ -290,10 +290,11 @@ jobs:
         run: |
           test -n "$WEB_EXT_API_KEY" || (echo 'Missing required secret: AMO_API_KEY' && exit 1)
           test -n "$WEB_EXT_API_SECRET" || (echo 'Missing required secret: AMO_API_SECRET' && exit 1)
-          npx --yes web-ext@8.9.0 sign \
+          npx --yes web-ext@10.8.0 sign \
             --source-dir "$RUNNER_TEMP/firefox-extension" \
             --artifacts-dir "$RUNNER_TEMP/amo-artifacts" \
-            --channel listed
+            --channel listed \
+            --approval-timeout 0
 
   upload-github-release:
     name: Attach build files to GitHub Release
@@ -313,7 +314,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release upload "$RELEASE_TAG" \
+          gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             "$RUNNER_TEMP/release-build/dist/accessibility-widget.js" \
             "$RUNNER_TEMP/release-build/dist/accessibility-widget.min.js" \
             "$RUNNER_TEMP/release-build/dist/accessibility-widget-chrome.zip" \
@@ -336,7 +337,8 @@ jobs:
         run: |
           PACKAGE_NAME="@projekt-ansichtssache/accessibility-widget"
           NPM_URL="https://www.npmjs.com/package/${PACKAGE_NAME}/v/${RELEASE_VERSION}"
-          gh release view "$RELEASE_TAG" --json body --jq '.body // ""' > "$RUNNER_TEMP/release-notes.md"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json body --jq '.body // ""' > "$RUNNER_TEMP/release-notes.md"
           if ! grep -Fq "$NPM_URL" "$RUNNER_TEMP/release-notes.md"; then
             cat >> "$RUNNER_TEMP/release-notes.md" <<EOF
 
@@ -359,4 +361,5 @@ jobs:
           \`\`\`
           EOF
           fi
-          gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --notes-file "$RUNNER_TEMP/release-notes.md"
