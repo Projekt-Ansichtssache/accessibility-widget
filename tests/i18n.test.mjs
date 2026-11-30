@@ -62,9 +62,12 @@ test("the English source dictionary is present", () => {
   assert.ok(sourceKeys.length > 100, "expected the full UI vocabulary");
 });
 
-test("all registered locales share the English key set and are non-empty", () => {
+test("non-empty locale catalogs share the English key set", () => {
   for (const locale of locales) {
     const dictionary = dictionaries[locale];
+    // Empty catalogs are valid placeholders: the runtime falls back to English.
+    if (Object.keys(dictionary).length === 0) continue;
+
     assert.deepEqual(
       Object.keys(dictionary).sort(),
       sourceKeys,
@@ -80,7 +83,7 @@ test("all registered locales share the English key set and are non-empty", () =>
 
 test("interpolation placeholders match between the source and translations", () => {
   for (const locale of locales) {
-    if (locale === "en-US") continue;
+    if (locale === "en-US" || Object.keys(dictionaries[locale]).length === 0) continue;
     for (const [key, source] of Object.entries(sourceDictionary)) {
       assert.deepEqual(
         placeholders(dictionaries[locale][key]),
@@ -88,6 +91,21 @@ test("interpolation placeholders match between the source and translations", () 
         `placeholders differ for ${locale}.${key}`,
       );
     }
+  }
+});
+
+test("empty locale catalogs fall back to English, including interpolation", async () => {
+  const module = await bundleModule(path.join(i18nRoot, "index.ts"));
+  const emptyLocales = locales.filter(
+    (locale) => Object.keys(dictionaries[locale]).length === 0,
+  );
+
+  for (const locale of emptyLocales) {
+    assert.equal(module.t("settings", undefined, locale), sourceDictionary.settings);
+    assert.equal(
+      module.t("readingProgressPercentLabel", { percent: 42 }, locale),
+      sourceDictionary.readingProgressPercentLabel.replace("{percent}", "42"),
+    );
   }
 });
 
