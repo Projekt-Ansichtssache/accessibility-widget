@@ -1,0 +1,36 @@
+{
+  "name": "@projekt-ansichtssache/accessibility-widget",
+  "version": "0.0.0",
+  "description": "A standalone accessibility widget for websites",
+  "license": "MIT",
+  "homepage": "https://github.com/Projekt-Ansichtssache/accessibility-widget",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Projekt-Ansichtssache/accessibility-widget.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Projekt-Ansichtssache/accessibility-widget/issues"
+  },
+  "main": "accessibility-widget.js",
+  "browser": "accessibility-widget.js",
+  "jsdelivr": "accessibility-widget.min.js",
+  "unpkg": "accessibility-widget.min.js",
+  "sideEffects": true,
+  "files": [
+    "accessibility-widget.js",
+    "accessibility-widget.min.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "accessibility-widget",
+    "website",
+    "inclusive-design",
+    "ansichtssache"
+  ]
+}
