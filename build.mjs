@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { createBuildOptions } from "./build-options.mjs";
+import { syncExtension } from "./scripts/sync-extension.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -13,4 +14,6 @@ await Promise.all([
   build(createBuildOptions(root, { minify: true })),
 ]);
 
-console.log("Build complete: dist/accessibility-widget.js, dist/accessibility-widget.min.js");
+await syncExtension(root, process.env.EXTENSION_VERSION || undefined);
+
+console.log("Build complete: widget bundles and Chrome/Firefox extension ZIPs in dist/");

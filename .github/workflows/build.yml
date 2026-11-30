@@ -6,6 +6,9 @@ on:
       - "src/**"
       - "build.mjs"
       - "build-options.mjs"
+      - "scripts/package-extension.mjs"
+      - "scripts/sync-extension.mjs"
+      - "extension/**"
       - "watch.mjs"
       - "package.json"
       - "package-lock.json"
@@ -22,6 +25,9 @@ on:
       - "src/**"
       - "build.mjs"
       - "build-options.mjs"
+      - "scripts/package-extension.mjs"
+      - "scripts/sync-extension.mjs"
+      - "extension/**"
       - "watch.mjs"
       - "package.json"
       - "package-lock.json"
@@ -61,6 +67,11 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Verify extension packages
+        run: |
+          test -s dist/accessibility-widget-chrome.zip
+          test -s dist/accessibility-widget-firefox.zip
+
       - name: Test
         run: node --test tests/*.test.mjs
 
@@ -68,4 +79,8 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: accessibility-widget-dist
-          path: dist/
+          path: |
+            dist/accessibility-widget.js
+            dist/accessibility-widget.min.js
+            dist/accessibility-widget-chrome.zip
+            dist/accessibility-widget-firefox.zip

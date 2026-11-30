@@ -4,10 +4,20 @@ import { fileURLToPath } from "node:url";
 import { context } from "esbuild";
 import { createBuildOptions } from "./build-options.mjs";
 import { generateLocaleRegistry } from "./scripts/generate-i18n.mjs";
+import { syncExtension } from "./scripts/sync-extension.mjs";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+const readableOptions = createBuildOptions(root, { minify: false });
+readableOptions.plugins.push({
+  name: "copy-widget-to-extension",
+  setup(build) {
+    build.onEnd(async (result) => {
+      if (result.errors.length === 0) await syncExtension(root);
+    });
+  },
+});
 const contexts = await Promise.all([
-  context(createBuildOptions(root, { minify: false })),
+  context(readableOptions),
   context(createBuildOptions(root, { minify: true })),
 ]);
 

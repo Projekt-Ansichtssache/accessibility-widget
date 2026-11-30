@@ -14,3 +14,6 @@ Thumbs.db
 
 # Generated build output (reproducible via `npm run build`)
 dist/
+
+# Generated widget bundle copied into the browser extension at build time
+extension/vendor/accessibility-widget.js

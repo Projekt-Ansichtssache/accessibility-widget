@@ -67,7 +67,7 @@ For a local or self-hosted copy:
 <script src="dist/accessibility-widget.min.js" defer></script>
 ```
 
-The widget initializes automatically as soon as the document is ready. If you need the readable variant, include `dist/accessibility-widget.js`. Generated bundles live only in `dist/`; they are rebuilt from the TypeScript sources and are not committed to the repository.
+The widget initializes automatically as soon as the document is ready. If you need the readable variant, include `dist/accessibility-widget.js`. Web bundles and the Chrome/Firefox extension ZIPs are generated in `dist/`; the readable bundle is also copied to the ignored `extension/vendor/accessibility-widget.js` for local extension development. Generated outputs are not committed.
 
 ### CDN and deployment
 
@@ -85,7 +85,9 @@ After `npm run build`, copy `dist/accessibility-widget.min.js` into your web pro
 
 ## Browser extension
 
-`.github/workflows/sync-extension.yml` installs dependencies, builds the widget, and copies the freshly generated `dist/accessibility-widget.min.js` into the extension repository at `vendor/accessibility-widget.js` (`extension/vendor/accessibility-widget.js` in the workflow checkout). A pull request against `main` is then created or an existing one updated. The sync does not depend on committed build artifacts.
+The extension source lives in `extension/`. `npm run build` copies the readable bundle to `extension/vendor/accessibility-widget.js` and creates `dist/accessibility-widget-chrome.zip` and `dist/accessibility-widget-firefox.zip`. `npm run dev` creates an initial build and refreshes the vendor bundle and ZIPs as widget sources change. Only the generated source vendor file is ignored by Git; `dist/` is ignored as generated output. The rest of the extension remains versionable.
+
+Release packaging and required store credentials are documented in [`docs/extension-releases.md`](docs/extension-releases.md). The release workflow builds both store ZIPs and publishes the existing Chrome Web Store and Firefox AMO listings after a successful build.
 
 ## Internationalization
 
@@ -127,7 +129,7 @@ Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. Th
 
 ## Continuous Integration
 
-`.github/workflows/build.yml` runs `npm ci`, checks types, builds both bundles, runs the built-in Node tests, and uploads `dist/` as a CI artifact for deployments. `.github/workflows/sync-extension.yml` builds the minified bundle itself and transfers it to the browser extension. Neither workflow expects generated files to be present in Git.
+`.github/workflows/build.yml` runs `npm ci`, checks types, builds both widget bundles and the Chrome/Firefox extension ZIPs, runs the built-in Node tests, and uploads all four build files as a CI artifact. It does not expect generated files to be present in Git.
 
 ## License
 
