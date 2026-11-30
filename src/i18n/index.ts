@@ -1,5 +1,5 @@
-import de from "./de.json";
-import en from "./en.json";
+import de from "./de-DE.json";
+import en from "./en-US.json";
 import type {
   EffectiveLanguage,
   TranslationKey,
@@ -16,7 +16,9 @@ const attributeBindings = [
 ] as const;
 
 function isTranslationKey(value: string | undefined): value is TranslationKey {
-  return typeof value === "string" && Object.prototype.hasOwnProperty.call(de, value);
+  return (
+    typeof value === "string" && Object.prototype.hasOwnProperty.call(de, value)
+  );
 }
 
 /** Translate a key with optional `{placeholder}` interpolation and German fallback. */
@@ -36,18 +38,24 @@ export function t(
 }
 
 /** Re-translate static markup without recreating DOM nodes or event listeners. */
-export function applyTranslations(root: ParentNode, language: EffectiveLanguage): void {
+export function applyTranslations(
+  root: ParentNode,
+  language: EffectiveLanguage,
+): void {
   root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
-    if (isTranslationKey(key)) element.textContent = t(key, undefined, language);
+    if (isTranslationKey(key))
+      element.textContent = t(key, undefined, language);
   });
 
   attributeBindings.forEach(([dataAttribute, domAttribute]) => {
-    root.querySelectorAll<HTMLElement>(`[${dataAttribute}]`).forEach((element) => {
-      const key = element.getAttribute(dataAttribute);
-      if (key !== null && isTranslationKey(key)) {
-        element.setAttribute(domAttribute, t(key, undefined, language));
-      }
-    });
+    root
+      .querySelectorAll<HTMLElement>(`[${dataAttribute}]`)
+      .forEach((element) => {
+        const key = element.getAttribute(dataAttribute);
+        if (key !== null && isTranslationKey(key)) {
+          element.setAttribute(domAttribute, t(key, undefined, language));
+        }
+      });
   });
 }
