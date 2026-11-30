@@ -62,9 +62,6 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run tests
-        run: node --test tests/*.test.mjs
-
       - name: Build widget
         env:
           EXTENSION_VERSION: ${{ steps.version.outputs.extension_version }}
@@ -77,6 +74,9 @@ jobs:
           test -s extension/vendor/accessibility-widget.js
           test -s dist/accessibility-widget-chrome.zip
           test -s dist/accessibility-widget-firefox.zip
+
+      - name: Run tests
+        run: node --test tests/*.test.mjs
 
       - name: Prepare npm package
         env:
