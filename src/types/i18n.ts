@@ -1,4 +1,4 @@
-import de from "../i18n/de.json";
+import de from "../i18n/de-DE.json";
 
 export type TranslationKey = keyof typeof de;
 export type Translations = Record<TranslationKey, string>;
