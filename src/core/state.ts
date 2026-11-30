@@ -1,4 +1,5 @@
 import { DEFAULTS, PROFILE_IDS } from "./config";
+import { normalizeLanguage } from "./language";
 import { readStoredState, writeStoredState } from "./storage";
 import { PREVIOUS_DYSLEXIA_PRESETS, PROFILE_PRESETS } from "../presets/accessibility";
 import type { WidgetState } from "../types";
@@ -36,7 +37,7 @@ export function normalizeState(raw: unknown): WidgetState {
     typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
 
   return {
-    language: oneOf(source.language, ["auto", "de", "en"], DEFAULTS.language),
+    language: normalizeLanguage(source.language),
     widgetTheme: oneOf(source.widgetTheme, ["system", "light", "dark"], DEFAULTS.widgetTheme),
     profile: nullableOneOf(source.profile, PROFILE_IDS),
     contrast: oneOf(source.contrast, ["normal", "dark", "light", "high"], DEFAULTS.contrast),

@@ -1,5 +1,6 @@
 import { DEFAULTS, STEPPERS } from "../core/config";
 import { getState, setSetting, setValidatedSetting, toggleBooleanSetting } from "../core/state";
+import { isLocaleCode } from "../i18n";
 import { PROFILE_PRESETS } from "../presets/accessibility";
 import type { Language, ProfileId, WidgetContext } from "../types";
 
@@ -20,8 +21,10 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
 
   ctx.shadow.querySelector<HTMLSelectElement>("#language-select")?.addEventListener("change", (event) => {
     const value = (event.currentTarget as HTMLSelectElement).value;
-    setSetting("language", value === "de" || value === "en" ? value : "auto");
-    hooks.onLanguageChange(getState().language);
+    const language: Language =
+      value === "auto" || isLocaleCode(value) ? value : "auto";
+    setSetting("language", language);
+    hooks.onLanguageChange(language);
   });
 
   shadow.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {

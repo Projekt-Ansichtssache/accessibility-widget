@@ -1,4 +1,6 @@
 const http = require("node:http");
+const { watch } = require("node:fs");
+const path = require("node:path");
 const { URL } = require("node:url");
 const { context } = require("esbuild");
 
@@ -15,23 +17,29 @@ const WIDGET_URLS = new Set(WIDGET_BUILDS.map((build) => build.urlPath));
 // a parallel `npm run dev`, and it cannot serve a stale bundle.
 const bundles = new Map();
 let buildContexts = [];
+let localeWatcher = null;
 let stopping = false;
 
 async function watchBundles(root) {
-  const { createBuildOptions } = await import("./build-options.mjs");
+  const [{ createBuildOptions }, { generateLocaleRegistry }] = await Promise.all([
+    import("./build-options.mjs"),
+    import("./scripts/generate-i18n.mjs"),
+  ]);
 
-  return Promise.all(
+  const contexts = await Promise.all(
     WIDGET_BUILDS.map(async (variant) => {
       let initialBuildFinished;
       const firstBuild = new Promise((resolve) => {
         initialBuildFinished = resolve;
       });
 
+      const options = createBuildOptions(root, { minify: variant.minify });
       const ctx = await context({
-        ...createBuildOptions(root, { minify: variant.minify }),
+        ...options,
         write: false,
         logLevel: "silent",
         plugins: [
+          ...(options.plugins ?? []),
           {
             name: "test-server-bundle",
             setup(build) {
@@ -62,6 +70,23 @@ async function watchBundles(root) {
       return ctx;
     }),
   );
+
+  // New locale JSON files are not part of the esbuild graph until the
+  // generated registry changes, so watch the directory explicitly.
+  localeWatcher = watch(
+    path.join(root, "src", "i18n"),
+    { persistent: false },
+    (_event, filename) => {
+      if (!filename || !filename.endsWith(".json")) return;
+      try {
+        generateLocaleRegistry(root);
+      } catch (error) {
+        console.error("[test-server] Could not reload locale files:", error.message);
+      }
+    },
+  );
+
+  return contexts;
 }
 
 const PROXY_CONTROLS = `
@@ -337,6 +362,7 @@ const server = http.createServer(async (request, response) => {
 async function shutdown() {
   if (stopping) return;
   stopping = true;
+  localeWatcher?.close();
   if (server.listening) server.close();
   await Promise.all(buildContexts.map((ctx) => ctx.dispose()));
   process.exit(0);

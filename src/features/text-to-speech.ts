@@ -178,7 +178,7 @@ export function createTextToSpeech(
     }
 
     utterance = new SpeechSynthesisUtterance(source.text);
-    utterance.lang = detectLanguage(getState().language) === "en" ? "en-US" : "de-DE";
+    utterance.lang = detectLanguage(getState().language);
     utterance.rate = getState().speechRate;
     utterance.onboundary = (event) => highlightSentence(event.charIndex || 0);
     utterance.onend = () => {

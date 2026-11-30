@@ -1,4 +1,5 @@
 import path from "node:path";
+import { generateLocaleRegistry } from "./scripts/generate-i18n.mjs";
 
 /**
  * Shared esbuild options for the readable and minified distributions.
@@ -20,5 +21,17 @@ export function createBuildOptions(root, { minify }) {
     legalComments: minify ? "none" : "inline",
     charset: "utf8",
     logLevel: "info",
+    plugins: [
+      {
+        name: "i18n-locale-registry",
+        setup(build) {
+          // esbuild has no `import.meta.glob`; regenerate the static registry
+          // from the JSON files before each build instead.
+          build.onStart(() => {
+            generateLocaleRegistry(root);
+          });
+        },
+      },
+    ],
   };
 }

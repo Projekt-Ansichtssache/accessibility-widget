@@ -89,7 +89,11 @@ After `npm run build`, copy `dist/accessibility-widget.min.js` into your web pro
 
 ## Internationalization
 
-Translations are stored in `src/i18n/de-DE.json` and `src/i18n/en-US.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. `src/i18n/index.ts` provides the translation function; if a key is missing in English, the German text is used as a fallback. By default, the widget detects the browser language automatically (`language: "auto"`) and falls back to German for unknown languages. The dictionaries are embedded in the script at build time; no language files are loaded at runtime.
+Translations live in `src/i18n/*.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. The filename is the locale code: `en-US.json` is the English source language and the fallback dictionary, and `de-DE.json` is the included German translation.
+
+Every JSON file in `src/i18n/` is discovered automatically. `scripts/generate-i18n.mjs` writes the static registry in `src/i18n/locales.ts` before builds and type checks (or on demand with `npm run i18n:generate`). The registry keeps the dictionaries embedded in the standalone bundle, so there are no runtime requests and no separate language files to deploy. esbuild does not support Vite-style `import.meta.glob`, which is why the registry is generated at build time.
+
+To add a language, copy `src/i18n/en-US.json` to a new file named after its locale (for example `it-IT.json`), translate the values without changing the keys or placeholders, and rebuild. The language picker, automatic browser-language detection (`language: "auto"`), and fallback handling then include it without any further code or UI changes. Missing keys always fall back to the English source text, and unknown locales fall back to `en-US`. Language names in the picker use `Intl.DisplayNames` with a built-in name fallback when that API is unavailable.
 
 ## Storage and encapsulation
 
@@ -100,6 +104,7 @@ Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. Th
 ```text
 .
 ├── build.mjs, build-options.mjs, watch.mjs   # esbuild build and watch mode
+├── scripts/generate-i18n.mjs                 # generates the locale registry from JSON files
 ├── .gitignore                                # ignores node_modules/ and generated dist/
 ├── test-server.js                            # local proxy test server with built-in watch
 ├── package.json, tsconfig.json               # scripts and TypeScript configuration
@@ -111,7 +116,7 @@ Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. Th
 │   │                                         # pomodoro.ts, reading-magnifier.ts, reading-progress.ts,
 │   │                                         # reading-ruler.ts, reading-time.ts, text-adjustments.ts,
 │   │                                         # text-to-speech.ts
-│   ├── i18n/                                 # de-DE.json, en-US.json, index.ts
+│   ├── i18n/                                 # locale JSON files, locales.ts (generated), index.ts
 │   ├── presets/                              # accessibility.ts
 │   ├── styles/                               # fonts.ts, global.ts, widget.ts
 │   ├── types/                                # config.ts, features.ts, i18n.ts, index.ts, state.ts

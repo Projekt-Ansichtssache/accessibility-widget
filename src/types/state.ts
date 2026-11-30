@@ -1,5 +1,9 @@
-export type Language = "auto" | "de" | "en";
-export type EffectiveLanguage = "de" | "en";
+import type { LocaleCode } from "../i18n/locales";
+
+/** Manual language selection (`auto`) or any locale registered in `src/i18n`. */
+export type Language = "auto" | LocaleCode;
+/** A concrete locale that can be used for translations and speech synthesis. */
+export type EffectiveLanguage = LocaleCode;
 export type WidgetTheme = "system" | "light" | "dark";
 export type ProfileId =
   | "vision"

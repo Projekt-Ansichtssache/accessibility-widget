@@ -1,15 +1,35 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { build } from "esbuild";
+import { generateLocaleRegistry } from "../scripts/generate-i18n.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const sourceRoot = path.join(root, "src");
-const dictionaries = {
-  de: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "de-DE.json"), "utf8")),
-  en: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "en-US.json"), "utf8")),
-};
+const i18nRoot = path.join(sourceRoot, "i18n");
+const localeFiles = readdirSync(i18nRoot)
+  .filter((file) => file.endsWith(".json"))
+  .sort();
+const locales = localeFiles.map((file) => file.slice(0, -".json".length));
+const dictionaries = Object.fromEntries(
+  localeFiles.map((file) => [
+    file.slice(0, -".json".length),
+    JSON.parse(readFileSync(path.join(i18nRoot, file), "utf8")),
+  ]),
+);
+const sourceDictionary = dictionaries["en-US"];
+const sourceKeys = Object.keys(sourceDictionary).sort();
 
 function walk(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -18,32 +38,60 @@ function walk(directory) {
   });
 }
 
-test("German and English dictionaries share the same semantic keys", () => {
-  const deKeys = Object.keys(dictionaries.de).sort();
-  const enKeys = Object.keys(dictionaries.en).sort();
-  assert.deepEqual(enKeys, deKeys);
-  assert.ok(deKeys.length > 100, "expected the full UI vocabulary to be migrated");
+async function bundleModule(entryPoint) {
+  const bundled = await build({
+    entryPoints: [entryPoint],
+    bundle: true,
+    format: "esm",
+    platform: "neutral",
+    write: false,
+    logLevel: "silent",
+  });
+  const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
+  return import(moduleUrl);
+}
 
-  for (const [language, dictionary] of Object.entries(dictionaries)) {
+function placeholders(value) {
+  return [...String(value).matchAll(/\{(\w+)\}/g)]
+    .map((match) => match[1])
+    .sort();
+}
+
+test("the English source dictionary is present", () => {
+  assert.ok(locales.includes("en-US"));
+  assert.ok(sourceKeys.length > 100, "expected the full UI vocabulary");
+});
+
+test("all registered locales share the English key set and are non-empty", () => {
+  for (const locale of locales) {
+    const dictionary = dictionaries[locale];
+    assert.deepEqual(
+      Object.keys(dictionary).sort(),
+      sourceKeys,
+      `${locale} does not contain the same keys as en-US`,
+    );
+
     for (const [key, value] of Object.entries(dictionary)) {
-      assert.equal(typeof value, "string", `${language}.${key} must be a string`);
-      assert.ok(value.trim().length > 0, `${language}.${key} must not be empty`);
+      assert.equal(typeof value, "string", `${locale}.${key} must be a string`);
+      assert.ok(value.trim().length > 0, `${locale}.${key} must not be empty`);
     }
   }
 });
 
-test("interpolation placeholders match between locales", () => {
-  const placeholders = (value) => [...value.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
-  for (const [key, german] of Object.entries(dictionaries.de)) {
-    assert.deepEqual(
-      placeholders(dictionaries.en[key]),
-      placeholders(german),
-      `placeholders differ for ${key}`,
-    );
+test("interpolation placeholders match between the source and translations", () => {
+  for (const locale of locales) {
+    if (locale === "en-US") continue;
+    for (const [key, source] of Object.entries(sourceDictionary)) {
+      assert.deepEqual(
+        placeholders(dictionaries[locale][key]),
+        placeholders(source),
+        `placeholders differ for ${locale}.${key}`,
+      );
+    }
   }
 });
 
-test("all literal translation keys used in source code exist in German", () => {
+test("all literal translation keys used in source code exist in English", () => {
   const files = walk(sourceRoot).filter((file) => file.endsWith(".ts"));
   const patterns = [
     /\bt\(\s*"([^"]+)"/g,
@@ -61,6 +109,129 @@ test("all literal translation keys used in source code exist in German", () => {
     }
   }
 
-  const missing = [...used].filter((key) => !Object.hasOwn(dictionaries.de, key));
-  assert.deepEqual(missing, [], "source contains keys missing from de-DE.json");
+  const missing = [...used].filter((key) => !Object.hasOwn(sourceDictionary, key));
+  assert.deepEqual(missing, [], "source contains keys missing from en-US.json");
+});
+
+test("new locale files are discovered and missing keys fall back to English", async () => {
+  const temporaryRoot = mkdtempSync(path.join(os.tmpdir(), "a11y-i18n-"));
+  const temporaryI18n = path.join(temporaryRoot, "src", "i18n");
+
+  try {
+    mkdirSync(temporaryI18n, { recursive: true });
+    cpSync(path.join(i18nRoot, "index.ts"), path.join(temporaryI18n, "index.ts"));
+    writeFileSync(
+      path.join(temporaryI18n, "en-US.json"),
+      readFileSync(path.join(i18nRoot, "en-US.json")),
+    );
+
+    const partialGerman = { ...dictionaries["de-DE"] };
+    delete partialGerman.settings;
+    writeFileSync(
+      path.join(temporaryI18n, "de-DE.json"),
+      JSON.stringify(partialGerman),
+    );
+
+    // A completely new file must be picked up without touching any TypeScript.
+    writeFileSync(
+      path.join(temporaryI18n, "it-IT.json"),
+      JSON.stringify(sourceDictionary),
+    );
+
+    const generated = generateLocaleRegistry(temporaryRoot);
+    assert.deepEqual(generated.locales, ["de-DE", "en-US", "it-IT"]);
+    assert.match(
+      readFileSync(path.join(temporaryI18n, "locales.ts"), "utf8"),
+      /"it-IT": locale\d+/,
+    );
+
+    const module = await bundleModule(path.join(temporaryI18n, "index.ts"));
+    assert.deepEqual([...module.AVAILABLE_LOCALES], ["de-DE", "en-US", "it-IT"]);
+
+    assert.equal(
+      module.t("settings", undefined, "de-DE"),
+      sourceDictionary.settings,
+      "a missing German key must fall back to English",
+    );
+    assert.equal(
+      module.t("openSettings", undefined, "de-DE"),
+      dictionaries["de-DE"].openSettings,
+      "existing translations must still be used",
+    );
+    assert.equal(
+      module.t("settings", undefined, "it-IT"),
+      sourceDictionary.settings,
+    );
+    assert.equal(module.t("settings"), sourceDictionary.settings);
+  } finally {
+    rmSync(temporaryRoot, { recursive: true, force: true });
+  }
+});
+
+test("unknown locale codes fall back to English instead of throwing", async () => {
+  const module = await bundleModule(path.join(i18nRoot, "index.ts"));
+  assert.equal(module.t("settings", undefined, "xx-XX"), sourceDictionary.settings);
+  assert.equal(
+    module.t("readingProgressPercentLabel", { percent: 42 }, "xx-XX"),
+    sourceDictionary.readingProgressPercentLabel.replace("{percent}", "42"),
+  );
+});
+
+test("automatic language detection handles exact, prefixed and unknown tags", async () => {
+  const { detectLanguage, getLanguageOptions, normalizeLanguage } =
+    await bundleModule(path.join(sourceRoot, "core", "language.ts"));
+  const originalNavigator = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "navigator",
+  );
+
+  function withBrowserLanguages(languages, language) {
+    Object.defineProperty(globalThis, "navigator", {
+      configurable: true,
+      writable: true,
+      value: { languages, language },
+    });
+  }
+
+  try {
+    withBrowserLanguages(["de-DE"], "de-DE");
+    assert.equal(detectLanguage("auto"), "de-DE");
+
+    withBrowserLanguages(["de-AT"], "de-AT");
+    assert.equal(detectLanguage("auto"), "de-DE");
+
+    withBrowserLanguages(["en-GB"], "en-GB");
+    assert.equal(detectLanguage("auto"), "en-US");
+
+    withBrowserLanguages(["DE_de"], "DE_de");
+    assert.equal(detectLanguage("auto"), "de-DE");
+
+    withBrowserLanguages([], "en-GB");
+    assert.equal(detectLanguage("auto"), "en-US");
+
+    withBrowserLanguages(["pt-BR"], "pt-BR");
+    assert.equal(detectLanguage("auto"), "en-US");
+
+    withBrowserLanguages(["de-DE"], "de-DE");
+    assert.equal(detectLanguage("en-US"), "en-US", "manual choice wins");
+    assert.equal(normalizeLanguage("de"), "de-DE");
+    assert.equal(normalizeLanguage("en"), "en-US");
+    assert.equal(normalizeLanguage("xx-XX"), "auto");
+
+    const options = getLanguageOptions("en-US");
+    assert.deepEqual(
+      options.map((option) => option.value).sort(),
+      [...locales].sort(),
+    );
+    for (const option of options) {
+      assert.ok(option.label.trim().length > 0);
+      assert.notEqual(option.label, option.value);
+    }
+  } finally {
+    if (originalNavigator) {
+      Object.defineProperty(globalThis, "navigator", originalNavigator);
+    } else {
+      delete globalThis.navigator;
+    }
+  }
 });

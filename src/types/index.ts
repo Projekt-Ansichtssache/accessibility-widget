@@ -19,6 +19,7 @@ export type {
   StepperSettings,
   WidgetConfig,
 } from "./config";
+export type { LocaleCode } from "../i18n/locales";
 export type {
   TranslationKey,
   TranslationParams,

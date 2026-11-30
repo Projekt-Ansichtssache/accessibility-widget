@@ -5,8 +5,9 @@
   "description": "Standalone, framework-free accessibility widget built with TypeScript and esbuild",
   "type": "commonjs",
   "scripts": {
+    "i18n:generate": "node scripts/generate-i18n.mjs",
     "build": "node build.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "node scripts/generate-i18n.mjs && tsc --noEmit",
     "dev": "node watch.mjs",
     "test-server": "node test-server.js",
     "test": "npm run build && node --test tests/*.test.mjs"

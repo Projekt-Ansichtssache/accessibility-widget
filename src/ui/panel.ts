@@ -1,4 +1,13 @@
-import type { TranslationKey, Translator, WidgetState } from "../types";
+import {
+  detectLanguage,
+  getLanguageOptions,
+} from "../core/language";
+import type {
+  EffectiveLanguage,
+  TranslationKey,
+  Translator,
+  WidgetState,
+} from "../types";
 
 interface OptionDefinition {
   value: string;
@@ -44,6 +53,40 @@ function text(key: TranslationKey, t: Translator): string {
 
 function selectedAttribute(state: WidgetState, setting: keyof WidgetState, value: string): string {
   return String(state[setting]) === value ? " selected" : "";
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function languageOptions(
+  state: WidgetState,
+  t: Translator,
+  displayLanguage: EffectiveLanguage,
+): string {
+  const automatic = `<option value="auto"${selectedAttribute(state, "language", "auto")} data-i18n="automatic">${t("automatic")}</option>`;
+  const locales = getLanguageOptions(displayLanguage)
+    .map(
+      ({ value, label }) =>
+        `<option value="${escapeHtml(value)}"${selectedAttribute(state, "language", value)}>${escapeHtml(label)}</option>`,
+    )
+    .join("");
+  return `${automatic}${locales}`;
+}
+
+/** Rebuild the language picker when its labels or the active locale change. */
+export function updateLanguageOptions(
+  select: HTMLSelectElement,
+  state: WidgetState,
+  displayLanguage: EffectiveLanguage,
+  t: Translator,
+): void {
+  select.innerHTML = languageOptions(state, t, displayLanguage);
+  select.value = String(state.language);
 }
 
 function selectRow(state: WidgetState, t: Translator, options: SelectRowOptions): string {
@@ -120,7 +163,11 @@ const ALIGN_OPTIONS: OptionDefinition[] = [
 ];
 
 /** Complete shadow DOM markup, with translation keys bound for language switching. */
-export function buildPanelMarkup(state: WidgetState, t: Translator): string {
+export function buildPanelMarkup(
+  state: WidgetState,
+  t: Translator,
+  displayLanguage: EffectiveLanguage = detectLanguage(state.language),
+): string {
   return `
       <style id="a11y-widget-style"></style>
       <div id="wrapper" class="wrapper">
@@ -158,9 +205,7 @@ export function buildPanelMarkup(state: WidgetState, t: Translator): string {
             <label class="select-row language-row" for="language-select">
               ${text("language", t)}
               <select id="language-select" data-i18n-label="language" aria-label="${t("language")}">
-                <option value="auto"${selectedAttribute(state, "language", "auto")} data-i18n="automatic">${t("automatic")}</option>
-                <option value="de"${selectedAttribute(state, "language", "de")} data-i18n="german">${t("german")}</option>
-                <option value="en"${selectedAttribute(state, "language", "en")} data-i18n="english">${t("english")}</option>
+                ${languageOptions(state, t, displayLanguage)}
               </select>
             </label>
 

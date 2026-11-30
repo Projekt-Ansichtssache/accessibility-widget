@@ -14,8 +14,13 @@ import { createReadingTime } from "../features/reading-time";
 import { createTextToSpeech } from "../features/text-to-speech";
 import { applyTranslations, t as translate } from "../i18n";
 import { widgetCSS } from "../styles/widget";
-import type { GlobalStyleController, MotionController, WidgetContext } from "../types";
-import { buildPanelMarkup } from "./panel";
+import type {
+  EffectiveLanguage,
+  GlobalStyleController,
+  MotionController,
+  WidgetContext,
+} from "../types";
+import { buildPanelMarkup, updateLanguageOptions } from "./panel";
 import { setupControls } from "./controls";
 import { setupTabs } from "./tabs";
 import { setupWidgetTheme } from "./theme";
@@ -40,7 +45,7 @@ export function createWidget(
   document.body.appendChild(host);
 
   const shadow = host.attachShadow({ mode: "open" });
-  const language = (): "de" | "en" => detectLanguage(getState().language);
+  const language = (): EffectiveLanguage => detectLanguage(getState().language);
   const t: WidgetContext["t"] = (key, params) => translate(key, params, language());
   const ctx: WidgetContext = {
     host,
@@ -52,7 +57,7 @@ export function createWidget(
     motion,
   };
 
-  shadow.innerHTML = buildPanelMarkup(getState(), t);
+  shadow.innerHTML = buildPanelMarkup(getState(), t, language());
   get<HTMLStyleElement>(shadow, "#a11y-widget-style").textContent = widgetCSS();
   applyTranslations(shadow, language());
   host.lang = language();
@@ -131,6 +136,7 @@ export function createWidget(
 
   function syncUI(): void {
     theme.update();
+    updateLanguageOptions(languageSelect, getState(), language(), t);
     shadow.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
       button.classList.toggle("active", button.dataset.profile === getState().profile);
     });
@@ -185,8 +191,8 @@ export function createWidget(
       const current = language();
       host.lang = current;
       setDocumentLanguage(current);
-      languageSelect.value = getState().language;
       applyTranslations(shadow, current);
+      updateLanguageOptions(languageSelect, getState(), current, t);
       refreshDynamicText();
       ctx.save();
     },
@@ -194,7 +200,6 @@ export function createWidget(
       speech.stop();
       resetState();
       pomodoro.reset();
-      languageSelect.value = getState().language;
       host.lang = language();
       applyTranslations(shadow, language());
       syncUI();

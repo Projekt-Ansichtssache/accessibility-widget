@@ -31,6 +31,9 @@ test("stored values are normalised with legacy defaults", () => {
   assert.equal(state.calmNotifications, true);
   assert.equal(normalizeState(null).language, "auto");
   assert.equal(normalizeState({ textSize: "150" }).textSize, 150);
+  assert.equal(normalizeState({ language: "de" }).language, "de-DE");
+  assert.equal(normalizeState({ language: "en" }).language, "en-US");
+  assert.equal(normalizeState({ language: "xx-XX" }).language, "auto");
 });
 
 test("legacy dyslexia settings are migrated to the current preset", () => {
@@ -76,16 +79,16 @@ test("already-valid states are left untouched", () => {
 
 test("settings survive a save and reload cycle", () => {
   setSetting("textSize", 145);
-  setSetting("language", "en");
+  setSetting("language", "en-US");
   saveState();
 
   const persisted = JSON.parse(storage.get("a11y-widget-state"));
   assert.equal(persisted.textSize, 145);
-  assert.equal(persisted.language, "en");
+  assert.equal(persisted.language, "en-US");
 
   resetState();
   assert.equal(getState().textSize, 100);
   loadState();
   assert.equal(getState().textSize, 145);
-  assert.equal(getState().language, "en");
+  assert.equal(getState().language, "en-US");
 });

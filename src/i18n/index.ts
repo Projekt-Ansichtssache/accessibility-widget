@@ -1,5 +1,10 @@
-import de from "./de-DE.json";
-import en from "./en-US.json";
+import {
+  AVAILABLE_LOCALES,
+  DEFAULT_LOCALE,
+  dictionaries,
+  isLocaleCode,
+  type LocaleCode,
+} from "./locales";
 import type {
   EffectiveLanguage,
   TranslationKey,
@@ -7,7 +12,14 @@ import type {
   Translations,
 } from "../types";
 
-const dictionaries: Record<EffectiveLanguage, Translations> = { de, en };
+export { AVAILABLE_LOCALES, DEFAULT_LOCALE, isLocaleCode };
+export type { LocaleCode };
+
+const fallbackDictionary: Partial<Translations> = dictionaries[DEFAULT_LOCALE];
+const dictionariesByLocale = dictionaries as unknown as Record<
+  LocaleCode,
+  Partial<Translations>
+>;
 
 const attributeBindings = [
   ["data-i18n-label", "aria-label"],
@@ -17,18 +29,24 @@ const attributeBindings = [
 
 function isTranslationKey(value: string | undefined): value is TranslationKey {
   return (
-    typeof value === "string" && Object.prototype.hasOwnProperty.call(de, value)
+    typeof value === "string" &&
+    Object.prototype.hasOwnProperty.call(fallbackDictionary, value)
   );
 }
 
-/** Translate a key with optional `{placeholder}` interpolation and German fallback. */
+/**
+ * Translate a key with optional `{placeholder}` interpolation. Missing keys and
+ * unknown locales fall back to the English source language (`en-US`).
+ */
 export function t(
   key: TranslationKey,
   params?: TranslationParams,
   language?: EffectiveLanguage,
 ): string {
-  const dictionary = language ? dictionaries[language] : undefined;
-  const template = dictionary?.[key] ?? dictionaries.de[key] ?? String(key);
+  const dictionary =
+    language && isLocaleCode(language) ? dictionariesByLocale[language] : undefined;
+  const template =
+    dictionary?.[key] ?? fallbackDictionary[key] ?? String(key);
 
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
@@ -40,7 +58,7 @@ export function t(
 /** Re-translate static markup without recreating DOM nodes or event listeners. */
 export function applyTranslations(
   root: ParentNode,
-  language: EffectiveLanguage,
+  language: EffectiveLanguage = DEFAULT_LOCALE,
 ): void {
   root.querySelectorAll<HTMLElement>("[data-i18n]").forEach((element) => {
     const key = element.dataset.i18n;
