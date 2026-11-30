@@ -7,8 +7,8 @@ import test from "node:test";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const sourceRoot = path.join(root, "src");
 const dictionaries = {
-  de: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "de.json"), "utf8")),
-  en: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "en.json"), "utf8")),
+  de: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "de-DE.json"), "utf8")),
+  en: JSON.parse(readFileSync(path.join(sourceRoot, "i18n", "en-US.json"), "utf8")),
 };
 
 function walk(directory) {
@@ -62,5 +62,5 @@ test("all literal translation keys used in source code exist in German", () => {
   }
 
   const missing = [...used].filter((key) => !Object.hasOwn(dictionaries.de, key));
-  assert.deepEqual(missing, [], "source contains keys missing from de.json");
+  assert.deepEqual(missing, [], "source contains keys missing from de-DE.json");
 });

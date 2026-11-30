@@ -89,7 +89,7 @@ After `npm run build`, copy `dist/accessibility-widget.min.js` into your web pro
 
 ## Internationalization
 
-Translations are stored in `src/i18n/de.json` and `src/i18n/en.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. `src/i18n/index.ts` provides the translation function; if a key is missing in English, the German text is used as a fallback. By default, the widget detects the browser language automatically (`language: "auto"`) and falls back to German for unknown languages. The dictionaries are embedded in the script at build time; no language files are loaded at runtime.
+Translations are stored in `src/i18n/de-DE.json` and `src/i18n/en-US.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. `src/i18n/index.ts` provides the translation function; if a key is missing in English, the German text is used as a fallback. By default, the widget detects the browser language automatically (`language: "auto"`) and falls back to German for unknown languages. The dictionaries are embedded in the script at build time; no language files are loaded at runtime.
 
 ## Storage and encapsulation
 
@@ -111,7 +111,7 @@ Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. Th
 │   │                                         # pomodoro.ts, reading-magnifier.ts, reading-progress.ts,
 │   │                                         # reading-ruler.ts, reading-time.ts, text-adjustments.ts,
 │   │                                         # text-to-speech.ts
-│   ├── i18n/                                 # de.json, en.json, index.ts
+│   ├── i18n/                                 # de-DE.json, en-US.json, index.ts
 │   ├── presets/                              # accessibility.ts
 │   ├── styles/                               # fonts.ts, global.ts, widget.ts
 │   ├── types/                                # config.ts, features.ts, i18n.ts, index.ts, state.ts
