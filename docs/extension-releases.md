@@ -8,7 +8,7 @@
 
 ## Release process
 
-Publish a GitHub Release with a `vMAJOR.MINOR.PATCH` tag, such as `v2.1.0`. The existing workflow typechecks, tests, and runs `npm run build` once with the numeric extension version from the tag. That build creates both extension ZIPs in `dist/`; the workflow validates and uploads those same files without repackaging them. It publishes the npm package using its existing release-tag versioning, uploads the two JavaScript bundles and both ZIPs to the GitHub Release, then updates the existing Chrome Web Store and listed Firefox AMO entries. The extension manifest version in release packages must be newer than the version checked into `extension/manifest.json`.
+Publish a GitHub Release with a `vMAJOR.MINOR.PATCH` tag, such as `v2.1.0`. A shared build job typechecks, tests, and runs `npm run build` once with the numeric extension version from the tag. It uploads those four outputs as a workflow artifact. Independent jobs then publish npm, submit Chrome and Firefox updates, and attach the four files to GitHub Releases. A publishing failure in any one of these jobs does not cancel the others; a failure in the shared build still prevents publishing. The ZIPs used for the stores and GitHub Release come from the same build. The extension manifest version in release packages must be newer than the version checked into `extension/manifest.json`.
 
 Prerelease tags retain the existing npm `next` release behavior and produce GitHub Release artifacts. Their extension ZIPs use the numeric `MAJOR.MINOR.PATCH` portion of the tag, while store uploads are skipped. Stable extension versions must be newer than the checked-in manifest version and every prior stable GitHub Release tag. A store API rejection fails the workflow.
 

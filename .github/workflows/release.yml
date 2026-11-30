@@ -5,20 +5,23 @@ on:
     types: [published]
 
 permissions:
-  contents: write
-  id-token: write
+  contents: read
 
 concurrency:
   group: release-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Build and publish
+  build:
+    name: Build and verify
     runs-on: ubuntu-latest
-
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      npm_tag: ${{ steps.version.outputs.npm_tag }}
+      extension_version: ${{ steps.version.outputs.extension_version }}
+      is_prerelease: ${{ steps.version.outputs.is_prerelease }}
     steps:
-      - name: Checkout repository
+      - name: Checkout release tag
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.release.tag_name }}
@@ -27,11 +30,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
-
-      - name: Update npm
-        run: npm install --global npm@latest
 
       - name: Validate release tag
         id: version
@@ -46,14 +45,15 @@ jobs:
 
           VERSION="${RELEASE_TAG#v}"
           EXTENSION_VERSION="${VERSION%%-*}"
-
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "extension_version=$EXTENSION_VERSION" >> "$GITHUB_OUTPUT"
 
           if [[ "$VERSION" == *-* ]]; then
             echo "npm_tag=next" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
           else
             echo "npm_tag=latest" >> "$GITHUB_OUTPUT"
+            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install dependencies
@@ -62,7 +62,40 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Build widget
+      - name: Validate extension release version
+        env:
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          EXTENSION_VERSION: ${{ steps.version.outputs.extension_version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ ! "$EXTENSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Release version cannot be converted to a valid extension version: $RELEASE_VERSION"
+            exit 1
+          fi
+          RELEASE_TAGS="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[].tag_name')"
+          RELEASE_TAGS="$RELEASE_TAGS" RELEASE_VERSION="$RELEASE_VERSION" GITHUB_REF_NAME="$GITHUB_REF_NAME" node --input-type=module -e '
+            import fs from "node:fs";
+            const manifest = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
+            const current = process.env.EXTENSION_VERSION.split(".").map(Number);
+            const existing = manifest.version.split(".").map(Number);
+            const compare = (a, b) => {
+              for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] - b[i];
+              return 0;
+            };
+            if (compare(current, existing) <= 0) {
+              throw new Error(`Extension version ${process.env.EXTENSION_VERSION} must be newer than ${manifest.version}`);
+            }
+            if (!process.env.RELEASE_VERSION.includes("-")) {
+              const previous = process.env.RELEASE_TAGS.split(/\r?\n/)
+                .filter((tag) => tag && tag !== process.env.GITHUB_REF_NAME && /^v\d+\.\d+\.\d+$/.test(tag))
+                .map((tag) => tag.slice(1).split(".").map(Number));
+              if (previous.some((version) => compare(current, version) <= 0)) {
+                throw new Error(`Extension version ${process.env.EXTENSION_VERSION} must be newer than all previous stable GitHub Releases`);
+              }
+            }
+          '
+
+      - name: Build bundles and extension ZIPs
         env:
           EXTENSION_VERSION: ${{ steps.version.outputs.extension_version }}
         run: npm run build
@@ -78,134 +111,232 @@ jobs:
       - name: Run tests
         run: node --test tests/*.test.mjs
 
-      - name: Prepare npm package
+      - name: Stage shared release artifacts
+        run: |
+          mkdir -p "$RUNNER_TEMP/release-build/dist"
+          cp dist/accessibility-widget.js dist/accessibility-widget.min.js \
+            dist/accessibility-widget-chrome.zip dist/accessibility-widget-firefox.zip \
+            "$RUNNER_TEMP/release-build/dist/"
+
+      - name: Upload shared build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build/
+          if-no-files-found: error
+          retention-days: 7
+
+  prepare-npm:
+    name: Prepare npm package
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.release.tag_name }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Download shared build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build/
+
+      - name: Prepare npm package files
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
           PACKAGE_DIR="$RUNNER_TEMP/npm-package"
-
           mkdir -p "$PACKAGE_DIR"
-
-          cp dist/accessibility-widget.js \
-            "$PACKAGE_DIR/accessibility-widget.js"
-
-          cp dist/accessibility-widget.min.js \
-            "$PACKAGE_DIR/accessibility-widget.min.js"
-
+          cp "$RUNNER_TEMP/release-build/dist/accessibility-widget.js" "$PACKAGE_DIR/"
+          cp "$RUNNER_TEMP/release-build/dist/accessibility-widget.min.js" "$PACKAGE_DIR/"
           cp README.npm.md "$PACKAGE_DIR/README.md"
           cp package.npm.json "$PACKAGE_DIR/package.json"
           cp LICENSE "$PACKAGE_DIR/LICENSE"
-
           node -e '
             const fs = require("node:fs");
-            const path = process.argv[1];
-            const version = process.env.RELEASE_VERSION;
-
-            const pkg = JSON.parse(fs.readFileSync(path, "utf8"));
-            pkg.version = version;
-
-            fs.writeFileSync(
-              path,
-              JSON.stringify(pkg, null, 2) + "\n"
-            );
+            const packageFile = process.argv[1];
+            const pkg = JSON.parse(fs.readFileSync(packageFile, "utf8"));
+            pkg.version = process.env.RELEASE_VERSION;
+            fs.writeFileSync(packageFile, JSON.stringify(pkg, null, 2) + "\n");
           ' "$PACKAGE_DIR/package.json"
-
-          echo "PACKAGE_DIR=$PACKAGE_DIR" >> "$GITHUB_ENV"
 
       - name: Verify npm package contents
         run: |
-          cd "$PACKAGE_DIR"
-
-          echo "Package contents:"
+          cd "$RUNNER_TEMP/npm-package"
           npm pack --dry-run
-
           test -s package.json
           test -s README.md
           test -s LICENSE
           test -s accessibility-widget.js
           test -s accessibility-widget.min.js
 
+      - name: Upload npm package artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-npm:
+    name: Publish to npm
+    needs: [build, prepare-npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Download npm package artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: npm-package
+          path: ${{ runner.temp }}/npm-package/
+
+      - name: Update npm
+        run: npm install --global npm@latest
+
       - name: Publish to npm
         env:
           PACKAGE_NAME: "@projekt-ansichtssache/accessibility-widget"
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          NPM_TAG: ${{ steps.version.outputs.npm_tag }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          NPM_TAG: ${{ needs.build.outputs.npm_tag }}
         run: |
-          cd "$PACKAGE_DIR"
-
+          cd "$RUNNER_TEMP/npm-package"
           EXISTING_VERSION="$(npm view "$PACKAGE_NAME@$RELEASE_VERSION" version 2>/dev/null || true)"
-
           if [ "$EXISTING_VERSION" = "$RELEASE_VERSION" ]; then
             echo "Version $RELEASE_VERSION is already published. Skipping npm publish."
           else
             npm publish --access public --tag "$NPM_TAG"
           fi
 
-      - name: Validate extension release version
-        env:
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          EXTENSION_VERSION="${RELEASE_VERSION%%-*}"
-          if [[ ! "$EXTENSION_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Release version cannot be converted to a valid extension version: $RELEASE_VERSION"
-            exit 1
-          fi
-          RELEASE_TAGS="$(gh api "repos/${GITHUB_REPOSITORY}/releases" --paginate --jq '.[].tag_name')"
-          EXTENSION_VERSION="$EXTENSION_VERSION" RELEASE_TAGS="$RELEASE_TAGS" RELEASE_VERSION="$RELEASE_VERSION" GITHUB_REF_NAME="$GITHUB_REF_NAME" node --input-type=module -e '
-              import fs from "node:fs";
-              const file = "extension/manifest.json";
-              const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
-              const oldVersion = manifest.version.split(".").map(Number);
-              const nextVersion = process.env.EXTENSION_VERSION.split(".").map(Number);
-              const greater = nextVersion.some((part, i) => part > (oldVersion[i] ?? 0)
-                && nextVersion.slice(0, i).every((n, j) => n === (oldVersion[j] ?? 0)));
-              if (!greater) throw new Error(`Extension version ${process.env.EXTENSION_VERSION} must be newer than ${manifest.version}`);
-              if (!process.env.RELEASE_VERSION.includes("-")) {
-                const compare = (a, b) => {
-                  for (let i = 0; i < 3; i++) {
-                    if (a[i] !== b[i]) return a[i] - b[i];
-                  }
-                  return 0;
-                };
-                const previous = process.env.RELEASE_TAGS.split(/\r?\n/)
-                  .filter((tag) => tag && tag !== process.env.GITHUB_REF_NAME && /^v\d+\.\d+\.\d+$/.test(tag))
-                  .map((tag) => tag.slice(1).split(".").map(Number));
-                if (previous.some((version) => compare(nextVersion, version) <= 0)) {
-                  throw new Error(`Extension version ${process.env.EXTENSION_VERSION} must be newer than all previous stable GitHub Releases`);
-                }
-              }
-            '
-          test -s dist/accessibility-widget-chrome.zip
-          test -s dist/accessibility-widget-firefox.zip
+  publish-chrome:
+    name: Publish Chrome Web Store update
+    needs: build
+    if: ${{ needs.build.outputs.is_prerelease != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download shared build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build/
 
-      - name: Upload bundles to GitHub Release
+      - name: Upload and publish Chrome Web Store update
+        env:
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+        run: |
+          for name in CWS_EXTENSION_ID CWS_PUBLISHER_ID CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN; do
+            if [ -z "${!name}" ]; then echo "Missing required secret: $name"; exit 1; fi
+          done
+          TOKEN=$(curl --fail-with-body --silent --show-error \
+            -d "client_id=$CWS_CLIENT_ID" -d "client_secret=$CWS_CLIENT_SECRET" \
+            -d "refresh_token=$CWS_REFRESH_TOKEN" -d grant_type=refresh_token \
+            https://oauth2.googleapis.com/token | node -pe 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).access_token')
+          curl --fail-with-body --silent --show-error -X POST \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/zip' \
+            --data-binary @"$RUNNER_TEMP/release-build/dist/accessibility-widget-chrome.zip" \
+            "https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
+          curl --fail-with-body --silent --show-error -X POST \
+            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+            -d '{"deployPercentage":100}' \
+            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:publish"
+
+  publish-firefox:
+    name: Publish Firefox AMO update
+    needs: build
+    if: ${{ needs.build.outputs.is_prerelease != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Download shared build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build/
+
+      - name: Prepare Firefox extension source
+        run: |
+          mkdir -p "$RUNNER_TEMP/firefox-extension"
+          unzip -q "$RUNNER_TEMP/release-build/dist/accessibility-widget-firefox.zip" \
+            -d "$RUNNER_TEMP/firefox-extension"
+
+      - name: Submit and publish Firefox AMO update
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          test -n "$WEB_EXT_API_KEY" || (echo 'Missing required secret: AMO_API_KEY' && exit 1)
+          test -n "$WEB_EXT_API_SECRET" || (echo 'Missing required secret: AMO_API_SECRET' && exit 1)
+          npx --yes web-ext@8.9.0 sign \
+            --source-dir "$RUNNER_TEMP/firefox-extension" \
+            --artifacts-dir "$RUNNER_TEMP/amo-artifacts" \
+            --channel listed
+
+  upload-github-release:
+    name: Attach build files to GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download shared build artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: release-build
+          path: ${{ runner.temp }}/release-build/
+
+      - name: Upload bundles and extension ZIPs
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           gh release upload "$RELEASE_TAG" \
-            dist/accessibility-widget.js \
-            dist/accessibility-widget.min.js \
-            dist/accessibility-widget-chrome.zip \
-            dist/accessibility-widget-firefox.zip \
+            "$RUNNER_TEMP/release-build/dist/accessibility-widget.js" \
+            "$RUNNER_TEMP/release-build/dist/accessibility-widget.min.js" \
+            "$RUNNER_TEMP/release-build/dist/accessibility-widget-chrome.zip" \
+            "$RUNNER_TEMP/release-build/dist/accessibility-widget-firefox.zip" \
             --clobber
 
-      - name: Add npm link to GitHub Release description
+  update-release-notes:
+    name: Add npm link to GitHub Release description
+    needs: [build, publish-npm]
+    if: ${{ always() && needs.build.result == 'success' && needs.publish-npm.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Add npm package link
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
           PACKAGE_NAME="@projekt-ansichtssache/accessibility-widget"
-
           NPM_URL="https://www.npmjs.com/package/${PACKAGE_NAME}/v/${RELEASE_VERSION}"
-
-          gh release view "$RELEASE_TAG" \
-            --json body \
-            --jq '.body // ""' \
-            > "$RUNNER_TEMP/release-notes.md"
-
+          gh release view "$RELEASE_TAG" --json body --jq '.body // ""' > "$RUNNER_TEMP/release-notes.md"
           if ! grep -Fq "$NPM_URL" "$RUNNER_TEMP/release-notes.md"; then
             cat >> "$RUNNER_TEMP/release-notes.md" <<EOF
 
@@ -228,41 +359,4 @@ jobs:
           \`\`\`
           EOF
           fi
-
-          gh release edit "$RELEASE_TAG" \
-            --notes-file "$RUNNER_TEMP/release-notes.md"
-
-      - name: Upload Chrome Web Store update
-        if: ${{ !contains(steps.version.outputs.version, '-') }}
-        env:
-          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
-          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
-          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
-          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
-          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
-        run: |
-          for name in CWS_EXTENSION_ID CWS_PUBLISHER_ID CWS_CLIENT_ID CWS_CLIENT_SECRET CWS_REFRESH_TOKEN; do
-            if [ -z "${!name}" ]; then echo "Missing required secret: $name"; exit 1; fi
-          done
-          TOKEN=$(curl --fail-with-body --silent --show-error \
-            -d "client_id=$CWS_CLIENT_ID" -d "client_secret=$CWS_CLIENT_SECRET" \
-            -d "refresh_token=$CWS_REFRESH_TOKEN" -d grant_type=refresh_token \
-            https://oauth2.googleapis.com/token | node -pe 'JSON.parse(require("node:fs").readFileSync(0,"utf8")).access_token')
-          curl --fail-with-body --silent --show-error -X POST \
-            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/zip' \
-            --data-binary @dist/accessibility-widget-chrome.zip \
-            "https://chromewebstore.googleapis.com/upload/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:upload"
-          curl --fail-with-body --silent --show-error -X POST \
-            -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-            -d '{"deployPercentage":100}' \
-            "https://chromewebstore.googleapis.com/v2/publishers/$CWS_PUBLISHER_ID/items/$CWS_EXTENSION_ID:publish"
-
-      - name: Upload Firefox AMO update
-        if: ${{ !contains(steps.version.outputs.version, '-') }}
-        env:
-          WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
-        run: |
-          test -n "$WEB_EXT_API_KEY" || (echo 'Missing required secret: AMO_API_KEY' && exit 1)
-          test -n "$WEB_EXT_API_SECRET" || (echo 'Missing required secret: AMO_API_SECRET' && exit 1)
-          npx --yes web-ext@8.9.0 sign --source-dir extension --artifacts-dir "$RUNNER_TEMP/amo-artifacts" --channel listed
+          gh release edit "$RELEASE_TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
