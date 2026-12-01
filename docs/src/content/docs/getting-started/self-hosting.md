@@ -2,7 +2,7 @@
 title: 'Self-hosting'
 ---
 
-Self-hosting lets you serve the widget bundle from your own infrastructure. Download the ready-to-use bundle from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/releases/latest); no build step or npm installation is required.
+Self-hosting lets you serve the widget bundle from your own infrastructure. Download the ready-to-use bundle from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest); no build step or npm installation is required.
 
 ## Download from GitHub Releases
 
@@ -18,8 +18,6 @@ Serve the file over HTTPS with a JavaScript content type. Add it to your normal 
 
 ## Other ways to obtain the bundle
 
-You can also download the bundle from npm or build it from the repository's TypeScript sources. For a source build, use Node.js 22.23.4 or newer:
-
 To build from the current source checkout, use Node.js 22.23.4 or newer:
 
 ```sh
@@ -31,4 +29,4 @@ Copy `dist/accessibility-widget.min.js` to your web server. The build output is 
 
 ## Updating
 
-To update the hosted bundle, download the desired file from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/releases/latest) and replace it as part of a deployment. When using long-lived caching, use a versioned filename or update your cache policy so browsers do not keep an older bundle indefinitely.
+To update the hosted bundle, download the desired file from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest) and replace it as part of a deployment. When using long-lived caching, use a versioned filename or update your cache policy so browsers do not keep an older bundle indefinitely.

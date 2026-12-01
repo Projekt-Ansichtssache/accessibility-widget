@@ -83,9 +83,9 @@ Diese Website verwendet keine Cookies für die Speicherung der persönlichen Dar
 
 Stattdessen wird der Hell-/Dunkelmodus über den lokalen Browserspeicher (localStorage) gespeichert.
 
-Hierzu wird folgender Schlüssel verwendet:
+Hierzu verwendet die Dokumentationsoberfläche den folgenden Schlüssel:
 
-- Schlüssel: `theme-mode`
+- Schlüssel: `starlight-theme`
 - Mögliche Werte: `light`, `dark` oder `auto`
 
 Der gespeicherte Wert bestimmt, ob die Website im hellen oder dunklen Design angezeigt wird.

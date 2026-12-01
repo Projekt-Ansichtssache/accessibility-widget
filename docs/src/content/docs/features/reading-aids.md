@@ -12,7 +12,7 @@ The widget includes tools that help visitors track or focus on page content:
 - **Page outline:** presents page headings as navigation links.
 - **Paragraph and sentence highlighting:** highlights the current paragraph or speech sentence. Sentence highlighting depends on the CSS Custom Highlight API.
 - **Bionic Reading:** applies typographic emphasis to text.
-- **Page outline and collapsible paragraphs:** show a table of contents for page headings and let visitors collapse long paragraphs.
+- **Collapsible paragraphs:** let visitors collapse long paragraphs.
 
 The tools operate on the document content available to the script. Complex or dynamically rendered pages may produce incomplete outlines, estimates, or highlights. Test with your site's actual content and controls.
 
