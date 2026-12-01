@@ -1,0 +1,19 @@
+.site-title {
+	transition: transform 180ms ease;
+}
+
+.site-title:hover,
+.site-title:focus-visible {
+	transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.site-title {
+		transition: none;
+	}
+
+	.site-title:hover,
+	.site-title:focus-visible {
+		transform: none;
+	}
+}

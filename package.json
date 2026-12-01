@@ -10,13 +10,18 @@
     "typecheck": "node scripts/generate-i18n.mjs && tsc --noEmit",
     "dev": "node watch.mjs",
     "test-server": "node test-server.js",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "docs:dev": "astro --root docs dev",
+    "docs:build": "astro --root docs build",
+    "docs:preview": "astro --root docs preview"
   },
   "devDependencies": {
+    "@astrojs/starlight": "^0.43.2",
+    "astro": "^7.4.14",
     "esbuild": "^0.28.2",
     "typescript": "^7.0.2"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22.23.4"
   }
 }

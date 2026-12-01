@@ -1,136 +1,76 @@
-# Accessibility Widget
+# Accessibility Widget by Projekt Ansichtssache
 
-A standalone, framework-free accessibility widget for websites. The source code is written in TypeScript and built with esbuild into two standalone browser scripts: `dist/accessibility-widget.js` (readable) and `dist/accessibility-widget.min.js` (minified). Both builds are IIFEs and have no runtime dependencies.
+Accessibility Widget by Projekt Ansichtssache is a framework-independent browser widget that lets people adjust the presentation and reading experience of a website to suit their needs. It provides controls for text, contrast, focus, motion, and reading support. The project is written in TypeScript and uses esbuild to produce standalone JavaScript bundles; the browser extension packages the same widget for use across sites.
+
+The widget runs in the page, initializes itself when the document is ready, and renders its interface in an open Shadow DOM. It stores preferences in the page's `localStorage`. No framework or runtime package is required by the generated browser bundle.
+
+For website installation and usage, see the [project documentation](docs/src/content/docs/index.mdx).
 
 ## Features
 
-- Profiles for visual impairment, dyslexia, ADHD, motor impairments, cognitive support, and epilepsy
-- Display options: contrast, font size, line/letter/word spacing, alignment, fonts, and color themes
-- Reading aids: reading progress, reading time, reading ruler, focus mask, magnifier, paragraph/heading highlighting, and page outline
-- Text-to-speech with speed control and optional sentence highlighting
-- Distraction reduction, Bionic Reading, collapsible long paragraphs, and a focus timer
-- Settings and the active profile are stored in `localStorage` and restored automatically
-- Automatic adaptation to the system's light or dark color scheme, with the option to set it manually
-- Keyboard-accessible interface in the Shadow DOM and support for `prefers-reduced-motion`
+- **Profiles and display:** working presets for vision, dyslexia, ADHD, and cognitive settings; the interface also lists motor-skills and epilepsy profiles, which do not yet have preset settings. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
+- **Reading and focus:** reading ruler, focus mode, reading magnifier, reading progress, estimated reading time, page outline, paragraph and sentence highlighting, distraction reduction, Bionic Reading, collapsible long paragraphs, and a Pomodoro timer.
+- **Speech and motion:** read selected or page text aloud with speech-rate control; reduce animation and respect the system's reduced-motion preference.
+- **Persistence and language:** save settings per site, restore them on later visits, detect the browser language, and fall back to English for missing translations.
 
-Some features depend on browser APIs, including the Web Speech API, Web Audio API, and CSS Custom Highlight API.
+Some options depend on browser support, including speech synthesis, Web Audio, `MutationObserver`, and CSS Custom Highlight. Optional reading fonts are fetched from their configured font providers when selected.
 
-## Prerequisites
+## Architecture
 
-- Node.js 18 or newer (CI uses Node.js 22)
-- npm (included with Node.js)
+`src/index.ts` is the browser entry point. The TypeScript source is organized into `core/` (configuration, state, storage, language, and events), `features/` (individual reading and display behaviors), `ui/` (widget panel and controls), `styles/`, `presets/`, `types/`, and `i18n/`.
 
-For use in the browser, only a build is required; there are no runtime dependencies.
+`build.mjs` uses esbuild to bundle the entry point as an ES2020 browser IIFE in readable and minified forms. The build also copies the readable bundle into the extension's ignored vendor path and creates Chrome and Firefox ZIP archives. The extension adds background injection and browser controls around the same widget bundle; it is not a separate implementation of the widget.
 
-## Installation
+## Getting started
 
-```bash
+Requirements: Node.js 22.23.4 or newer and npm for the repository's current development toolchain. From the repository root:
+
+```sh
 npm install
-```
-
-## Development
-
-```bash
 npm run dev
 ```
 
-Watch mode rebuilds automatically whenever a file under `src/` changes. `npm run test-server` includes the same watch behavior, so running both commands in parallel is not necessary.
+The watch command builds both widget variants and refreshes the extension vendor bundle and ZIPs as source files change.
 
-## Build
+## Development
 
-```bash
+- `npm run dev` — watch TypeScript and translation files, rebuilding the bundles and extension packages after changes.
+- `npm run typecheck` — regenerate the locale registry and run TypeScript with `noEmit`.
+- `npm run i18n:generate` — regenerate the static locale registry from the JSON dictionaries.
+- `npm test` — build the widget and run the Node test suite in `tests/` using Node's built-in test runner.
+- `npm run test-server` — start the local manual-testing proxy at `http://localhost:4173` (override with `PORT`). It builds from current sources in memory and watches for changes, so it does not need `dist/` or a concurrent `npm run dev`.
+
+The test server is for local development and manual testing, not production deployment.
+
+## Building
+
+```sh
 npm run build
 ```
 
-Produces `dist/accessibility-widget.js` and `dist/accessibility-widget.min.js`. Both files are generated and ignored by Git; CI creates them from the TypeScript sources.
+The generated output is:
 
-## Type checking
+- `dist/accessibility-widget.js` — readable, standalone browser bundle.
+- `dist/accessibility-widget.min.js` — minified standalone browser bundle.
+- `dist/accessibility-widget-chrome.zip` and `dist/accessibility-widget-firefox.zip` — installable extension archives.
+- `extension/vendor/accessibility-widget.js` — synchronized readable bundle used by the extension.
 
-```bash
-npm run typecheck
-```
-
-Runs TypeScript according to `tsconfig.json` with `strict` and `noEmit`.
-
-## Tests
-
-- `npm test` builds the widget and then runs the unit tests (`tests/*.test.mjs`) with the built-in Node test runner (state migration, i18n keys, build artifacts). No pre-existing `dist/` directory is required.
-- `npm run test-server` starts the local test server at `http://localhost:4173` (configurable via the `PORT` environment variable). It loads a target page through a local proxy and injects the widget; additional paths of the target page go through the same proxy session. The menu in the bottom right lets you change the address, reset the target page, and temporarily hide the widget. The server compiles the current `src/` sources on startup and rebuilds them in memory whenever they change, so no previous `npm run build` and no parallel `npm run dev` is required. It does not modify `dist/`.
-
-The test server is intended for development and manual testing only, not for production use.
-
-## Integration
-
-For a local or self-hosted copy:
-
-```html
-<script src="dist/accessibility-widget.min.js" defer></script>
-```
-
-The widget initializes automatically as soon as the document is ready. If you need the readable variant, include `dist/accessibility-widget.js`. Web bundles and the Chrome/Firefox extension ZIPs are generated in `dist/`; the readable bundle is also copied to the ignored `extension/vendor/accessibility-widget.js` for local extension development. Generated outputs are not committed.
-
-### CDN and deployment
-
-Build artifacts are generated by `npm run build` (or by CI) and must be deployed from `dist/`. Copy the generated file into your web project or upload it as a release/deployment asset, then reference the public URL:
-
-```html
-<script src="https://cdn.example.com/accessibility-widget.min.js" defer></script>
-```
-
-Do not point a CDN at `dist/` in the repository, because that path is generated and intentionally not versioned. Pin production URLs to an immutable release or asset version.
-
-### Self-hosting
-
-After `npm run build`, copy `dist/accessibility-widget.min.js` into your web project and include the file with a `<script>` tag. The file must be served with a JavaScript MIME type. No additional widget files are required; the optional Atkinson, Lexend, and OpenDyslexic reading fonts are loaded from their providers when selected.
-
-## Browser extension
-
-The extension source lives in `extension/`. `npm run build` copies the readable bundle to `extension/vendor/accessibility-widget.js` and creates `dist/accessibility-widget-chrome.zip` and `dist/accessibility-widget-firefox.zip`. `npm run dev` creates an initial build and refreshes the vendor bundle and ZIPs as widget sources change. Only the generated source vendor file is ignored by Git; `dist/` is ignored as generated output. The rest of the extension remains versionable.
-
-Release packaging and required store credentials are documented in [`docs/extension-releases.md`](docs/extension-releases.md). The release workflow builds both store ZIPs and publishes the existing Chrome Web Store and Firefox AMO listings after a successful build.
+`dist/` and `extension/vendor/accessibility-widget.js` are generated and ignored by Git. Recreate them with the build; do not edit the vendor bundle directly. The CI workflow also builds and uploads these artifacts.
 
 ## Internationalization
 
-Translations live in `src/i18n/*.json` and use semantic keys such as `openSettings`, `settingsDialog`, or `textSize`. The filename is the locale code: `en-US.json` is the English source language and the fallback dictionary, and `de-DE.json` is the included German translation.
+Widget translations are coordinated on [Crowdin](https://de.crowdin.com/project/accessibility-widget-projekt-ansichtssache) and stored in the repository as JSON dictionaries in `src/i18n/`, named by locale (for example, `en-US.json` and `de-DE.json`). `en-US.json` is the source and fallback dictionary. To add a locale, copy the English dictionary to a correctly named locale file, translate values while retaining keys and placeholders, then run `npm run i18n:generate` or a build. The generated `src/i18n/locales.ts` registry embeds dictionaries into the bundle, so the widget does not fetch locale files at runtime. Missing keys and unknown locales fall back to English.
 
-Every JSON file in `src/i18n/` is discovered automatically. `scripts/generate-i18n.mjs` writes the static registry in `src/i18n/locales.ts` before builds and type checks (or on demand with `npm run i18n:generate`). The registry keeps the dictionaries embedded in the standalone bundle, so there are no runtime requests and no separate language files to deploy. esbuild does not support Vite-style `import.meta.glob`, which is why the registry is generated at build time.
+The extension interface has separate browser-message translations in `extension/_locales/`.
 
-To add a language, copy `src/i18n/en-US.json` to a new file named after its locale (for example `it-IT.json`), translate the values without changing the keys or placeholders, and rebuild. The language picker, automatic browser-language detection (`language: "auto"`), and fallback handling then include it without any further code or UI changes. Missing keys always fall back to the English source text, and unknown locales fall back to `en-US`. Language names in the picker use `Intl.DisplayNames` with a built-in name fallback when that API is unavailable.
+## Browser extension
 
-## Storage and encapsulation
+The extension injects the bundled widget into supported HTTP and HTTPS tabs and provides global activation and per-domain controls. Its Manifest V3 configuration is packaged for Chrome and Firefox. See [extension/README.md](extension/README.md) for loading, development, and packaging instructions.
 
-Settings are stored as JSON under the `localStorage` key `a11y-widget-state`. The widget creates a host element with the ID `a11y-widget-root` at the end of `<body>` and renders its interface in an open shadow root. This keeps the widget's markup and styles separate from the page. Global adjustments such as font size or filters are applied to the page via CSS classes without modifying the widget host.
+## Contributing
 
-## Project structure
-
-```text
-.
-├── build.mjs, build-options.mjs, watch.mjs   # esbuild build and watch mode
-├── scripts/generate-i18n.mjs                 # generates the locale registry from JSON files
-├── .gitignore                                # ignores node_modules/ and generated dist/
-├── test-server.js                            # local proxy test server with built-in watch
-├── package.json, tsconfig.json               # scripts and TypeScript configuration
-├── src/
-│   ├── index.ts                              # bundle entry point
-│   ├── core/                                 # config.ts, events.ts, language.ts, state.ts, storage.ts
-│   ├── features/                             # bionic-reading.ts, contrast.ts, dynamic-content.ts,
-│   │                                         # focus-mode.ts, motion-reduction.ts, page-outline.ts,
-│   │                                         # pomodoro.ts, reading-magnifier.ts, reading-progress.ts,
-│   │                                         # reading-ruler.ts, reading-time.ts, text-adjustments.ts,
-│   │                                         # text-to-speech.ts
-│   ├── i18n/                                 # locale JSON files, locales.ts (generated), index.ts
-│   ├── presets/                              # accessibility.ts
-│   ├── styles/                               # fonts.ts, global.ts, widget.ts
-│   ├── types/                                # config.ts, features.ts, i18n.ts, index.ts, state.ts
-│   └── ui/                                   # controls.ts, panel.ts, tabs.ts, theme.ts, widget.ts
-├── dist/                                     # generated, git-ignored build output
-└── .github/workflows/                        # build.yml, sync-extension.yml
-```
-
-## Continuous Integration
-
-`.github/workflows/build.yml` runs `npm ci`, checks types, builds both widget bundles and the Chrome/Firefox extension ZIPs, runs the built-in Node tests, and uploads all four build files as a CI artifact. It does not expect generated files to be present in Git.
+Contributions can be made through the repository's issue tracker and pull requests. Before submitting a change, run `npm run typecheck` and `npm test`; for changes to the extension, load it in the target browser and verify the popup, settings page, and injection behavior. Keep generated build artifacts out of source changes.
 
 ## License
 
-[MIT](LICENSE)
+This project is distributed under the [MIT License](LICENSE).

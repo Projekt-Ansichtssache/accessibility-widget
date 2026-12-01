@@ -17,3 +17,8 @@ dist/
 
 # Generated widget bundle copied into the browser extension at build time
 extension/vendor/accessibility-widget.js
+
+# Generated Astro and Starlight output
+docs/.astro/
+docs/dist/
+.astro/

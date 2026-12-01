@@ -1,0 +1,26 @@
+---
+title: 'Widget privacy notes for site operators'
+---
+
+These technical privacy notes describe the widget's behavior for website operators integrating it into their own sites. They are separate from the [privacy policy for this documentation site](/legal/privacy/) and do not replace the operator's own privacy notice.
+
+## Preferences stored in the browser
+
+The widget saves its settings as JSON in the page's `localStorage` under the key `a11y-widget-state`. The saved state contains widget choices such as language, display settings, selected profile, reading tools, and timer settings. It is scoped to the website origin by browser storage rules. The widget catches storage read and write errors; if storage is unavailable, preferences may not persist.
+
+## Network requests
+
+The inspected widget code does not send widget settings to a project server or analytics endpoint. The script itself is served from the location you choose (for example, jsDelivr or your own server). If a visitor selects an optional reading font, the widget requests the required stylesheet or font file from its configured provider:
+
+- Atkinson Hyperlegible and Lexend stylesheets: `fonts.googleapis.com`.
+- OpenDyslexic font files: `raw.githubusercontent.com`.
+
+Those requests are made by the browser and can disclose ordinary connection data to the font host, such as the visitor's IP address and request metadata. The widget's default system font does not need these optional font downloads.
+
+Speech uses browser-provided speech synthesis, and the timer sound uses Web Audio. The widget source does not send text to a remote speech service. Browser and operating-system behavior for these APIs is outside the widget's control.
+
+## Deployment considerations
+
+When you load a script from a CDN, the browser requests the file from that CDN. Self-hosting moves delivery of the widget bundle to your infrastructure, but optional font requests still go to their configured providers when selected. A strict Content Security Policy may need to permit the script, injected styles, and optional font origins. Review the policy against your own security requirements rather than broadly relaxing it.
+
+This page is a technical description of the widget implementation, not a complete legal assessment. See [Troubleshooting](/troubleshooting/common-issues/) for CSP and loading checks.

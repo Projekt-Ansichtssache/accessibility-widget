@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Accessibility Widget – Test Page</title>
+    <link rel="stylesheet" href="style.css" />
+    <script
+      src="https://cdn.jsdelivr.net/npm/@projekt-ansichtssache/accessibility-widget@latest/accessibility-widget.min.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <header>
+      <a href="#inhalt">Skip to content</a>
+      <h1>Test the Accessibility Widget</h1>
+      <p>A simple test page for all major widget features.</p>
+    </header>
+
+    <main id="inhalt">
+      <section>
+        <h2>Text and Headings</h2>
+        <p>
+          This text is suitable for testing font size, line spacing, font type,
+          contrast, text-to-speech, and Bionic Reading.
+        </p>
+        <p>
+          You can also test the
+          <a href="#formular">links and form fields</a> as well as keyboard
+          navigation.
+        </p>
+        <h3>Long Paragraph</h3>
+        <p class="long-text">
+          This long paragraph tests text collapsing. Accessible content should
+          be easy to read and understand and usable with a variety of assistive
+          tools. Activate the corresponding function in the widget to collapse
+          this text. Then use “Show more” to expand it again. Move your pointer
+          over the paragraph to try paragraph highlighting or the reading ruler.
+          Select text and start the text-to-speech function.
+        </p>
+        <blockquote>“Good accessibility helps everyone.”</blockquote>
+      </section>
+
+      <section>
+        <h2>Motion and Distractions</h2>
+        <div class="animated" data-parallax>
+          <strong>Animated Example</strong>
+          <span>Reduce animations and hide distractions.</span>
+        </div>
+        <div class="carousel" data-carousel>
+          <strong id="slide">Carousel</strong>
+          <button type="button" id="next-slide">Next item</button>
+        </div>
+        <aside class="notice" role="dialog" aria-label="Notice">
+          <strong>Notice / Sidebar</strong>
+          <p>This element is removed when distractions are hidden.</p>
+          <button type="button" id="close-notice">Close</button>
+        </aside>
+      </section>
+
+      <section id="formular">
+        <h2>Form and Table</h2>
+        <form id="demo-form">
+          <label for="name">Name</label>
+          <input id="name" name="name" required />
+          <label for="message">Message</label>
+          <textarea id="message" name="message" rows="3"></textarea>
+          <button type="submit">Submit</button>
+          <p id="form-status" role="status"></p>
+        </form>
+        <table>
+          <caption>
+            Example Table
+          </caption>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Readability</th>
+              <td>Ready</td>
+            </tr>
+            <tr>
+              <th>Navigation</th>
+              <td>Ready</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <p>Open the widget in the bottom-left corner to test the settings.</p>
+      <nav aria-label="Footer navigation">
+        <a href="https://henrymeyer.de/legal/imprint/">Imprint</a>
+        |
+        <a href="/legal/privacy">Privacy Policy</a>
+        |
+        <a href="/code-of-conduct">Code of Conduct</a>
+      </nav>
+      <p>
+        This website does not use cookies. The form does not send any data;
+        everything is provided solely for demonstration purposes.
+      </p>
+    </footer>
+    <script src="preview.js" defer></script>
+  </body>
+</html>
