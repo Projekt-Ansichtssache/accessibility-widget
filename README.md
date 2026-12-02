@@ -1,5 +1,8 @@
 # Accessibility Widget by Projekt Ansichtssache
 
+
+
+
 Accessibility Widget by Projekt Ansichtssache is a framework-independent browser widget that lets people adjust the presentation and reading experience of a website to suit their needs. It provides controls for text, contrast, focus, motion, and reading support. The project is written in TypeScript and uses esbuild to produce standalone JavaScript bundles; the browser extension packages the same widget for use across sites.
 
 The widget runs in the page, initializes itself when the document is ready, and renders its interface in an open Shadow DOM. It stores preferences in the page's `localStorage`. No framework or runtime package is required by the generated browser bundle.
