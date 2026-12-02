@@ -73,4 +73,4 @@ Contributions can be made through the repository's issue tracker and pull reques
 
 ## License
 
-This project is distributed under the [MIT License](LICENSE).
+Code is distributed under the [MIT License](LICENSE-CODE). Other project materials are licensed under the [Creative Commons Attribution 4.0 International License](LICENSE).
