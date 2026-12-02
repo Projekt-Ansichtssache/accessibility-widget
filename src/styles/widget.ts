@@ -66,7 +66,7 @@ export function widgetCSS(): string {
       .reading-progress-label {
         position: absolute;
         top: 16px;
-        right: 12px;
+        left: 12px;
         padding: 6px 10px;
         border: 1px solid #cbd5e1;
         border-radius: 6px;
@@ -722,12 +722,16 @@ export function widgetCSS(): string {
       }
       .reading-aids-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px 12px;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
         align-items: start;
       }
       .reading-aids-grid > .section-label {
-        margin: 8px 0 0;
+        margin: 14px 0 2px;
+        padding-bottom: 6px;
+        border-bottom: 1px solid #d5dee8;
+        color: #526173;
+        font-size: 12px;
       }
       .reading-aids-grid > .toggle-row,
       .reading-aids-grid > .select-row {
@@ -743,14 +747,18 @@ export function widgetCSS(): string {
         grid-column: 1 / -1;
       }
       .reading-aids-grid > .toggle-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        align-content: space-between;
-        gap: 10px;
-        min-height: 76px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 56px;
       }
-      .reading-aids-grid > .toggle-row .toggle {
-        justify-self: end;
+      .reading-aids-grid > .range-row,
+      .reading-aids-grid > .info-row {
+        padding: 10px;
+        border: 1px solid #e3e8ef;
+        border-radius: 8px;
+        background: #f8fafc;
       }
       .reading-aids-grid > .link-highlight-setting {
         grid-column: 1 / -1;
@@ -762,7 +770,8 @@ export function widgetCSS(): string {
       }
       .reading-aids-grid .toggle-label {
         display: block;
-        width: 100%;
+        flex: 1;
+        width: auto;
         min-width: 0;
         overflow-wrap: normal;
         hyphens: auto;
@@ -801,6 +810,13 @@ export function widgetCSS(): string {
         min-width: 0;
         box-sizing: border-box;
       }
+      @media (max-width: 480px) {
+        .reading-progress-label {
+          top: 120px;
+          right: 12px;
+          left: auto;
+        }
+      }
 
       :host([data-dark-theme]) {
         color: #f1f5f9;
@@ -829,7 +845,9 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .stepper-btn,
       :host([data-dark-theme]) .align-btn,
       :host([data-dark-theme]) .reading-aids-grid > .toggle-row,
-      :host([data-dark-theme]) .reading-aids-grid > .select-row {
+      :host([data-dark-theme]) .reading-aids-grid > .select-row,
+      :host([data-dark-theme]) .reading-aids-grid > .range-row,
+      :host([data-dark-theme]) .reading-aids-grid > .info-row {
         background: #383838;
       }
       :host([data-dark-theme]) .icon-btn:hover {
@@ -924,8 +942,13 @@ export function widgetCSS(): string {
         color: #f1f5f9;
       }
       :host([data-dark-theme]) .reading-aids-grid > .toggle-row,
-      :host([data-dark-theme]) .reading-aids-grid > .select-row {
+      :host([data-dark-theme]) .reading-aids-grid > .select-row,
+      :host([data-dark-theme]) .reading-aids-grid > .range-row,
+      :host([data-dark-theme]) .reading-aids-grid > .info-row {
         border-color: #4a4a4a;
+      }
+      :host([data-dark-theme]) .reading-aids-grid > .section-label {
+        border-bottom-color: #4a4a4a;
       }
       :host([data-dark-theme]) .link-highlight-description {
         color: #bdbdbd;
@@ -941,11 +964,6 @@ export function widgetCSS(): string {
         }
         .panel-header {
           padding: 12px;
-        }
-      }
-      @media (max-width: 360px) {
-        .reading-aids-grid {
-          grid-template-columns: minmax(0, 1fr);
         }
       }
     `;

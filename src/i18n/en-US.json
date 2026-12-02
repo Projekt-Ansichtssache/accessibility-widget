@@ -101,6 +101,8 @@
   "lightBlue": "Light blue",
   "dyslexiaSettings": "Dyslexia settings",
   "orientation": "Orientation",
+  "focusTools": "Focus and orientation",
+  "visualReadingAids": "Visual reading aids",
   "focusMask": "Focus mask",
   "enableFocusMask": "Enable focus mask",
   "maskHeight": "Focus mask height",

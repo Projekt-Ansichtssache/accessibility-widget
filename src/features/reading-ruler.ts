@@ -4,6 +4,7 @@ import type { WidgetState } from "../types";
 interface ReadingLine {
   top: number;
   height: number;
+  isImage: boolean;
 }
 
 /** Highlighted reading band with optional keyboard stepping and focus mask. */
@@ -28,6 +29,14 @@ export function createReadingRuler(
   function getReadingLineRect(x: number, y: number): ReadingLine | null {
     const target = document.elementFromPoint(x, y);
     if (!target || target.closest(`#${CONFIG.widgetId}`)) return null;
+
+    const image = target.closest("img");
+    if (image) {
+      const bounds = image.getBoundingClientRect();
+      if (bounds.height > 0) {
+        return { top: bounds.top, height: bounds.height, isImage: true };
+      }
+    }
 
     let caretRect: DOMRect | null = null;
     let textElement: Element | null = null;
@@ -61,6 +70,7 @@ export function createReadingRuler(
       return {
         top: caretRect.top + caretRect.height / 2 - lineHeight / 2,
         height: lineHeight,
+        isImage: false,
       };
     }
 
@@ -68,7 +78,7 @@ export function createReadingRuler(
     const style = getComputedStyle(target);
     const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
     const lineIndex = Math.max(0, Math.floor((y - bounds.top) / lineHeight));
-    return { top: bounds.top + lineIndex * lineHeight, height: lineHeight };
+    return { top: bounds.top + lineIndex * lineHeight, height: lineHeight, isImage: false };
   }
 
   function position(x: number, y: number): void {
@@ -82,7 +92,7 @@ export function createReadingRuler(
     if (!line) return;
 
     const viewportHeight = window.innerHeight;
-    const bandHeightValue = line.height * state.rulerHeight / 100;
+    const bandHeightValue = line.isImage ? line.height : line.height * state.rulerHeight / 100;
     if (!viewportHeight || !Number.isFinite(bandHeightValue) || bandHeightValue <= 0) {
       clearBand();
       return;
@@ -90,7 +100,8 @@ export function createReadingRuler(
 
     const minimumBand = state.focusMode ? 16 : 1;
     bandHeight = Math.min(Math.max(bandHeightValue, minimumBand), viewportHeight);
-    const centerY = state.rulerMovement === "snap" ? line.top + line.height / 2 : y;
+    const centerY =
+      line.isImage || state.rulerMovement === "snap" ? line.top + line.height / 2 : y;
     lastX = x;
     lastY = centerY;
     const top = centerY - bandHeight / 2;

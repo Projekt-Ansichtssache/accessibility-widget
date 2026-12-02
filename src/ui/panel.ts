@@ -277,11 +277,13 @@ export function buildPanelMarkup(
               <details class="profile-disclosure" data-profile-settings="general" open>
                 <summary data-i18n="generalReadingAids">${t("generalReadingAids")}</summary>
                 <div class="profile-settings-content reading-aids-grid">
+                  <div class="section-label" data-i18n="reading">${t("reading")}</div>
                   ${rangeRow(state, t, { id: "general-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSize", min: 60, max: 400, step: 10 })}
                   ${toggleRow(state, t, { labelKey: "readingProgress", setting: "readingProgress", ariaKey: "showReadingProgress" })}
                   ${toggleRow(state, t, { labelKey: "showReadingTime", setting: "readingTime", ariaKey: "showEstimatedReadingTime" })}
                   <div id="reading-time-row" class="info-row"><span data-i18n="estimatedReadingTime">${t("estimatedReadingTime")}</span><strong id="reading-time">${t("calculating")}</strong></div>
 
+                  <div class="section-label" data-i18n="focusTools">${t("focusTools")}</div>
                   ${toggleRow(state, t, { labelKey: "readingRuler", setting: "readingRuler", ariaKey: "enableReadingRuler" })}
                   ${selectRow(state, t, {
                     id: "ruler-movement",
@@ -293,6 +295,8 @@ export function buildPanelMarkup(
                       { value: "pointer", labelKey: "followPointer" },
                     ],
                   })}
+
+                  <div class="section-label" data-i18n="visualReadingAids">${t("visualReadingAids")}</div>
                   ${toggleRow(state, t, { labelKey: "highlightLinks", setting: "linkHighlight", ariaKey: "highlightLinks", extraClass: "link-highlight-setting" })}
                   ${toggleRow(state, t, { labelKey: "markHeadings", setting: "headingHighlight", ariaKey: "markHeadings" })}
                   ${toggleRow(state, t, { labelKey: "grayscale", setting: "grayscale", ariaKey: "enableGrayscale" })}
