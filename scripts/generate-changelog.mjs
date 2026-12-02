@@ -35,7 +35,15 @@ const currentIndex = tags.indexOf(tag);
 if (currentIndex === -1) throw new Error(`Release tag ${tag} was not found after fetching tags.`);
 const previousTag = tags[currentIndex + 1] || null;
 
-const commits = git("log", "--no-merges", "--format=%h %s", previousTag ? `${previousTag}..${tag}` : tag);
+const commitLines = git("log", "--no-merges", "--format=%H%x09%s", previousTag ? `${previousTag}..${tag}` : tag);
+const commits = commitLines
+  ? commitLines.split("\\n").map((line) => {
+      const [sha, ...subjectParts] = line.split("\\t");
+      const shortSha = sha.slice(0, 7);
+      const subject = subjectParts.join("\\t");
+      return `- [${shortSha}](https://github.com/${repo}/commit/${sha}) — ${subject}`;
+    }).join("\\n")
+  : "";
 const diff = previousTag
   ? git("diff", "--no-ext-diff", "--unified=2", previousTag, tag, "--", ":!package-lock.json", ":!*.lock")
   : git("show", "--format=", "--root", "--no-ext-diff", "--unified=2", tag, "--", ":!package-lock.json", ":!*.lock");
@@ -55,7 +63,7 @@ const prompt = `You write concise, user-facing release notes for Accessibility W
 Analyze only the supplied commits and diff. Do not invent features, fixes, compatibility claims, or user benefits.
 Ignore purely internal changes unless they materially affect contributors or maintainers.
 Group related changes and use these Markdown headings when applicable: Added, Improved, Fixed, Removed, Technical.
-Write in English. Use clear, specific bullet points. Do not mention AI or the analysis process.
+Write exclusively in professional, concise English. Do not use emojis, emoticons, decorative symbols, slang, hype, or marketing fluff. Use clear, specific Markdown bullet points. For every change you describe, include a Markdown link to its supporting commit using the commit URL supplied in the Commits section; use the short commit hash as the link text. Do not invent or alter commit URLs. Do not mention AI or the analysis process.
 If the changes are only internal and no user-facing change is evident, say so plainly.
 Return only the Markdown release notes, without a top-level release title.
 
