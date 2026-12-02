@@ -120,30 +120,32 @@ body.a11y-profile-epilepsie > :not(#a11y-widget-root) iframe {
 
 /* ── Contrast modes ────────────────────────────────────────── */
 html.a11y-contrast-dark body {
-  background-color: #1a1a2e !important;
-  color: #e0e0e0 !important;
+  background-color: #000 !important;
+  color: #fff !important;
 }
 html.a11y-contrast-dark body > :not(#a11y-widget-root),
 html.a11y-contrast-dark body > :not(#a11y-widget-root) * {
-  background-color: #1a1a2e !important;
+  background-color: #000 !important;
   background-image: none !important;
-  color: #e0e0e0 !important;
-  border-color: #444 !important;
+  color: #fff !important;
+  border-color: #777 !important;
+  filter: none !important;
 }
 html.a11y-contrast-dark body > :not(#a11y-widget-root) a {
   color: #8ab4f8 !important;
 }
 
 html.a11y-contrast-light body {
-  background-color: #fdfdfd !important;
-  color: #222 !important;
+  background-color: #fff !important;
+  color: #000 !important;
 }
 html.a11y-contrast-light body > :not(#a11y-widget-root),
 html.a11y-contrast-light body > :not(#a11y-widget-root) * {
-  background-color: #fdfdfd !important;
+  background-color: #fff !important;
   background-image: none !important;
-  color: #222 !important;
-  border-color: #555 !important;
+  color: #000 !important;
+  border-color: #333 !important;
+  filter: none !important;
 }
 html.a11y-contrast-light body > :not(#a11y-widget-root) a {
   color: #005fcc !important;
@@ -155,17 +157,36 @@ html.a11y-contrast-high {
 html.a11y-contrast-high body {
   background-color: #000 !important;
   background-image: none !important;
-  color: #fff !important;
+  color: #ff0 !important;
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root),
 html.a11y-contrast-high body > :not(#a11y-widget-root) * {
   background-color: #000 !important;
   background-image: none !important;
-  color: #fff !important;
-  border-color: #fff !important;
+  color: #ff0 !important;
+  border-color: #ff0 !important;
+  box-shadow: none !important;
+  filter: none !important;
 }
 html.a11y-contrast-high body ${EXCLUDE} a {
   color: #0ff !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 3px !important;
+  text-underline-offset: 3px !important;
+}
+html.a11y-contrast-high body > :not(#a11y-widget-root):focus-visible,
+html.a11y-contrast-high body > :not(#a11y-widget-root) :focus-visible {
+  outline: 4px solid #ff0 !important;
+  outline-offset: 3px !important;
+}
+html.a11y-contrast-high body > :not(#a11y-widget-root) ::placeholder {
+  color: #ff0 !important;
+  opacity: 1 !important;
+}
+html.a11y-contrast-high body > :not(#a11y-widget-root) ::selection {
+  background-color: #ff0 !important;
+  color: #000 !important;
 }
 
 /* ── Text alignment ────────────────────────────────────────── */

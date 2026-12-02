@@ -26,6 +26,12 @@ test("both standalone IIFE bundles are produced", () => {
   );
 });
 
+test("widget panel scroll does not chain to the page", () => {
+  for (const bundle of [readable, minified]) {
+    assert.match(bundle, /overscroll-behavior(?:-y)?:\s*contain/);
+  }
+});
+
 test("German and English UI text is embedded at build time", () => {
   for (const bundle of [readable, minified]) {
     assert.ok(bundle.includes("Barrierefreiheits-Einstellungen"));

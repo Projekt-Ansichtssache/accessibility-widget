@@ -198,6 +198,7 @@ export function widgetCSS(): string {
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        overscroll-behavior: contain;
         animation: a11y-slide-up 0.22s ease-out;
       }
       .panel.hidden {
@@ -265,6 +266,8 @@ export function widgetCSS(): string {
       /* ── Panel Body ─────────────────────────────────────────── */
       .panel-body {
         overflow-y: auto;
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
         padding: 16px 18px 20px;
         flex: 1;
       }
