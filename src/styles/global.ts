@@ -189,6 +189,10 @@ html.a11y-contrast-high body > :not(#a11y-widget-root) ::selection {
   color: #000 !important;
 }
 
+html.a11y-page-filter body > :not(#a11y-widget-root) {
+  filter: ${pageFilter} !important;
+}
+
 /* ── Text alignment ────────────────────────────────────────── */
 body.a11y-align-left ${EXCLUDE} * {
   text-align: left !important;

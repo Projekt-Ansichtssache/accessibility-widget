@@ -324,6 +324,7 @@ export function buildPanelMarkup(
                   ${toggleRow(state, t, { labelKey: "highlightHeadings", setting: "headingHighlight", ariaKey: "visualHighlightHeadings" })}
                   ${toggleRow(state, t, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "visualLimitLines" })}
                   ${toggleRow(state, t, { labelKey: "grayscale", setting: "grayscale", ariaKey: "visualGrayscale" })}
+                  ${toggleRow(state, t, { labelKey: "readingMagnifier", setting: "readingMagnifier", ariaKey: "enableReadingMagnifier" })}
                 </div>
               </details>
 

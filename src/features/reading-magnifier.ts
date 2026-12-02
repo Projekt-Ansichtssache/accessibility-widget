@@ -3,6 +3,27 @@ import type { WidgetState } from "../types";
 
 const MAGNIFIER_SOURCE_SELECTOR =
   "p, li, h1, h2, h3, h4, h5, h6, blockquote, figcaption, td, th, label, article, section, div";
+const MAGNIFIER_STYLE_PROPERTIES = [
+  "color",
+  "font-family",
+  "font-size",
+  "font-style",
+  "font-weight",
+  "font-variant",
+  "line-height",
+  "letter-spacing",
+  "word-spacing",
+  "text-align",
+  "text-decoration",
+  "text-transform",
+  "white-space",
+  "direction",
+  "display",
+  "vertical-align",
+  "text-shadow",
+  "background-color",
+  "opacity",
+];
 
 /** Magnifying lens that renders a styled clone of the text beneath the pointer. */
 export function createReadingMagnifier(
@@ -23,14 +44,13 @@ export function createReadingMagnifier(
 
   function copyComputedStyles(original: Element, copy: Element): void {
     const computed = getComputedStyle(original);
-    for (let index = 0; index < computed.length; index += 1) {
-      const property = computed[index];
+    MAGNIFIER_STYLE_PROPERTIES.forEach((property) => {
       (copy as HTMLElement).style.setProperty(
         property,
         computed.getPropertyValue(property),
         "important",
       );
-    }
+    });
     Array.from(original.children).forEach((child, index) => {
       const childCopy = copy.children[index];
       if (childCopy) copyComputedStyles(child, childCopy);

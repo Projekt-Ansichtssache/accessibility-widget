@@ -50,3 +50,16 @@ test("high contrast uses black and yellow with prominent links and focus", () =>
   assert.match(css, /outline: 4px solid #ff0 !important;/);
   assert.doesNotMatch(css, /@media \(prefers-color-scheme: light\)/);
 });
+
+test("grayscale remains applied with the visual impairment profile", () => {
+  const css = buildGlobalCSS(
+    { ...baseState, profile: "vision", contrast: "high", grayscale: true },
+    (key) => key,
+  );
+  assert.ok(
+    css.includes(
+      `html.a11y-page-filter body > :not(#a11y-widget-root) {
+  filter: contrast(1.2) grayscale(1) !important;`,
+    ),
+  );
+});
