@@ -2,7 +2,7 @@ Thanks for helping make Projekt Ansichtssache safe for everyone.
 
 ## Security
 
-Projekt Ansichtssache takes the security of our software products and services seriously, including all of the open source code repositories managed through our GitHub organization [Projekt Ansichtssache](https://github.com/Projekt Ansichtssache).
+Projekt Ansichtssache takes the security of our software products and services seriously, including all of the open source code repositories managed through our GitHub organization [Projekt Ansichtssache](https://github.com/Projekt-Ansichtssache).
 
 ## Reporting Security Issues
 
