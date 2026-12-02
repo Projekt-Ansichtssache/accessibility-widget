@@ -37,12 +37,12 @@ const previousTag = tags[currentIndex + 1] || null;
 
 const commitLines = git("log", "--no-merges", "--format=%H%x09%s", previousTag ? `${previousTag}..${tag}` : tag);
 const commits = commitLines
-  ? commitLines.split("\\n").map((line) => {
-      const [sha, ...subjectParts] = line.split("\\t");
+  ? commitLines.split("\n").map((line) => {
+      const [sha, ...subjectParts] = line.split("\t");
       const shortSha = sha.slice(0, 7);
       const subject = subjectParts.join("\\t");
       return `- [${shortSha}](https://github.com/${repo}/commit/${sha}) — ${subject}`;
-    }).join("\\n")
+    }).join("\n")
   : "";
 const diff = previousTag
   ? git("diff", "--no-ext-diff", "--unified=2", previousTag, tag, "--", ":!package-lock.json", ":!*.lock")
