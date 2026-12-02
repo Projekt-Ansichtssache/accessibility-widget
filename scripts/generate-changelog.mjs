@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 
 const tag = process.env.RELEASE_TAG;
-const apiKey = process.env.OPENAI_API_KEY;
-const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
+const apiKey = process.env.GEMINI_API_KEY;
+const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
 const repo = process.env.GITHUB_REPOSITORY;
 const runnerTemp = process.env.RUNNER_TEMP;
 
 if (!tag || !apiKey || !repo || !runnerTemp) {
-  throw new Error("RELEASE_TAG, OPENAI_API_KEY, GITHUB_REPOSITORY and RUNNER_TEMP are required.");
+  throw new Error("RELEASE_TAG, GEMINI_API_KEY, GITHUB_REPOSITORY and RUNNER_TEMP are required.");
 }
 
 function run(command, args) {
@@ -70,7 +70,7 @@ Return only the Markdown release notes, without a top-level release title.
 SOURCE:
 ${source}`;
 
-const response = await fetch("https://api.openai.com/v1/chat/completions", {
+const response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
   method: "POST",
   headers: {
     Authorization: `Bearer ${apiKey}`,
@@ -86,11 +86,11 @@ const response = await fetch("https://api.openai.com/v1/chat/completions", {
   }),
 });
 if (!response.ok) {
-  throw new Error(`OpenAI API error (${response.status}): ${await response.text()}`);
+  throw new Error(`Gemini API error (${response.status}): ${await response.text()}`);
 }
 const payload = await response.json();
 const notes = payload.choices?.[0]?.message?.content?.trim();
-if (!notes) throw new Error("The OpenAI API returned an empty changelog.");
+if (!notes) throw new Error("The Gemini API returned an empty changelog.");
 
 const date = new Date().toISOString().slice(0, 10);
 const version = tag.replace(/^v/, "");
