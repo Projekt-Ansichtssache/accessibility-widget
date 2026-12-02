@@ -8,7 +8,7 @@ Visitors can reset widget preferences from the interface. Storage errors are cau
 
 ## Language
 
-The language setting can follow the browser language (`auto`) or use an available translation. The current source dictionaries include English (US), German (Germany), Spanish (Spain), French (France), and Dutch (Netherlands). Missing translation strings and unknown language values fall back to English.
+The widget starts in German. Visitors can choose an available translation or select `auto` to follow the browser language. The current source dictionaries include English (US), German (Germany), Spanish (Spain), French (France), and Dutch (Netherlands). Missing translation strings and unknown language values fall back to English.
 
 The language picker uses the browser's `Intl.DisplayNames` when available and has fallback names for locales. Speech output language follows the effective widget language where supported by the browser's available voices.
 

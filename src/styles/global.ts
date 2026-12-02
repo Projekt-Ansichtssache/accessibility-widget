@@ -123,16 +123,30 @@ html.a11y-contrast-dark body {
   background-color: #1a1a2e !important;
   color: #e0e0e0 !important;
 }
-html.a11y-contrast-dark body${EXCLUDE} * {
+html.a11y-contrast-dark body > :not(#a11y-widget-root),
+html.a11y-contrast-dark body > :not(#a11y-widget-root) * {
+  background-color: #1a1a2e !important;
+  background-image: none !important;
+  color: #e0e0e0 !important;
   border-color: #444 !important;
 }
-html.a11y-contrast-dark body ${EXCLUDE} img {
-  opacity: 0.85;
+html.a11y-contrast-dark body > :not(#a11y-widget-root) a {
+  color: #8ab4f8 !important;
 }
 
 html.a11y-contrast-light body {
   background-color: #fdfdfd !important;
   color: #222 !important;
+}
+html.a11y-contrast-light body > :not(#a11y-widget-root),
+html.a11y-contrast-light body > :not(#a11y-widget-root) * {
+  background-color: #fdfdfd !important;
+  background-image: none !important;
+  color: #222 !important;
+  border-color: #555 !important;
+}
+html.a11y-contrast-light body > :not(#a11y-widget-root) a {
+  color: #005fcc !important;
 }
 
 html.a11y-contrast-high {
@@ -152,26 +166,6 @@ html.a11y-contrast-high body > :not(#a11y-widget-root) * {
 }
 html.a11y-contrast-high body ${EXCLUDE} a {
   color: #0ff !important;
-}
-@media (prefers-color-scheme: light) {
-  html.a11y-contrast-high {
-    background-color: #fff !important;
-  }
-  html.a11y-contrast-high body {
-    background-color: #fff !important;
-    background-image: none !important;
-    color: #111 !important;
-  }
-  html.a11y-contrast-high body > :not(#a11y-widget-root),
-  html.a11y-contrast-high body > :not(#a11y-widget-root) * {
-    background-color: #fff !important;
-    background-image: none !important;
-    color: #111 !important;
-    border-color: #111 !important;
-  }
-  html.a11y-contrast-high body ${EXCLUDE} a {
-    color: #005fcc !important;
-  }
 }
 
 /* ── Text alignment ────────────────────────────────────────── */
@@ -198,12 +192,6 @@ html.a11y-link-highlight body${EXCLUDE} a * {
 html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a,
 html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a * {
   color: #ffeb3b !important;
-}
-@media (prefers-color-scheme: light) {
-  html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a,
-  html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a * {
-    color: #006b5f !important;
-  }
 }
 
 /* ── Heading highlight ─────────────────────────────────────── */

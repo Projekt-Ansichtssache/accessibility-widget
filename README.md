@@ -11,7 +11,7 @@ For website installation and usage, see the [project documentation](docs/src/con
 - **Profiles and display:** working presets for vision, dyslexia, ADHD, and cognitive settings; the interface also lists motor-skills and epilepsy profiles, which do not yet have preset settings. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
 - **Reading and focus:** reading ruler, focus mode, reading magnifier, reading progress, estimated reading time, page outline, paragraph and sentence highlighting, distraction reduction, Bionic Reading, collapsible long paragraphs, and a Pomodoro timer.
 - **Speech and motion:** read selected or page text aloud with speech-rate control; reduce animation and respect the system's reduced-motion preference.
-- **Persistence and language:** save settings per site, restore them on later visits, detect the browser language, and fall back to English for missing translations.
+- **Persistence and language:** save settings per site, restore them on later visits, start in German, optionally detect the browser language, and fall back to English for missing translations.
 
 Some options depend on browser support, including speech synthesis, Web Audio, `MutationObserver`, and CSS Custom Highlight. Optional reading fonts are fetched from their configured font providers when selected.
 

@@ -42,5 +42,12 @@ export function createReadingTime(
     if (getState().readingTime) calculate();
   }
 
-  return { calculate, updateScope, schedule, sync, refreshText: () => calculate() };
+  function resetScope(): void {
+    currentScope = null;
+    if (frame) window.cancelAnimationFrame(frame);
+    frame = 0;
+    calculate();
+  }
+
+  return { calculate, updateScope, schedule, sync, resetScope, refreshText: () => calculate() };
 }

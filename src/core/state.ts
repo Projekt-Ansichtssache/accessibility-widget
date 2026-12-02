@@ -41,7 +41,9 @@ export function normalizeState(raw: unknown): WidgetState {
     typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
 
   return {
-    language: normalizeLanguage(source.language),
+    language: source.language === undefined
+      ? DEFAULTS.language
+      : normalizeLanguage(source.language),
     widgetTheme: oneOf(source.widgetTheme, ["system", "light", "dark"], DEFAULTS.widgetTheme),
     profile: nullableOneOf(source.profile, PROFILE_IDS),
     contrast: oneOf(source.contrast, ["normal", "dark", "light", "high"], DEFAULTS.contrast),
@@ -104,10 +106,6 @@ export function migrateState(current: WidgetState): boolean {
   }
   if (current.profile === "adhs" && current.colorTheme === "soft") {
     current.colorTheme = DEFAULTS.colorTheme;
-    migrated = true;
-  }
-  if (current.profile === "adhs" && current.focusMode && !current.readingRuler) {
-    current.readingRuler = true;
     migrated = true;
   }
   if (current.profile === "dyslexie") {

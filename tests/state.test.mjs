@@ -18,9 +18,19 @@ const bundled = await build({
   write: false,
   logLevel: "silent",
 });
-const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
+const presetsBundle = await build({
+  entryPoints: [path.join(root, "src", "presets", "accessibility.ts")],
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  write: false,
+  logLevel: "silent",
+});
+const moduleUrl = (output) =>
+  `data:text/javascript;base64,${Buffer.from(output.contents).toString("base64")}`;
 const { normalizeState, migrateState, loadState, saveState, setSetting, resetState, getState } =
-  await import(moduleUrl);
+  await import(moduleUrl(bundled.outputFiles[0]));
+const { PROFILE_PRESETS } = await import(moduleUrl(presetsBundle.outputFiles[0]));
 
 test("stored values are normalised with legacy defaults", () => {
   const state = normalizeState({ bogus: true, profile: "unknown", widgetTheme: "neon", rulerHeight: "abc" });
@@ -34,7 +44,9 @@ test("stored values are normalised with legacy defaults", () => {
   assert.equal(normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).breakSeconds, 0);
   assert.equal(normalizeState({ pomodoroSeconds: "12" }).pomodoroSeconds, 12);
   assert.equal(state.calmNotifications, true);
-  assert.equal(normalizeState(null).language, "auto");
+  assert.equal(normalizeState(null).language, "de-DE");
+  assert.equal(normalizeState({}).language, "de-DE");
+  assert.equal(normalizeState({ language: "auto" }).language, "auto");
   assert.equal(normalizeState({ textSize: "150" }).textSize, 150);
   assert.equal(normalizeState({ language: "de" }).language, "de-DE");
   assert.equal(normalizeState({ language: "en" }).language, "en-US");
@@ -60,11 +72,14 @@ test("legacy dyslexia settings are migrated to the current preset", () => {
   assert.equal(previous.readingFont, "opendyslexic");
 });
 
-test("ADHS and ruler-height repairs match the legacy behaviour", () => {
+test("ADHS profile does not enable focus mode or the reading ruler automatically", () => {
+  assert.equal(PROFILE_PRESETS.adhs.focusMode, false);
+  assert.equal(PROFILE_PRESETS.adhs.readingRuler, false);
+
   const adhs = normalizeState({ profile: "adhs", colorTheme: "soft", focusMode: true, readingRuler: false });
   assert.equal(migrateState(adhs), true);
   assert.equal(adhs.colorTheme, "normal");
-  assert.equal(adhs.readingRuler, true);
+  assert.equal(adhs.readingRuler, false);
 
   const thin = normalizeState({ rulerHeight: 20 });
   assert.equal(migrateState(thin), true);

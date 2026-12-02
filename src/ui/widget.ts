@@ -37,6 +37,7 @@ export function createWidget(
   motion: MotionController,
 ): void {
   document.getElementById(CONFIG.widgetId)?.remove();
+  const originalDocumentLanguage = document.documentElement.getAttribute("lang");
 
   const host = document.createElement("div");
   host.id = CONFIG.widgetId;
@@ -209,10 +210,20 @@ export function createWidget(
       speech.stop();
       resetState();
       pomodoro.reset();
+      magnifier.clear();
+      readingTime.resetScope();
       host.lang = language();
+      shadow.querySelectorAll<HTMLDetailsElement>("[data-profile-settings]").forEach((details) => {
+        details.open = details.dataset.profileSettings === "general";
+      });
+      tabs.switchTab("btn-profiles");
       applyTranslations(shadow, language());
       syncUI();
-      setDocumentLanguage(language());
+      if (originalDocumentLanguage === null) {
+        document.documentElement.removeAttribute("lang");
+      } else {
+        document.documentElement.setAttribute("lang", originalDocumentLanguage);
+      }
       refreshDynamicText();
       ctx.save();
     },

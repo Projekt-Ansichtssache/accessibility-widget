@@ -316,7 +316,7 @@ export function buildPanelMarkup(
               <details class="profile-disclosure" data-profile-settings="vision">
                 <summary data-i18n="visualImpairment">${t("visualImpairment")}</summary>
                 <div class="profile-settings-content reading-aids-grid">
-                  ${rangeRow(state, t, { id: "vision-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSizeVisual", min: 80, max: 200, step: 5 })}
+                  ${rangeRow(state, t, { id: "vision-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSizeVisual", min: 80, max: 400, step: 5 })}
                   ${rangeRow(state, t, { id: "vision-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeightVisual", min: 100, max: 220, step: 5 })}
                   ${rangeRow(state, t, { id: "vision-letter-spacing", labelKey: "letterSpacing", setting: "letterSpacing", ariaKey: "letterSpacingVisual", min: 100, max: 180, step: 5 })}
                   ${selectRow(state, t, { id: "vision-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "readingFontVisual", options: FONT_OPTIONS })}

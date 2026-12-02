@@ -7,7 +7,7 @@ export const CONFIG: WidgetConfig = {
 };
 
 export const DEFAULTS: Defaults = {
-  language: "auto",
+  language: "de-DE",
   widgetTheme: "system",
   profile: null,
   contrast: "normal",
