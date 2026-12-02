@@ -44,9 +44,10 @@ export function t(
   language?: EffectiveLanguage,
 ): string {
   const dictionary =
-    language && isLocaleCode(language) ? dictionariesByLocale[language] : undefined;
-  const template =
-    dictionary?.[key] ?? fallbackDictionary[key] ?? String(key);
+    language && isLocaleCode(language)
+      ? dictionariesByLocale[language]
+      : undefined;
+  const template = dictionary?.[key] ?? fallbackDictionary[key] ?? String(key);
 
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {

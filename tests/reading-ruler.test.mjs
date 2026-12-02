@@ -45,7 +45,11 @@ test("reading ruler matches the full image height and centers over it", () => {
   globalThis.window = { innerHeight: 600 };
 
   try {
-    const readingRuler = createReadingRuler(ruler, { clear() {}, update() {} }, () => state);
+    const readingRuler = createReadingRuler(
+      ruler,
+      { clear() {}, update() {} },
+      () => state,
+    );
     readingRuler.position(40, 420);
 
     assert.equal(ruler.style.height, "300px");

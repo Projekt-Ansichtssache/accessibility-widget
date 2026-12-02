@@ -39,8 +39,11 @@ export function createPageOutline(
       return;
     }
 
-    const headings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(
-      (heading) => !heading.closest(`#${CONFIG.widgetId}`) && heading.textContent?.trim(),
+    const headings = Array.from(
+      document.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+    ).filter(
+      (heading) =>
+        !heading.closest(`#${CONFIG.widgetId}`) && heading.textContent?.trim(),
     );
 
     headings.forEach((heading, index) => {
@@ -80,7 +83,8 @@ export function createCollapsibleParagraphs(getState: () => WidgetState) {
       else paragraph.setAttribute("role", original.role);
       if (original.tabIndex === null) paragraph.removeAttribute("tabindex");
       else paragraph.setAttribute("tabindex", original.tabIndex);
-      if (original.expanded === null) paragraph.removeAttribute("aria-expanded");
+      if (original.expanded === null)
+        paragraph.removeAttribute("aria-expanded");
       else paragraph.setAttribute("aria-expanded", original.expanded);
     });
     originals.clear();
@@ -93,8 +97,14 @@ export function createCollapsibleParagraphs(getState: () => WidgetState) {
     }
 
     elementsMatching(root, "p").forEach((paragraph) => {
-      if (paragraph.closest(`#${CONFIG.widgetId}`) || originals.has(paragraph)) return;
-      if (paragraph.querySelector("a, button, input, select, textarea, [tabindex]")) return;
+      if (paragraph.closest(`#${CONFIG.widgetId}`) || originals.has(paragraph))
+        return;
+      if (
+        paragraph.querySelector(
+          "a, button, input, select, textarea, [tabindex]",
+        )
+      )
+        return;
       if ((paragraph.textContent?.trim().split(/\s+/).length ?? 0) < 90) return;
 
       originals.set(paragraph, {
@@ -104,7 +114,8 @@ export function createCollapsibleParagraphs(getState: () => WidgetState) {
       });
       paragraph.classList.add("a11y-collapsible");
       paragraph.setAttribute("role", "button");
-      if (!paragraph.hasAttribute("tabindex")) paragraph.setAttribute("tabindex", "0");
+      if (!paragraph.hasAttribute("tabindex"))
+        paragraph.setAttribute("tabindex", "0");
       paragraph.setAttribute("aria-expanded", "false");
     });
   }

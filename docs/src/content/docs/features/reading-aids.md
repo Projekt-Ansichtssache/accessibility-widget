@@ -1,5 +1,5 @@
 ---
-title: 'Reading aids'
+title: "Reading aids"
 ---
 
 The widget includes tools that help visitors track or focus on page content:

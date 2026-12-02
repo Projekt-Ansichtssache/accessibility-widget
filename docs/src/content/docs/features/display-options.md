@@ -1,5 +1,5 @@
 ---
-title: 'Display options'
+title: "Display options"
 ---
 
 Visitors can adjust several visual properties of the current website from the widget panel. The widget applies page-level styles while keeping its own interface isolated in a Shadow DOM.

@@ -66,7 +66,8 @@ export function createReadingRuler(
 
     if (caretRect && caretRect.height && textElement) {
       const style = getComputedStyle(textElement);
-      const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+      const lineHeight =
+        parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
       return {
         top: caretRect.top + caretRect.height / 2 - lineHeight / 2,
         height: lineHeight,
@@ -76,9 +77,14 @@ export function createReadingRuler(
 
     const bounds = target.getBoundingClientRect();
     const style = getComputedStyle(target);
-    const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+    const lineHeight =
+      parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
     const lineIndex = Math.max(0, Math.floor((y - bounds.top) / lineHeight));
-    return { top: bounds.top + lineIndex * lineHeight, height: lineHeight, isImage: false };
+    return {
+      top: bounds.top + lineIndex * lineHeight,
+      height: lineHeight,
+      isImage: false,
+    };
   }
 
   function position(x: number, y: number): void {
@@ -92,16 +98,27 @@ export function createReadingRuler(
     if (!line) return;
 
     const viewportHeight = window.innerHeight;
-    const bandHeightValue = line.isImage ? line.height : line.height * state.rulerHeight / 100;
-    if (!viewportHeight || !Number.isFinite(bandHeightValue) || bandHeightValue <= 0) {
+    const bandHeightValue = line.isImage
+      ? line.height
+      : (line.height * state.rulerHeight) / 100;
+    if (
+      !viewportHeight ||
+      !Number.isFinite(bandHeightValue) ||
+      bandHeightValue <= 0
+    ) {
       clearBand();
       return;
     }
 
     const minimumBand = state.focusMode ? 16 : 1;
-    bandHeight = Math.min(Math.max(bandHeightValue, minimumBand), viewportHeight);
+    bandHeight = Math.min(
+      Math.max(bandHeightValue, minimumBand),
+      viewportHeight,
+    );
     const centerY =
-      line.isImage || state.rulerMovement === "snap" ? line.top + line.height / 2 : y;
+      line.isImage || state.rulerMovement === "snap"
+        ? line.top + line.height / 2
+        : y;
     lastX = x;
     lastY = centerY;
     const top = centerY - bandHeight / 2;
@@ -110,7 +127,10 @@ export function createReadingRuler(
 
     ruler.style.height = `${bandHeight}px`;
     ruler.style.top = `${boundedTop}px`;
-    ruler.classList.toggle("visible", !!state.readingRuler || !!state.focusMode);
+    ruler.classList.toggle(
+      "visible",
+      !!state.readingRuler || !!state.focusMode,
+    );
     if (state.focusMode) focusMode.update(boundedTop, bandHeight);
     else focusMode.clear();
   }
@@ -121,7 +141,9 @@ export function createReadingRuler(
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     if (
       event.target instanceof Element &&
-      event.target.closest(`#${CONFIG.widgetId}, input, textarea, select, [contenteditable="true"]`)
+      event.target.closest(
+        `#${CONFIG.widgetId}, input, textarea, select, [contenteditable="true"]`,
+      )
     ) {
       return;
     }
@@ -138,7 +160,8 @@ export function createReadingRuler(
   function update(): void {
     const state = getState();
     const rulerActive = !!state.readingRuler || !!state.focusMode;
-    const hasBand = rulerActive && Number.isFinite(bandHeight) && bandHeight > 0;
+    const hasBand =
+      rulerActive && Number.isFinite(bandHeight) && bandHeight > 0;
     ruler.classList.toggle("visible", hasBand);
     if (!hasBand) {
       clearBand();

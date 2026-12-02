@@ -17,8 +17,12 @@ interface TimerElements {
 }
 
 function formatTimer(seconds: number): string {
-  const minutes = Math.floor(seconds / 60).toString().padStart(2, "0");
-  const remainder = Math.max(0, seconds % 60).toString().padStart(2, "0");
+  const minutes = Math.floor(seconds / 60)
+    .toString()
+    .padStart(2, "0");
+  const remainder = Math.max(0, seconds % 60)
+    .toString()
+    .padStart(2, "0");
   return `${minutes}:${remainder}`;
 }
 
@@ -55,9 +59,12 @@ export function createPomodoro(
     const audioWindow = window as Window & {
       webkitAudioContext?: typeof AudioContext;
     };
-    const AudioContextClass = window.AudioContext || audioWindow.webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext || audioWindow.webkitAudioContext;
     if (!AudioContextClass) {
-      console.warn("[accessibility-widget] Timer sound is unavailable: Web Audio is not supported.");
+      console.warn(
+        "[accessibility-widget] Timer sound is unavailable: Web Audio is not supported.",
+      );
       return false;
     }
 
@@ -67,12 +74,18 @@ export function createPomodoro(
       }
       if (audioContext.state === "suspended") {
         void audioContext.resume().catch((error: unknown) => {
-          console.warn("[accessibility-widget] Could not resume timer audio.", error);
+          console.warn(
+            "[accessibility-widget] Could not resume timer audio.",
+            error,
+          );
         });
       }
       return true;
     } catch (error) {
-      console.warn("[accessibility-widget] Could not prepare timer audio.", error);
+      console.warn(
+        "[accessibility-widget] Could not prepare timer audio.",
+        error,
+      );
       return false;
     }
   }
@@ -86,7 +99,10 @@ export function createPomodoro(
       oscillator.type = "sine";
       oscillator.frequency.value = 660;
       gain.gain.setValueAtTime(0.12, audioContext.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.35);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + 0.35,
+      );
       oscillator.connect(gain);
       gain.connect(audioContext.destination);
       oscillator.start();
@@ -100,7 +116,10 @@ export function createPomodoro(
     noticeKey = key;
     elements.noticeText.textContent = t(key);
     elements.notice.hidden = false;
-    elements.notice.classList.toggle("assertive", !getState().calmNotifications);
+    elements.notice.classList.toggle(
+      "assertive",
+      !getState().calmNotifications,
+    );
     elements.notice.setAttribute(
       "aria-live",
       getState().calmNotifications ? "polite" : "assertive",
@@ -175,7 +194,8 @@ export function createPomodoro(
     },
     refreshText: () => {
       updateDisplay();
-      if (!elements.notice.hidden && noticeKey) elements.noticeText.textContent = t(noticeKey);
+      if (!elements.notice.hidden && noticeKey)
+        elements.noticeText.textContent = t(noticeKey);
     },
     resetAfterSettingsChange: () => {
       if (!interval && phase === "focus") {

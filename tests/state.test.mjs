@@ -28,20 +28,40 @@ const presetsBundle = await build({
 });
 const moduleUrl = (output) =>
   `data:text/javascript;base64,${Buffer.from(output.contents).toString("base64")}`;
-const { normalizeState, migrateState, loadState, saveState, setSetting, resetState, getState } =
-  await import(moduleUrl(bundled.outputFiles[0]));
-const { PROFILE_PRESETS } = await import(moduleUrl(presetsBundle.outputFiles[0]));
+const {
+  normalizeState,
+  migrateState,
+  loadState,
+  saveState,
+  setSetting,
+  resetState,
+  getState,
+} = await import(moduleUrl(bundled.outputFiles[0]));
+const { PROFILE_PRESETS } = await import(
+  moduleUrl(presetsBundle.outputFiles[0])
+);
 
 test("stored values are normalised with legacy defaults", () => {
-  const state = normalizeState({ bogus: true, profile: "unknown", widgetTheme: "neon", rulerHeight: "abc" });
+  const state = normalizeState({
+    bogus: true,
+    profile: "unknown",
+    widgetTheme: "neon",
+    rulerHeight: "abc",
+  });
   assert.equal(state.profile, null);
   assert.equal(state.widgetTheme, "system");
   assert.equal(state.rulerHeight, 100);
   assert.equal(state.textSize, 100);
   assert.equal(state.pomodoroSeconds, 0);
   assert.equal(state.breakSeconds, 0);
-  assert.equal(normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).pomodoroSeconds, 59);
-  assert.equal(normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).breakSeconds, 0);
+  assert.equal(
+    normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).pomodoroSeconds,
+    59,
+  );
+  assert.equal(
+    normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).breakSeconds,
+    0,
+  );
   assert.equal(normalizeState({ pomodoroSeconds: "12" }).pomodoroSeconds, 12);
   assert.equal(state.calmNotifications, true);
   assert.equal(normalizeState(null).language, "de-DE");
@@ -76,7 +96,12 @@ test("ADHS profile does not enable focus mode or the reading ruler automatically
   assert.equal(PROFILE_PRESETS.adhs.focusMode, false);
   assert.equal(PROFILE_PRESETS.adhs.readingRuler, false);
 
-  const adhs = normalizeState({ profile: "adhs", colorTheme: "soft", focusMode: true, readingRuler: false });
+  const adhs = normalizeState({
+    profile: "adhs",
+    colorTheme: "soft",
+    focusMode: true,
+    readingRuler: false,
+  });
   assert.equal(migrateState(adhs), true);
   assert.equal(adhs.colorTheme, "normal");
   assert.equal(adhs.readingRuler, false);
@@ -91,7 +116,11 @@ test("ADHS profile does not enable focus mode or the reading ruler automatically
 });
 
 test("already-valid states are left untouched", () => {
-  const state = normalizeState({ textSize: 130, profile: "vision", rulerHeight: 120 });
+  const state = normalizeState({
+    textSize: 130,
+    profile: "vision",
+    rulerHeight: 120,
+  });
   assert.equal(migrateState(state), false);
   assert.equal(state.textSize, 130);
   assert.equal(state.rulerHeight, 120);

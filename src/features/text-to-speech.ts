@@ -31,7 +31,9 @@ function createTextRange(root: Node, start: number, end: number): Range | null {
     acceptNode(node) {
       const parent = node.parentElement;
       return parent &&
-        !parent.closest(`#${CONFIG.widgetId}, script, style, noscript, [aria-hidden="true"]`)
+        !parent.closest(
+          `#${CONFIG.widgetId}, script, style, noscript, [aria-hidden="true"]`,
+        )
         ? NodeFilter.FILTER_ACCEPT
         : NodeFilter.FILTER_REJECT;
     },
@@ -60,7 +62,10 @@ function createTextRange(root: Node, start: number, end: number): Range | null {
 
   if (!startNode || !endNode) return null;
   const range = document.createRange();
-  range.setStart(startNode, Math.min(startOffset, startNode.nodeValue?.length ?? 0));
+  range.setStart(
+    startNode,
+    Math.min(startOffset, startNode.nodeValue?.length ?? 0),
+  );
   range.setEnd(endNode, Math.min(endOffset, endNode.nodeValue?.length ?? 0));
   return range;
 }
@@ -84,12 +89,16 @@ export function createTextToSpeech(
   }
 
   function clearHighlight(): void {
-    const css = (window as Window & { CSS?: { highlights?: HighlightRegistry } }).CSS;
+    const css = (
+      window as Window & { CSS?: { highlights?: HighlightRegistry } }
+    ).CSS;
     css?.highlights?.delete("a11y-speech");
   }
 
   function highlightSentence(charIndex: number): void {
-    const css = (window as Window & { CSS?: { highlights?: HighlightRegistry } }).CSS;
+    const css = (
+      window as Window & { CSS?: { highlights?: HighlightRegistry } }
+    ).CSS;
     const HighlightClass = (
       window as Window & { Highlight?: HighlightConstructor }
     ).Highlight;
@@ -102,7 +111,9 @@ export function createTextToSpeech(
       return;
     }
 
-    const sentence = sentences.find((item) => charIndex >= item.start && charIndex <= item.end);
+    const sentence = sentences.find(
+      (item) => charIndex >= item.start && charIndex <= item.end,
+    );
     if (!sentence || !speechRoot) return;
     const range = createTextRange(
       speechRoot,
@@ -151,7 +162,10 @@ export function createTextToSpeech(
   }
 
   function start(): void {
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+    if (
+      !window.speechSynthesis ||
+      typeof SpeechSynthesisUtterance === "undefined"
+    ) {
       setStatus("speechUnsupported");
       return;
     }
@@ -174,7 +188,10 @@ export function createTextToSpeech(
     const sentencePattern = /[^.!?。！？]+(?:[.!?。！？]+|$)/g;
     let match: RegExpExecArray | null;
     while ((match = sentencePattern.exec(source.text))) {
-      sentences.push({ start: match.index, end: match.index + match[0].length });
+      sentences.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      });
     }
 
     utterance = new SpeechSynthesisUtterance(source.text);

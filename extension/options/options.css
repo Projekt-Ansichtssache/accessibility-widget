@@ -9,7 +9,11 @@
   --accent: #1769aa;
   --button-text: #1d4f7a;
   --error: #a32626;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {

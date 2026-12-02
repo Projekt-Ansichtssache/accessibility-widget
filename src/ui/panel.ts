@@ -1,7 +1,4 @@
-import {
-  detectLanguage,
-  getLanguageOptions,
-} from "../core/language";
+import { detectLanguage, getLanguageOptions } from "../core/language";
 import type {
   EffectiveLanguage,
   TranslationKey,
@@ -51,7 +48,11 @@ function text(key: TranslationKey, t: Translator): string {
   return `<span data-i18n="${key}">${t(key)}</span>`;
 }
 
-function selectedAttribute(state: WidgetState, setting: keyof WidgetState, value: string): string {
+function selectedAttribute(
+  state: WidgetState,
+  setting: keyof WidgetState,
+  value: string,
+): string {
   return String(state[setting]) === value ? " selected" : "";
 }
 
@@ -89,7 +90,11 @@ export function updateLanguageOptions(
   select.value = String(state.language);
 }
 
-function selectRow(state: WidgetState, t: Translator, options: SelectRowOptions): string {
+function selectRow(
+  state: WidgetState,
+  t: Translator,
+  options: SelectRowOptions,
+): string {
   const choices = options.options
     .map(
       (option) =>
@@ -106,10 +111,15 @@ function selectRow(state: WidgetState, t: Translator, options: SelectRowOptions)
     </label>`;
 }
 
-function rangeRow(state: WidgetState, t: Translator, options: RangeRowOptions): string {
-  const output = options.setting === "speechRate"
-    ? `${Number(state[options.setting]).toFixed(1)}×`
-    : `${String(state[options.setting])}%`;
+function rangeRow(
+  state: WidgetState,
+  t: Translator,
+  options: RangeRowOptions,
+): string {
+  const output =
+    options.setting === "speechRate"
+      ? `${Number(state[options.setting]).toFixed(1)}×`
+      : `${String(state[options.setting])}%`;
 
   return `
     <label class="range-row" for="${options.id}">
@@ -118,7 +128,11 @@ function rangeRow(state: WidgetState, t: Translator, options: RangeRowOptions): 
     </label>`;
 }
 
-function toggleRow(state: WidgetState, t: Translator, options: ToggleRowOptions): string {
+function toggleRow(
+  state: WidgetState,
+  t: Translator,
+  options: ToggleRowOptions,
+): string {
   const className = options.extraClass ? ` ${options.extraClass}` : "";
   const description = options.extraClass
     ? `<span class="link-highlight-description" id="link-highlight-description" data-i18n="highlightLinksDescription">${t("highlightLinksDescription")}</span>`
@@ -133,7 +147,11 @@ function toggleRow(state: WidgetState, t: Translator, options: ToggleRowOptions)
     </div>`;
 }
 
-function stepper(state: WidgetState, t: Translator, options: StepperOptions): string {
+function stepper(
+  state: WidgetState,
+  t: Translator,
+  options: StepperOptions,
+): string {
   return `
     <div class="section-label" data-i18n="${options.labelKey}">${t(options.labelKey)}</div>
     <div class="stepper-row">
@@ -145,16 +163,37 @@ function stepper(state: WidgetState, t: Translator, options: StepperOptions): st
 }
 
 const SYSTEM_FONT: OptionDefinition = { value: "system", labelKey: "system" };
-const ATKINSON_FONT: OptionDefinition = { value: "atkinson", labelKey: "fontAtkinson" };
-const LEXEND_FONT: OptionDefinition = { value: "lexend", labelKey: "fontLexend" };
+const ATKINSON_FONT: OptionDefinition = {
+  value: "atkinson",
+  labelKey: "fontAtkinson",
+};
+const LEXEND_FONT: OptionDefinition = {
+  value: "lexend",
+  labelKey: "fontLexend",
+};
 const OPEN_DYSLEXIC_FONT: OptionDefinition = {
   value: "opendyslexic",
   labelKey: "fontOpenDyslexic",
 };
 
-const FONT_OPTIONS: OptionDefinition[] = [SYSTEM_FONT, ATKINSON_FONT, LEXEND_FONT, OPEN_DYSLEXIC_FONT];
-const DYSLEXIA_FONT_OPTIONS: OptionDefinition[] = [SYSTEM_FONT, OPEN_DYSLEXIC_FONT, LEXEND_FONT, ATKINSON_FONT];
-const ADHD_FONT_OPTIONS: OptionDefinition[] = [SYSTEM_FONT, OPEN_DYSLEXIC_FONT, ATKINSON_FONT, LEXEND_FONT];
+const FONT_OPTIONS: OptionDefinition[] = [
+  SYSTEM_FONT,
+  ATKINSON_FONT,
+  LEXEND_FONT,
+  OPEN_DYSLEXIC_FONT,
+];
+const DYSLEXIA_FONT_OPTIONS: OptionDefinition[] = [
+  SYSTEM_FONT,
+  OPEN_DYSLEXIC_FONT,
+  LEXEND_FONT,
+  ATKINSON_FONT,
+];
+const ADHD_FONT_OPTIONS: OptionDefinition[] = [
+  SYSTEM_FONT,
+  OPEN_DYSLEXIC_FONT,
+  ATKINSON_FONT,
+  LEXEND_FONT,
+];
 
 const ALIGN_OPTIONS: OptionDefinition[] = [
   { value: "standard", labelKey: "default" },

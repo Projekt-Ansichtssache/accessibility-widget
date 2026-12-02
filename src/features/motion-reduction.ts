@@ -61,7 +61,8 @@ export function createMotionReduction(
   function pauseAutoplayMedia(root: Node = document): void {
     if (!shouldReduceMotion()) {
       pausedVideos.forEach((hadAutoplay, video) => {
-        if (hadAutoplay && video.isConnected) video.setAttribute("autoplay", "");
+        if (hadAutoplay && video.isConnected)
+          video.setAttribute("autoplay", "");
       });
       pausedVideos.clear();
       return;
@@ -69,7 +70,8 @@ export function createMotionReduction(
 
     elementsMatching(root, "video[autoplay]").forEach((element) => {
       if (!(element instanceof HTMLVideoElement)) return;
-      if (!pausedVideos.has(element)) pausedVideos.set(element, element.hasAttribute("autoplay"));
+      if (!pausedVideos.has(element))
+        pausedVideos.set(element, element.hasAttribute("autoplay"));
       element.pause();
       element.removeAttribute("autoplay");
     });
@@ -91,7 +93,10 @@ export function createMotionReduction(
         }),
       );
     });
-    mediaObserver.observe(document.documentElement, { childList: true, subtree: true });
+    mediaObserver.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+    });
   }
 
   function applyGlobal(): void {
@@ -118,7 +123,8 @@ export function createMotionReduction(
         jquery(element).hasClass("slick-initialized") &&
         !pausedCarousels.has(element)
       ) {
-        const slider = jquery(element).slick("getSlick") as { slickPause?: () => void; slickPlay?: () => void } | undefined;
+        const slider = jquery(element).slick("getSlick") as
+          { slickPause?: () => void; slickPlay?: () => void } | undefined;
         if (slider?.slickPause) {
           slider.slickPause();
           pausedCarousels.set(element, () => slider.slickPlay?.());

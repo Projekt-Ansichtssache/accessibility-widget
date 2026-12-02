@@ -1,5 +1,5 @@
 ---
-title: 'Preferences and language'
+title: "Preferences and language"
 ---
 
 Widget choices are saved in the browser's `localStorage` under `a11y-widget-state` and restored when the widget is loaded again on the same origin. Browser storage is isolated by origin, so preferences are not shared across different domains. Clearing site data or using a private browsing session can remove or limit saved preferences.

@@ -2,7 +2,12 @@ import { CONFIG } from "../core/config";
 import { createContrastAdjustments } from "./contrast";
 import { buildGlobalCSS } from "../styles/global";
 import { updateReadingFontStylesheet } from "../styles/fonts";
-import type { GlobalStyleController, MotionController, Translator, WidgetState } from "../types";
+import type {
+  GlobalStyleController,
+  MotionController,
+  Translator,
+  WidgetState,
+} from "../types";
 
 interface OriginalTextStyle {
   fontSize: number;
@@ -42,7 +47,12 @@ export function createGlobalStyles(
     originalTextStyles.forEach((original, element) => {
       ["font-size", "line-height", "letter-spacing"].forEach((property) => {
         const value = original.inline[property];
-        if (value) element.style.setProperty(property, value, original.priority[property]);
+        if (value)
+          element.style.setProperty(
+            property,
+            value,
+            original.priority[property],
+          );
         else element.style.removeProperty(property);
       });
     });
@@ -52,26 +62,32 @@ export function createGlobalStyles(
   function applyTextAdjustments(): void {
     const state = getState();
     const active =
-      state.textSize !== 100 || state.lineHeight !== 100 || state.letterSpacing !== 100;
+      state.textSize !== 100 ||
+      state.lineHeight !== 100 ||
+      state.letterSpacing !== 100;
 
     if (!active) {
       restoreTextStyles();
       return;
     }
 
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
-      acceptNode(node) {
-        const element = node.parentElement;
-        if (
-          !node.nodeValue?.trim() ||
-          !element ||
-          element.closest(`#${CONFIG.widgetId}, script, style, noscript`)
-        ) {
-          return NodeFilter.FILTER_REJECT;
-        }
-        return NodeFilter.FILTER_ACCEPT;
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+      {
+        acceptNode(node) {
+          const element = node.parentElement;
+          if (
+            !node.nodeValue?.trim() ||
+            !element ||
+            element.closest(`#${CONFIG.widgetId}, script, style, noscript`)
+          ) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
       },
-    });
+    );
 
     const textElements = new Set<HTMLElement>();
     while (walker.nextNode()) {
@@ -84,9 +100,13 @@ export function createGlobalStyles(
       const computed = getComputedStyle(element);
       const fontSize = parseFloat(computed.fontSize) || 16;
       const lineHeight =
-        computed.lineHeight === "normal" ? fontSize * 1.5 : parseFloat(computed.lineHeight);
+        computed.lineHeight === "normal"
+          ? fontSize * 1.5
+          : parseFloat(computed.lineHeight);
       const letterSpacing =
-        computed.letterSpacing === "normal" ? 0 : parseFloat(computed.letterSpacing);
+        computed.letterSpacing === "normal"
+          ? 0
+          : parseFloat(computed.letterSpacing);
       originalTextStyles.set(element, {
         fontSize,
         lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.5,
@@ -107,31 +127,45 @@ export function createGlobalStyles(
     originalTextStyles.forEach((original, element) => {
       element.style.setProperty(
         "font-size",
-        `${original.fontSize * state.textSize / 100}px`,
+        `${(original.fontSize * state.textSize) / 100}px`,
         "important",
       );
       if (state.lineHeight === 100) {
         const value = original.inline["line-height"];
-        if (value) element.style.setProperty("line-height", value, original.priority["line-height"]);
+        if (value)
+          element.style.setProperty(
+            "line-height",
+            value,
+            original.priority["line-height"],
+          );
         else element.style.removeProperty("line-height");
       } else {
         element.style.setProperty(
           "line-height",
-          `${original.lineHeight * state.lineHeight / 100}px`,
+          `${(original.lineHeight * state.lineHeight) / 100}px`,
           "important",
         );
       }
       if (state.letterSpacing === 100) {
         const value = original.inline["letter-spacing"];
         if (value) {
-          element.style.setProperty("letter-spacing", value, original.priority["letter-spacing"]);
+          element.style.setProperty(
+            "letter-spacing",
+            value,
+            original.priority["letter-spacing"],
+          );
         } else {
           element.style.removeProperty("letter-spacing");
         }
       } else {
         const spacing =
-          original.letterSpacing + (state.letterSpacing / 100 - 1) * 0.2 * original.fontSize;
-        element.style.setProperty("letter-spacing", `${spacing}px`, "important");
+          original.letterSpacing +
+          (state.letterSpacing / 100 - 1) * 0.2 * original.fontSize;
+        element.style.setProperty(
+          "letter-spacing",
+          `${spacing}px`,
+          "important",
+        );
       }
     });
   }
@@ -154,11 +188,14 @@ export function createGlobalStyles(
     const htmlRoot = document.documentElement;
     htmlRoot.classList.toggle(
       "a11y-active",
-      state.textSize !== 100 || state.lineHeight !== 100 || state.letterSpacing !== 100,
+      state.textSize !== 100 ||
+        state.lineHeight !== 100 ||
+        state.letterSpacing !== 100,
     );
 
     document.body.classList.remove(...PROFILE_CLASSES);
-    if (state.profile) document.body.classList.add(`a11y-profile-${state.profile}`);
+    if (state.profile)
+      document.body.classList.add(`a11y-profile-${state.profile}`);
 
     htmlRoot.classList.remove(...CONTRAST_CLASSES);
     htmlRoot.classList.add(`a11y-contrast-${state.contrast}`);
@@ -178,20 +215,56 @@ export function createGlobalStyles(
       document.body.classList.add(`a11y-align-${state.textAlign}`);
     }
 
-    document.body.classList.toggle("a11y-heading-highlight", !!state.headingHighlight);
+    document.body.classList.toggle(
+      "a11y-heading-highlight",
+      !!state.headingHighlight,
+    );
     document.body.classList.toggle("a11y-focus-mode", !!state.focusMode);
-    document.body.classList.toggle("a11y-reduce-distractions", !!state.reduceDistractions);
-    document.body.classList.toggle("a11y-hide-distractions", !!state.hideDistractions);
+    document.body.classList.toggle(
+      "a11y-reduce-distractions",
+      !!state.reduceDistractions,
+    );
+    document.body.classList.toggle(
+      "a11y-hide-distractions",
+      !!state.hideDistractions,
+    );
     document.body.classList.toggle("a11y-bionic", !!state.bionicReading);
-    document.body.classList.toggle("a11y-limit-width", !!state.constrainLineWidth);
-    document.body.classList.toggle("a11y-highlight-paragraph", !!state.highlightParagraph);
-    document.body.classList.toggle("a11y-font-atkinson", state.readingFont === "atkinson");
-    document.body.classList.toggle("a11y-font-lexend", state.readingFont === "lexend");
-    document.body.classList.toggle("a11y-font-opendyslexic", state.readingFont === "opendyslexic");
-    document.body.classList.toggle("a11y-word-spacing", state.wordSpacing !== 100);
-    document.body.classList.toggle("a11y-background-cream", state.colorTheme === "cream");
-    document.body.classList.toggle("a11y-background-lightblue", state.colorTheme === "lightblue");
-    document.body.classList.toggle("a11y-collapse-long", !!state.collapseLongParagraphs);
+    document.body.classList.toggle(
+      "a11y-limit-width",
+      !!state.constrainLineWidth,
+    );
+    document.body.classList.toggle(
+      "a11y-highlight-paragraph",
+      !!state.highlightParagraph,
+    );
+    document.body.classList.toggle(
+      "a11y-font-atkinson",
+      state.readingFont === "atkinson",
+    );
+    document.body.classList.toggle(
+      "a11y-font-lexend",
+      state.readingFont === "lexend",
+    );
+    document.body.classList.toggle(
+      "a11y-font-opendyslexic",
+      state.readingFont === "opendyslexic",
+    );
+    document.body.classList.toggle(
+      "a11y-word-spacing",
+      state.wordSpacing !== 100,
+    );
+    document.body.classList.toggle(
+      "a11y-background-cream",
+      state.colorTheme === "cream",
+    );
+    document.body.classList.toggle(
+      "a11y-background-lightblue",
+      state.colorTheme === "lightblue",
+    );
+    document.body.classList.toggle(
+      "a11y-collapse-long",
+      !!state.collapseLongParagraphs,
+    );
     htmlRoot.classList.remove("a11y-large-cursor");
 
     motion.applyGlobal();

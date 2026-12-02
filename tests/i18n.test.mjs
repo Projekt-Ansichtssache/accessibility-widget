@@ -83,7 +83,8 @@ test("non-empty locale catalogs share the English key set", () => {
 
 test("interpolation placeholders match between the source and translations", () => {
   for (const locale of locales) {
-    if (locale === "en-US" || Object.keys(dictionaries[locale]).length === 0) continue;
+    if (locale === "en-US" || Object.keys(dictionaries[locale]).length === 0)
+      continue;
     for (const [key, source] of Object.entries(sourceDictionary)) {
       assert.deepEqual(
         placeholders(dictionaries[locale][key]),
@@ -101,7 +102,10 @@ test("empty locale catalogs fall back to English, including interpolation", asyn
   );
 
   for (const locale of emptyLocales) {
-    assert.equal(module.t("settings", undefined, locale), sourceDictionary.settings);
+    assert.equal(
+      module.t("settings", undefined, locale),
+      sourceDictionary.settings,
+    );
     assert.equal(
       module.t("readingProgressPercentLabel", { percent: 42 }, locale),
       sourceDictionary.readingProgressPercentLabel.replace("{percent}", "42"),
@@ -122,12 +126,15 @@ test("all literal translation keys used in source code exist in English", () => 
     const source = readFileSync(file, "utf8");
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) {
-        if (!match[1].includes("$") && !match[1].includes("{")) used.add(match[1]);
+        if (!match[1].includes("$") && !match[1].includes("{"))
+          used.add(match[1]);
       }
     }
   }
 
-  const missing = [...used].filter((key) => !Object.hasOwn(sourceDictionary, key));
+  const missing = [...used].filter(
+    (key) => !Object.hasOwn(sourceDictionary, key),
+  );
   assert.deepEqual(missing, [], "source contains keys missing from en-US.json");
 });
 
@@ -137,7 +144,10 @@ test("new locale files are discovered and missing keys fall back to English", as
 
   try {
     mkdirSync(temporaryI18n, { recursive: true });
-    cpSync(path.join(i18nRoot, "index.ts"), path.join(temporaryI18n, "index.ts"));
+    cpSync(
+      path.join(i18nRoot, "index.ts"),
+      path.join(temporaryI18n, "index.ts"),
+    );
     writeFileSync(
       path.join(temporaryI18n, "en-US.json"),
       readFileSync(path.join(i18nRoot, "en-US.json")),
@@ -164,7 +174,10 @@ test("new locale files are discovered and missing keys fall back to English", as
     );
 
     const module = await bundleModule(path.join(temporaryI18n, "index.ts"));
-    assert.deepEqual([...module.AVAILABLE_LOCALES], ["de-DE", "en-US", "it-IT"]);
+    assert.deepEqual(
+      [...module.AVAILABLE_LOCALES],
+      ["de-DE", "en-US", "it-IT"],
+    );
 
     assert.equal(
       module.t("settings", undefined, "de-DE"),
@@ -188,7 +201,10 @@ test("new locale files are discovered and missing keys fall back to English", as
 
 test("unknown locale codes fall back to English instead of throwing", async () => {
   const module = await bundleModule(path.join(i18nRoot, "index.ts"));
-  assert.equal(module.t("settings", undefined, "xx-XX"), sourceDictionary.settings);
+  assert.equal(
+    module.t("settings", undefined, "xx-XX"),
+    sourceDictionary.settings,
+  );
   assert.equal(
     module.t("readingProgressPercentLabel", { percent: 42 }, "xx-XX"),
     sourceDictionary.readingProgressPercentLabel.replace("{percent}", "42"),

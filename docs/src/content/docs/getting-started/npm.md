@@ -1,5 +1,5 @@
 ---
-title: 'Install with npm'
+title: "Install with npm"
 ---
 
 The public package is `@projekt-ansichtssache/accessibility-widget` and includes both browser bundles.

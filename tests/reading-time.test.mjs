@@ -17,9 +17,15 @@ const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles
 const { createReadingTime } = await import(moduleUrl);
 
 test("resetting the reading time scope returns to the main page and cancels pending work", () => {
-  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const originalDocument = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "document",
+  );
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
-  const originalElement = Object.getOwnPropertyDescriptor(globalThis, "Element");
+  const originalElement = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "Element",
+  );
   const main = { textContent: Array(200).fill("main").join(" ") };
   let cancelledFrame = 0;
 
@@ -66,11 +72,14 @@ test("resetting the reading time scope returns to the main page and cancels pend
     assert.equal(output.textContent, "1");
     assert.equal(cancelledFrame, 1);
   } finally {
-    if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+    if (originalDocument)
+      Object.defineProperty(globalThis, "document", originalDocument);
     else delete globalThis.document;
-    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    if (originalWindow)
+      Object.defineProperty(globalThis, "window", originalWindow);
     else delete globalThis.window;
-    if (originalElement) Object.defineProperty(globalThis, "Element", originalElement);
+    if (originalElement)
+      Object.defineProperty(globalThis, "Element", originalElement);
     else delete globalThis.Element;
   }
 });

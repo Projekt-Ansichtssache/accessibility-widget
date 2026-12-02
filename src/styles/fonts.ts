@@ -5,7 +5,8 @@ const FONT_STYLESHEET_ID = "a11y-reading-fonts";
 const GOOGLE_FONTS: Partial<Record<ReadingFont, string>> = {
   atkinson:
     "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap",
-  lexend: "https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap",
+  lexend:
+    "https://fonts.googleapis.com/css2?family=Lexend:wght@400;700&display=swap",
 };
 
 const OPEN_DYSLEXIC_FACES = `

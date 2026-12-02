@@ -8,7 +8,9 @@ const repo = process.env.GITHUB_REPOSITORY;
 const runnerTemp = process.env.RUNNER_TEMP;
 
 if (!tag || !apiKey || !repo || !runnerTemp) {
-  throw new Error("RELEASE_TAG, GEMINI_API_KEY, GITHUB_REPOSITORY and RUNNER_TEMP are required.");
+  throw new Error(
+    "RELEASE_TAG, GEMINI_API_KEY, GITHUB_REPOSITORY and RUNNER_TEMP are required.",
+  );
 }
 
 function run(command, args) {
@@ -24,7 +26,8 @@ function replaceMarkedBlock(existing, start, end, block) {
   const startIndex = existing.indexOf(start);
   if (startIndex === -1) return `${existing.trim()}\n\n${block}`.trim();
   const endIndex = existing.indexOf(end, startIndex);
-  if (endIndex === -1) throw new Error(`Found ${start} without matching ${end}.`);
+  if (endIndex === -1)
+    throw new Error(`Found ${start} without matching ${end}.`);
   const afterEnd = endIndex + end.length;
   return `${existing.slice(0, startIndex)}${block}${existing.slice(afterEnd)}`.trim();
 }
@@ -32,21 +35,49 @@ function replaceMarkedBlock(existing, start, end, block) {
 git("fetch", "--force", "--tags", "origin");
 const tags = git("tag", "--sort=-version:refname").split("\n").filter(Boolean);
 const currentIndex = tags.indexOf(tag);
-if (currentIndex === -1) throw new Error(`Release tag ${tag} was not found after fetching tags.`);
+if (currentIndex === -1)
+  throw new Error(`Release tag ${tag} was not found after fetching tags.`);
 const previousTag = tags[currentIndex + 1] || null;
 
-const commitLines = git("log", "--no-merges", "--format=%H%x09%s", previousTag ? `${previousTag}..${tag}` : tag);
+const commitLines = git(
+  "log",
+  "--no-merges",
+  "--format=%H%x09%s",
+  previousTag ? `${previousTag}..${tag}` : tag,
+);
 const commits = commitLines
-  ? commitLines.split("\n").map((line) => {
-      const [sha, ...subjectParts] = line.split("\t");
-      const shortSha = sha.slice(0, 7);
-      const subject = subjectParts.join("\\t");
-      return `- [${shortSha}](https://github.com/${repo}/commit/${sha}) — ${subject}`;
-    }).join("\n")
+  ? commitLines
+      .split("\n")
+      .map((line) => {
+        const [sha, ...subjectParts] = line.split("\t");
+        const shortSha = sha.slice(0, 7);
+        const subject = subjectParts.join("\\t");
+        return `- [${shortSha}](https://github.com/${repo}/commit/${sha}) — ${subject}`;
+      })
+      .join("\n")
   : "";
 const diff = previousTag
-  ? git("diff", "--no-ext-diff", "--unified=2", previousTag, tag, "--", ":!package-lock.json", ":!*.lock")
-  : git("show", "--format=", "--root", "--no-ext-diff", "--unified=2", tag, "--", ":!package-lock.json", ":!*.lock");
+  ? git(
+      "diff",
+      "--no-ext-diff",
+      "--unified=2",
+      previousTag,
+      tag,
+      "--",
+      ":!package-lock.json",
+      ":!*.lock",
+    )
+  : git(
+      "show",
+      "--format=",
+      "--root",
+      "--no-ext-diff",
+      "--unified=2",
+      tag,
+      "--",
+      ":!package-lock.json",
+      ":!*.lock",
+    );
 
 const source = [
   `Release tag: ${tag}`,
@@ -70,23 +101,32 @@ Return only the Markdown release notes, without a top-level release title.
 SOURCE:
 ${source}`;
 
-const response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
-  method: "POST",
-  headers: {
-    Authorization: `Bearer ${apiKey}`,
-    "Content-Type": "application/json",
+const response = await fetch(
+  "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+  {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You produce accurate software release notes. Never infer changes that are not supported by the input.",
+        },
+        { role: "user", content: prompt },
+      ],
+    }),
   },
-  body: JSON.stringify({
-    model,
-    temperature: 0.2,
-    messages: [
-      { role: "system", content: "You produce accurate software release notes. Never infer changes that are not supported by the input." },
-      { role: "user", content: prompt },
-    ],
-  }),
-});
+);
 if (!response.ok) {
-  throw new Error(`Gemini API error (${response.status}): ${await response.text()}`);
+  throw new Error(
+    `Gemini API error (${response.status}): ${await response.text()}`,
+  );
 }
 const payload = await response.json();
 const notes = payload.choices?.[0]?.message?.content?.trim();
@@ -106,22 +146,47 @@ try {
   if (error.code !== "ENOENT") throw error;
 }
 if (!changelog) {
-  changelog = "# Changelog\n\nAll notable changes to this project are documented here.";
+  changelog =
+    "# Changelog\n\nAll notable changes to this project are documented here.";
 }
 changelog = replaceMarkedBlock(changelog, start, end, block);
 await writeFile("CHANGELOG.md", changelog.trimEnd() + "\n");
 
-const releaseBody = gh("release", "view", tag, "--repo", repo, "--json", "body", "--jq", ".body // \"\"");
+const releaseBody = gh(
+  "release",
+  "view",
+  tag,
+  "--repo",
+  repo,
+  "--json",
+  "body",
+  "--jq",
+  '.body // ""',
+);
 const updatedBody = replaceMarkedBlock(releaseBody, start, end, block);
 await writeFile(`${runnerTemp}/release-notes.md`, updatedBody + "\n");
-gh("release", "edit", tag, "--repo", repo, "--notes-file", `${runnerTemp}/release-notes.md`);
+gh(
+  "release",
+  "edit",
+  tag,
+  "--repo",
+  repo,
+  "--notes-file",
+  `${runnerTemp}/release-notes.md`,
+);
 
 git("config", "user.name", "github-actions[bot]");
-git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com");
+git(
+  "config",
+  "user.email",
+  "41898282+github-actions[bot]@users.noreply.github.com",
+);
 git("add", "CHANGELOG.md");
 try {
   git("diff", "--cached", "--quiet");
-  console.log("CHANGELOG.md already contains this release entry; no commit needed.");
+  console.log(
+    "CHANGELOG.md already contains this release entry; no commit needed.",
+  );
 } catch {
   git("commit", "-m", `docs: update changelog for ${tag}`);
   git("push", "origin", "HEAD:main");

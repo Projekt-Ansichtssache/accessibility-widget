@@ -14,12 +14,14 @@ export function buildGlobalCSS(state: WidgetState, t: Translator): string {
     lexend: "Lexend, Arial, sans-serif",
     opendyslexic: '"OpenDyslexic", Arial, sans-serif',
   };
-  const readingFontFamily = fontFamilies[state.readingFont] || fontFamilies.system;
+  const readingFontFamily =
+    fontFamilies[state.readingFont] || fontFamilies.system;
   const pageFilters: string[] = [];
   if (state.profile === "vision") pageFilters.push("contrast(1.2)");
   if (state.grayscale) pageFilters.push("grayscale(1)");
   if (state.colorTheme === "sepia") pageFilters.push("sepia(0.35)");
-  if (state.colorTheme === "dark") pageFilters.push("invert(0.92) hue-rotate(180deg)");
+  if (state.colorTheme === "dark")
+    pageFilters.push("invert(0.92) hue-rotate(180deg)");
   if (state.colorTheme === "soft") pageFilters.push("saturate(0.72)");
   if (state.reducedSaturation) pageFilters.push("saturate(0.55)");
   const pageFilter = pageFilters.join(" ") || "none";
@@ -29,7 +31,7 @@ export function buildGlobalCSS(state: WidgetState, t: Translator): string {
 
 /* Text sizing & spacing on html */
 html.a11y-active {
-  font-size: ${Math.round(txtScale * 100) / 100 * 100}% !important;
+  font-size: ${(Math.round(txtScale * 100) / 100) * 100}% !important;
 }
 html.a11y-active {
   line-height: ${lh} !important;

@@ -1,5 +1,5 @@
 ---
-title: 'JavaScript integration'
+title: "JavaScript integration"
 ---
 
 The npm package can be imported from a browser entry point when you use a JavaScript bundler:

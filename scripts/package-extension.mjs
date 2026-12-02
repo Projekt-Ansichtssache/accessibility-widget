@@ -4,7 +4,13 @@ import { fileURLToPath } from "node:url";
 import { deflateRawSync } from "node:zlib";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-const ignoredNames = new Set([".git", "node_modules", "web-ext-artifacts", "README.md", "LICENSE"]);
+const ignoredNames = new Set([
+  ".git",
+  "node_modules",
+  "web-ext-artifacts",
+  "README.md",
+  "LICENSE",
+]);
 const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
   for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
@@ -24,7 +30,8 @@ async function collectFiles(dir, prefix = "") {
     if (ignoredNames.has(entry.name) || entry.name.startsWith(".")) continue;
     const absolute = path.join(dir, entry.name);
     const relative = prefix ? `${prefix}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) files.push(...(await collectFiles(absolute, relative)));
+    if (entry.isDirectory())
+      files.push(...(await collectFiles(absolute, relative)));
     else if (entry.isFile()) files.push({ absolute, relative });
   }
   return files;
@@ -90,11 +97,16 @@ function zipBuffer(files) {
 
 function validateVersion(version) {
   if (!/^\d+(?:\.\d+){1,3}$/.test(version)) {
-    throw new Error(`Invalid extension version "${version}"; expected numeric components such as 1.2.3`);
+    throw new Error(
+      `Invalid extension version "${version}"; expected numeric components such as 1.2.3`,
+    );
   }
 }
 
-export async function createExtensionArchives(projectRoot, version = undefined) {
+export async function createExtensionArchives(
+  projectRoot,
+  version = undefined,
+) {
   if (version) validateVersion(version);
   const extensionDir = path.join(projectRoot, "extension");
   const distDir = path.join(projectRoot, "dist");
@@ -107,10 +119,16 @@ export async function createExtensionArchives(projectRoot, version = undefined) 
     if (file.relative === "manifest.json") {
       const manifest = JSON.parse(data.toString("utf8"));
       if (version) manifest.version = version;
-      firefoxFiles.push({ name: file.relative, data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`) });
+      firefoxFiles.push({
+        name: file.relative,
+        data: Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`),
+      });
       const chromeManifest = structuredClone(manifest);
       delete chromeManifest.background?.scripts;
-      chromeFiles.push({ name: file.relative, data: Buffer.from(`${JSON.stringify(chromeManifest, null, 2)}\n`) });
+      chromeFiles.push({
+        name: file.relative,
+        data: Buffer.from(`${JSON.stringify(chromeManifest, null, 2)}\n`),
+      });
       continue;
     }
     firefoxFiles.push({ name: file.relative, data });
@@ -126,8 +144,14 @@ export async function createExtensionArchives(projectRoot, version = undefined) 
   return { chromePath, firefoxPath };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   const version = process.argv[2];
-  const { chromePath, firefoxPath } = await createExtensionArchives(root, version);
+  const { chromePath, firefoxPath } = await createExtensionArchives(
+    root,
+    version,
+  );
   console.log(`Created ${chromePath} and ${firefoxPath}`);
 }

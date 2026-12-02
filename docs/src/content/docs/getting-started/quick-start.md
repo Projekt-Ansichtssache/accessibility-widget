@@ -1,5 +1,5 @@
 ---
-title: 'Quick Start'
+title: "Quick Start"
 ---
 
 Add the published minified bundle to an HTML page. The `@latest` alias follows the current published release:

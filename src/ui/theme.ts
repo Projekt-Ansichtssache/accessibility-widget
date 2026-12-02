@@ -1,8 +1,12 @@
 import type { WidgetState } from "../types";
 
 /** Keeps the shadow UI in sync with system/light/dark widget appearance. */
-export function setupWidgetTheme(host: HTMLElement, getState: () => WidgetState) {
-  const systemScheme = window.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
+export function setupWidgetTheme(
+  host: HTMLElement,
+  getState: () => WidgetState,
+) {
+  const systemScheme =
+    window.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
 
   function update(): void {
     const dark =

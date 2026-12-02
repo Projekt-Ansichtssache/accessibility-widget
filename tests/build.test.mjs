@@ -12,11 +12,27 @@ const readable = readFileSync(readablePath, "utf8");
 const minified = readFileSync(minifiedPath, "utf8");
 
 test("both standalone IIFE bundles are produced", () => {
-  assert.match(readable, /^\s*"use strict";\s*\(\(\)\s*=>\s*\{/, "readable build is not an IIFE");
-  assert.match(minified, /^\s*"use strict";\s*\(\(\)\s*=>\s*\{/, "minified build is not an IIFE");
+  assert.match(
+    readable,
+    /^\s*"use strict";\s*\(\(\)\s*=>\s*\{/,
+    "readable build is not an IIFE",
+  );
+  assert.match(
+    minified,
+    /^\s*"use strict";\s*\(\(\)\s*=>\s*\{/,
+    "minified build is not an IIFE",
+  );
   for (const bundle of [readable, minified]) {
-    assert.doesNotMatch(bundle, /^\s*(?:import|export)\s/m, "bundle contains ESM syntax");
-    assert.doesNotMatch(bundle, /\brequire\(["'][^"']+["']\)/, "bundle has external requires");
+    assert.doesNotMatch(
+      bundle,
+      /^\s*(?:import|export)\s/m,
+      "bundle contains ESM syntax",
+    );
+    assert.doesNotMatch(
+      bundle,
+      /\brequire\(["'][^"']+["']\)/,
+      "bundle has external requires",
+    );
     assert.ok(bundle.includes("a11y-widget-state"));
     assert.ok(bundle.includes("a11y-widget-root"));
   }
@@ -36,7 +52,11 @@ test("German and English UI text is embedded at build time", () => {
   for (const bundle of [readable, minified]) {
     assert.ok(bundle.includes("Barrierefreiheits-Einstellungen"));
     assert.ok(bundle.includes("Open accessibility settings"));
-    assert.doesNotMatch(bundle, /\bfetch\s*\(/, "i18n must not use runtime requests");
+    assert.doesNotMatch(
+      bundle,
+      /\bfetch\s*\(/,
+      "i18n must not use runtime requests",
+    );
   }
 });
 

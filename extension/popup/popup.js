@@ -55,7 +55,9 @@ async function loadState() {
   try {
     activeTab = await getActiveTab();
     const url = activeTab?.url || "";
-    domainElement.textContent = url ? new URL(url).hostname : i18nMessage("noWebsite");
+    domainElement.textContent = url
+      ? new URL(url).hostname
+      : i18nMessage("noWebsite");
 
     const state = await extensionApi.runtime.sendMessage({
       type: "get-domain-state",

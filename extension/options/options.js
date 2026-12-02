@@ -27,31 +27,37 @@ function renderDomains(domains) {
   domainListElement.replaceChildren();
   emptyMessageElement.hidden = domains.length > 0;
 
-  domains.slice().sort().forEach((domain) => {
-    const item = document.createElement("li");
-    item.className = "domain-item";
+  domains
+    .slice()
+    .sort()
+    .forEach((domain) => {
+      const item = document.createElement("li");
+      item.className = "domain-item";
 
-    const name = document.createElement("span");
-    name.className = "domain-name";
-    name.textContent = domain;
+      const name = document.createElement("span");
+      name.className = "domain-name";
+      name.textContent = domain;
 
-    const removeButton = document.createElement("button");
-    removeButton.className = "remove-button";
-    removeButton.type = "button";
-    removeButton.textContent = i18nMessage("whitelistWebsite");
-    removeButton.addEventListener("click", () => {
-      void removeDomain(domain, removeButton);
+      const removeButton = document.createElement("button");
+      removeButton.className = "remove-button";
+      removeButton.type = "button";
+      removeButton.textContent = i18nMessage("whitelistWebsite");
+      removeButton.addEventListener("click", () => {
+        void removeDomain(domain, removeButton);
+      });
+
+      item.append(name, removeButton);
+      domainListElement.appendChild(item);
     });
-
-    item.append(name, removeButton);
-    domainListElement.appendChild(item);
-  });
 }
 
 async function loadSettings() {
   try {
-    const settings = await extensionApi.runtime.sendMessage({ type: "get-settings" });
-    if (!settings?.ok) throw new Error(settings?.error || i18nMessage("settingsLoadError"));
+    const settings = await extensionApi.runtime.sendMessage({
+      type: "get-settings",
+    });
+    if (!settings?.ok)
+      throw new Error(settings?.error || i18nMessage("settingsLoadError"));
     globalEnabledElement.checked = settings.globalEnabled;
     globalEnabledElement.disabled = false;
     renderDomains(settings.blacklistedDomains);
@@ -69,7 +75,8 @@ globalEnabledElement.addEventListener("change", async () => {
       type: "set-global-state",
       enabled: globalEnabledElement.checked,
     });
-    if (!result?.ok) throw new Error(result?.error || i18nMessage("settingApplyError"));
+    if (!result?.ok)
+      throw new Error(result?.error || i18nMessage("settingApplyError"));
   } catch (error) {
     console.error("Could not update global state.", error);
     globalEnabledElement.checked = !globalEnabledElement.checked;
@@ -88,7 +95,8 @@ async function removeDomain(domain, button) {
       domain,
       blacklisted: false,
     });
-    if (!result?.ok) throw new Error(result?.error || i18nMessage("whitelistError"));
+    if (!result?.ok)
+      throw new Error(result?.error || i18nMessage("whitelistError"));
     await loadSettings();
   } catch (error) {
     console.error("Could not remove blacklisted domain.", error);

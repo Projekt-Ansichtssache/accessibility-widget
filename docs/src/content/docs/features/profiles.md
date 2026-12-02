@@ -1,5 +1,5 @@
 ---
-title: 'Accessibility profiles'
+title: "Accessibility profiles"
 ---
 
 Profiles apply a group of widget settings at once. They are starting points that visitors can adjust afterward, not medical assessments or guarantees that a page will work for every person.

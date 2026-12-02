@@ -63,19 +63,20 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
 };
 
 /** Superseded dyslexia values still recognized when restoring older saved settings. */
-export const PREVIOUS_DYSLEXIA_PRESETS: PresetCollection["previousDyslexiaPresets"] = [
-  {
-    textSize: 120,
-    lineHeight: 170,
-    letterSpacing: 160,
-    wordSpacing: 150,
-    constrainLineWidth: false,
-  },
-  {
-    textSize: 115,
-    lineHeight: 150,
-    letterSpacing: 115,
-    wordSpacing: 110,
-    constrainLineWidth: true,
-  },
-];
+export const PREVIOUS_DYSLEXIA_PRESETS: PresetCollection["previousDyslexiaPresets"] =
+  [
+    {
+      textSize: 120,
+      lineHeight: 170,
+      letterSpacing: 160,
+      wordSpacing: 150,
+      constrainLineWidth: false,
+    },
+    {
+      textSize: 115,
+      lineHeight: 150,
+      letterSpacing: 115,
+      wordSpacing: 110,
+      constrainLineWidth: true,
+    },
+  ];

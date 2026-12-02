@@ -1,5 +1,5 @@
 ---
-title: 'Focus, motion, and speech'
+title: "Focus, motion, and speech"
 ---
 
 The widget offers settings that reduce distractions or help visitors focus:

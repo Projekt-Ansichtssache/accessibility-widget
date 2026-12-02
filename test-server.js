@@ -21,10 +21,11 @@ let localeWatcher = null;
 let stopping = false;
 
 async function watchBundles(root) {
-  const [{ createBuildOptions }, { generateLocaleRegistry }] = await Promise.all([
-    import("./build-options.mjs"),
-    import("./scripts/generate-i18n.mjs"),
-  ]);
+  const [{ createBuildOptions }, { generateLocaleRegistry }] =
+    await Promise.all([
+      import("./build-options.mjs"),
+      import("./scripts/generate-i18n.mjs"),
+    ]);
 
   const contexts = await Promise.all(
     WIDGET_BUILDS.map(async (variant) => {
@@ -81,7 +82,10 @@ async function watchBundles(root) {
       try {
         generateLocaleRegistry(root);
       } catch (error) {
-        console.error("[test-server] Could not reload locale files:", error.message);
+        console.error(
+          "[test-server] Could not reload locale files:",
+          error.message,
+        );
       }
     },
   );
@@ -258,17 +262,30 @@ function injectWidget(html, baseHref, proxyOrigin) {
     : `${withBase.slice(0, headClose)}${script}${withBase.slice(headClose)}`;
 }
 
-async function proxyPage(request, response, target, proxyOrigin, setTargetCookie) {
+async function proxyPage(
+  request,
+  response,
+  target,
+  proxyOrigin,
+  setTargetCookie,
+) {
   try {
     const upstream = await fetch(target);
-    const contentType = upstream.headers.get("content-type") || "application/octet-stream";
+    const contentType =
+      upstream.headers.get("content-type") || "application/octet-stream";
     const body = Buffer.from(await upstream.arrayBuffer());
 
     if (contentType.includes("text/html")) {
       const finalTarget = new URL(upstream.url);
-      const html = injectWidget(body.toString("utf8"), `${proxyOrigin}/`, proxyOrigin);
+      const html = injectWidget(
+        body.toString("utf8"),
+        `${proxyOrigin}/`,
+        proxyOrigin,
+      );
       const headers = setTargetCookie
-        ? { "set-cookie": `proxy-target=${encodeURIComponent(finalTarget.origin)}; Path=/; SameSite=Lax` }
+        ? {
+            "set-cookie": `proxy-target=${encodeURIComponent(finalTarget.origin)}; Path=/; SameSite=Lax`,
+          }
         : {};
       response.writeHead(upstream.status, {
         "content-type": "text/html; charset=utf-8",
@@ -279,17 +296,29 @@ async function proxyPage(request, response, target, proxyOrigin, setTargetCookie
       return;
     }
 
-    response.writeHead(upstream.status, { "content-type": contentType, "cache-control": "no-store" });
+    response.writeHead(upstream.status, {
+      "content-type": contentType,
+      "cache-control": "no-store",
+    });
     response.end(body);
   } catch (error) {
-    send(response, 502, "text/html", `<h1>Could not load website</h1><p>${error.message}</p>`);
+    send(
+      response,
+      502,
+      "text/html",
+      `<h1>Could not load website</h1><p>${error.message}</p>`,
+    );
   }
 }
 
 function getCookie(request, name) {
-  const cookies = request.headers.cookie ? request.headers.cookie.split(";") : [];
+  const cookies = request.headers.cookie
+    ? request.headers.cookie.split(";")
+    : [];
   const cookie = cookies.find((entry) => entry.trim().startsWith(`${name}=`));
-  return cookie ? decodeURIComponent(cookie.trim().slice(name.length + 1)) : null;
+  return cookie
+    ? decodeURIComponent(cookie.trim().slice(name.length + 1))
+    : null;
 }
 
 const server = http.createServer(async (request, response) => {
@@ -316,7 +345,10 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  if (request.method === "GET" && requestUrl.pathname === "/proxy-controls.js") {
+  if (
+    request.method === "GET" &&
+    requestUrl.pathname === "/proxy-controls.js"
+  ) {
     response.writeHead(200, {
       "content-type": "application/javascript; charset=utf-8",
       "cache-control": "no-store",
@@ -339,19 +371,36 @@ const server = http.createServer(async (request, response) => {
     try {
       target = parseTarget(requestUrl.searchParams.get("url") || "");
     } catch (error) {
-      send(response, 400, "text/html", `<h1>Invalid address</h1><p>${error.message}</p>`);
+      send(
+        response,
+        400,
+        "text/html",
+        `<h1>Invalid address</h1><p>${error.message}</p>`,
+      );
       return;
     }
     await proxyPage(request, response, target, proxyOrigin, true);
     return;
   }
 
-  if (request.method === "GET" && savedTarget && !WIDGET_URLS.has(requestUrl.pathname)) {
+  if (
+    request.method === "GET" &&
+    savedTarget &&
+    !WIDGET_URLS.has(requestUrl.pathname)
+  ) {
     try {
-      const target = new URL(requestUrl.pathname + requestUrl.search, savedTarget);
+      const target = new URL(
+        requestUrl.pathname + requestUrl.search,
+        savedTarget,
+      );
       await proxyPage(request, response, target, proxyOrigin, false);
     } catch (error) {
-      send(response, 502, "text/html", `<h1>Could not load website</h1><p>${error.message}</p>`);
+      send(
+        response,
+        502,
+        "text/html",
+        `<h1>Could not load website</h1><p>${error.message}</p>`,
+      );
     }
     return;
   }

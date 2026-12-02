@@ -6,22 +6,12 @@ export type Language = "auto" | LocaleCode;
 export type EffectiveLanguage = LocaleCode;
 export type WidgetTheme = "system" | "light" | "dark";
 export type ProfileId =
-  | "vision"
-  | "dyslexie"
-  | "adhs"
-  | "motor"
-  | "kognitiv"
-  | "epilepsie";
+  "vision" | "dyslexie" | "adhs" | "motor" | "kognitiv" | "epilepsie";
 export type ContrastMode = "normal" | "dark" | "light" | "high";
 export type TextAlignment = "standard" | "left" | "center";
 export type ReadingFont = "system" | "atkinson" | "lexend" | "opendyslexic";
 export type ColorTheme =
-  | "normal"
-  | "soft"
-  | "sepia"
-  | "dark"
-  | "cream"
-  | "lightblue";
+  "normal" | "soft" | "sepia" | "dark" | "cream" | "lightblue";
 export type RulerMovement = "snap" | "pointer";
 
 /** Persisted widget preferences. Keys intentionally match the legacy storage format. */
