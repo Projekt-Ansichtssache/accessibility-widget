@@ -594,7 +594,7 @@ export function widgetCSS(): string {
       }
       .timer-settings {
         display: grid;
-        grid-template-columns: 1fr 84px;
+        grid-template-columns: minmax(0, 1fr) minmax(112px, 128px);
         align-items: center;
         gap: 8px;
         padding: 8px 0;
@@ -607,10 +607,59 @@ export function widgetCSS(): string {
         max-width: none;
         width: 100%;
       }
+      .timer-duration-input {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        gap: 4px;
+      }
+      .timer-duration-input input {
+        min-width: 0;
+        padding-inline: 4px;
+        text-align: center;
+      }
+      .timer-duration-separator {
+        font-size: 18px;
+        font-variant-numeric: tabular-nums;
+      }
       .inline-status {
         min-height: 24px;
         color: #333;
         font-size: 14px;
+      }
+      .timer-floating-status {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 999999;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        max-width: calc(100vw - 32px);
+        padding: 10px 14px;
+        border: 1px solid #005fcc;
+        border-radius: 8px;
+        background: #fff;
+        color: #172033;
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.4;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        pointer-events: none;
+      }
+      .timer-floating-status button {
+        pointer-events: auto;
+      }
+      .timer-floating-status .timer-floating-pause {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
       }
       .calm-notice {
         display: flex;
@@ -802,6 +851,11 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .timer-settings label,
       :host([data-dark-theme]) .inline-status {
         color: #cbd5e1;
+      }
+      :host([data-dark-theme]) .timer-floating-status {
+        border-color: #93c5fd;
+        background: #242424;
+        color: #f1f5f9;
       }
       :host([data-dark-theme]) .tab:hover {
         color: #f1f5f9;

@@ -8,7 +8,7 @@ The widget offers settings that reduce distractions or help visitors focus:
 - **Focus mode:** highlights the active reading region.
 - **Reduced motion:** reduces or removes animation in page content. It is activated by the Epilepsy profile or the operating system's `prefers-reduced-motion` setting, and can also be activated by the distraction-reduction setting.
 - **Calm notifications:** changes how certain widget status notifications are presented.
-- **Pomodoro timer:** includes configurable focus and break durations, with an optional sound.
+- **Pomodoro timer:** includes configurable focus and break durations in minutes and seconds, with an optional sound.
 
 ## Text-to-speech
 

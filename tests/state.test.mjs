@@ -28,6 +28,11 @@ test("stored values are normalised with legacy defaults", () => {
   assert.equal(state.widgetTheme, "system");
   assert.equal(state.rulerHeight, 100);
   assert.equal(state.textSize, 100);
+  assert.equal(state.pomodoroSeconds, 0);
+  assert.equal(state.breakSeconds, 0);
+  assert.equal(normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).pomodoroSeconds, 59);
+  assert.equal(normalizeState({ pomodoroSeconds: 73, breakSeconds: -5 }).breakSeconds, 0);
+  assert.equal(normalizeState({ pomodoroSeconds: "12" }).pomodoroSeconds, 12);
   assert.equal(state.calmNotifications, true);
   assert.equal(normalizeState(null).language, "auto");
   assert.equal(normalizeState({ textSize: "150" }).textSize, 150);

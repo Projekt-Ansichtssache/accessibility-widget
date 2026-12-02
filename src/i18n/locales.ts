@@ -4,12 +4,18 @@
 
 import locale0 from "./de-DE.json";
 import locale1 from "./en-US.json";
+import locale2 from "./es-ES.json";
+import locale3 from "./fr-FR.json";
+import locale4 from "./nl-NL.json";
 
 export const DEFAULT_LOCALE = "en-US" as const;
 
 export const dictionaries = {
   "de-DE": locale0,
   "en-US": locale1,
+  "es-ES": locale2,
+  "fr-FR": locale3,
+  "nl-NL": locale4,
 } as const;
 
 export type LocaleCode = keyof typeof dictionaries;

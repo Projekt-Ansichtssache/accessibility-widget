@@ -27,6 +27,10 @@ function numberValue(value: unknown, fallback: number): number {
   return fallback;
 }
 
+function secondsValue(value: unknown, fallback: number): number {
+  return Math.min(59, Math.max(0, Math.trunc(numberValue(value, fallback))));
+}
+
 function booleanValue(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
@@ -69,7 +73,9 @@ export function normalizeState(raw: unknown): WidgetState {
     readingTime: booleanValue(source.readingTime, DEFAULTS.readingTime),
     pomodoroEnabled: booleanValue(source.pomodoroEnabled, DEFAULTS.pomodoroEnabled),
     pomodoroMinutes: numberValue(source.pomodoroMinutes, DEFAULTS.pomodoroMinutes),
+    pomodoroSeconds: secondsValue(source.pomodoroSeconds, DEFAULTS.pomodoroSeconds),
     breakMinutes: numberValue(source.breakMinutes, DEFAULTS.breakMinutes),
+    breakSeconds: secondsValue(source.breakSeconds, DEFAULTS.breakSeconds),
     timerSound: booleanValue(source.timerSound, DEFAULTS.timerSound),
     summaryMode: booleanValue(source.summaryMode, DEFAULTS.summaryMode),
     collapseLongParagraphs: booleanValue(

@@ -54,7 +54,9 @@ export interface WidgetState {
   readingTime: boolean;
   pomodoroEnabled: boolean;
   pomodoroMinutes: number;
+  pomodoroSeconds: number;
   breakMinutes: number;
+  breakSeconds: number;
   timerSound: boolean;
   summaryMode: boolean;
   collapseLongParagraphs: boolean;

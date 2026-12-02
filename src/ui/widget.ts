@@ -100,6 +100,9 @@ export function createWidget(
     {
       controls: get<HTMLElement>(shadow, "#timer-controls"),
       status: get<HTMLElement>(shadow, "#timer-status"),
+      floatingStatus: get<HTMLElement>(shadow, "#timer-floating-status"),
+      floatingText: get<HTMLElement>(shadow, "#timer-floating-text"),
+      floatingPauseButton: get<HTMLButtonElement>(shadow, "#timer-floating-pause"),
       notice: get<HTMLElement>(shadow, "#timer-notice"),
       noticeText: get<HTMLElement>(shadow, "#timer-notice-text"),
     },
@@ -162,7 +165,13 @@ export function createWidget(
     });
     shadow.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-setting]").forEach((input) => {
       const key = input.dataset.setting as keyof ReturnType<typeof getState>;
-      input.value = String(getState()[key]);
+      const value = String(getState()[key]);
+      input.value = key === "pomodoroMinutes" ||
+          key === "pomodoroSeconds" ||
+          key === "breakMinutes" ||
+          key === "breakSeconds"
+        ? value.padStart(2, "0")
+        : value;
       shadow.querySelectorAll<HTMLOutputElement>(`[data-value-for="${key}"]`).forEach((output) => {
         output.textContent = key === "speechRate"
           ? `${Number(getState()[key]).toFixed(1)}×`
@@ -231,6 +240,7 @@ export function createWidget(
       pomodoro.resetAfterSettingsChange();
       pomodoro.updateDisplay();
     },
+    onTimerSoundChange: () => pomodoro.prepareTone(),
     onDismissNotice: () => pomodoro.hideNotice(),
   });
 

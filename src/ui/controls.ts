@@ -12,6 +12,7 @@ export interface ControlsHooks {
   onSpeech(action: "play" | "pause" | "stop"): void;
   onTimer(action: "start" | "pause" | "reset"): void;
   onTimerSettingChange(): void;
+  onTimerSoundChange(): void;
   onDismissNotice(): void;
 }
 
@@ -130,14 +131,25 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
 
       if (input instanceof HTMLInputElement && (input.type === "range" || input.type === "number")) {
         const numeric = Number(input.value);
-        const min = Number(input.min) || numeric;
-        const max = Number(input.max) || numeric;
-        setValidatedSetting(key, Math.min(max, Math.max(min, numeric)));
+        const min = input.min === "" ? numeric : Number(input.min);
+        const max = input.max === "" ? numeric : Number(input.max);
+        const bounded = Math.min(max, Math.max(min, numeric));
+        const value = key === "pomodoroSeconds" || key === "breakSeconds"
+          ? Math.trunc(bounded)
+          : bounded;
+        setValidatedSetting(key, value);
       } else {
         setValidatedSetting(key, input.value);
       }
 
-      if (key === "pomodoroMinutes" || key === "breakMinutes") hooks.onTimerSettingChange();
+      if (
+        key === "pomodoroMinutes" ||
+        key === "pomodoroSeconds" ||
+        key === "breakMinutes" ||
+        key === "breakSeconds"
+      ) {
+        hooks.onTimerSettingChange();
+      }
       hooks.applyChange();
     };
 
@@ -149,6 +161,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       const key = button.dataset.toggle;
       if (!key) return;
       toggleBooleanSetting(key);
+      if (key === "timerSound") hooks.onTimerSoundChange();
       if (key === "readingRuler" && !getState().readingRuler) setSetting("focusMode", false);
       hooks.applyChange();
     });

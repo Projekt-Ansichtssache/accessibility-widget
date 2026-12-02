@@ -385,16 +385,24 @@ export function buildPanelMarkup(
                   <div id="timer-controls"${state.pomodoroEnabled ? "" : " hidden"}>
                     <div class="timer-settings">
                       <label for="pomodoro-minutes" data-i18n="focusMinutes">${t("focusMinutes")}</label>
-                      <input id="pomodoro-minutes" type="number" min="1" max="90" data-setting="pomodoroMinutes" value="${String(state.pomodoroMinutes)}" data-i18n-label="focusDuration" aria-label="${t("focusDuration")}">
+                      <div class="timer-duration-input">
+                        <input id="pomodoro-minutes" type="number" min="0" max="90" data-setting="pomodoroMinutes" value="${String(state.pomodoroMinutes).padStart(2, "0")}" data-i18n-label="focusDuration" aria-label="${t("focusDuration")}">
+                        <span class="timer-duration-separator" aria-hidden="true">:</span>
+                        <input id="pomodoro-seconds" type="number" min="0" max="59" step="1" data-setting="pomodoroSeconds" value="${String(state.pomodoroSeconds).padStart(2, "0")}" data-i18n-label="focusSecondsDuration" aria-label="${t("focusSecondsDuration")}">
+                      </div>
                       <label for="break-minutes" data-i18n="breakMinutes">${t("breakMinutes")}</label>
-                      <input id="break-minutes" type="number" min="1" max="30" data-setting="breakMinutes" value="${String(state.breakMinutes)}" data-i18n-label="breakDuration" aria-label="${t("breakDuration")}">
+                      <div class="timer-duration-input">
+                        <input id="break-minutes" type="number" min="0" max="30" data-setting="breakMinutes" value="${String(state.breakMinutes).padStart(2, "0")}" data-i18n-label="breakDuration" aria-label="${t("breakDuration")}">
+                        <span class="timer-duration-separator" aria-hidden="true">:</span>
+                        <input id="break-seconds" type="number" min="0" max="59" step="1" data-setting="breakSeconds" value="${String(state.breakSeconds).padStart(2, "0")}" data-i18n-label="breakSecondsDuration" aria-label="${t("breakSecondsDuration")}">
+                      </div>
                     </div>
                     <div class="action-row">
                       <button class="action-btn" type="button" data-timer="start" data-i18n="start">${t("start")}</button>
                       <button class="action-btn" type="button" data-timer="pause" data-i18n="pause">${t("pause")}</button>
                       <button class="action-btn" type="button" data-timer="reset" data-i18n="reset">${t("reset")}</button>
                     </div>
-                    <div id="timer-status" class="inline-status" role="timer" aria-live="off">${String(state.pomodoroMinutes).padStart(2, "0")}:00 ${t("focus")}</div>
+                    <div id="timer-status" class="inline-status" role="timer" aria-live="off">${String(state.pomodoroMinutes).padStart(2, "0")}:${String(state.pomodoroSeconds).padStart(2, "0")} ${t("focus")}</div>
                     <div id="timer-notice" class="calm-notice" role="status" aria-live="polite" hidden>
                       <span id="timer-notice-text"></span>
                       <button type="button" data-dismiss="timer-notice" data-i18n-label="closeNotice" aria-label="${t("closeNotice")}" data-i18n="close">${t("close")}</button>
@@ -429,6 +437,14 @@ export function buildPanelMarkup(
             </div>
             <button id="reset-all" class="reset-all-btn" type="button" data-i18n="resetEverything">${t("resetEverything")}</button>
           </div>
+        </div>
+        <div id="timer-floating-status" class="timer-floating-status" hidden>
+          <span id="timer-floating-text" role="timer" aria-live="off"></span>
+          <button id="timer-floating-pause" class="action-btn timer-floating-pause" type="button" data-timer="pause" data-i18n-label="pause" aria-label="${t("pause")}" data-i18n-title="pause" title="${t("pause")}">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/>
+            </svg>
+          </button>
         </div>
       </div>
       <div id="reading-progress" class="reading-progress" role="progressbar" data-i18n-label="readingProgress" aria-label="${t("readingProgress")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="${t("readingProgressPercentAria", { percent: 0 })}">
