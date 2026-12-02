@@ -321,9 +321,21 @@ jobs:
             "$RUNNER_TEMP/release-build/dist/accessibility-widget-firefox.zip" \
             --clobber
 
+  generate-changelog:
+    name: Generate AI changelog
+    needs: [build, publish-npm]
+    if: ${{ needs.build.result == 'success' && needs.publish-npm.result == 'success' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/ai-changelog.yml
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+    secrets:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+
   update-release-notes:
     name: Add npm link to GitHub Release description
-    needs: [build, publish-npm]
+    needs: [build, publish-npm, generate-changelog]
     if: ${{ always() && needs.build.result == 'success' && needs.publish-npm.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
