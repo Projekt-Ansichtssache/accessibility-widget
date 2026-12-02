@@ -5,17 +5,28 @@ const tag = process.env.RELEASE_TAG;
 const apiKey = process.env.OPENAI_API_KEY;
 const model = process.env.OPENAI_MODEL || "gpt-4.1-mini";
 const repo = process.env.GITHUB_REPOSITORY;
+const runnerTemp = process.env.RUNNER_TEMP;
 
-if (!tag || !apiKey || !repo) {
-  throw new Error("RELEASE_TAG, OPENAI_API_KEY and GITHUB_REPOSITORY are required.");
+if (!tag || !apiKey || !repo || !runnerTemp) {
+  throw new Error("RELEASE_TAG, OPENAI_API_KEY, GITHUB_REPOSITORY and RUNNER_TEMP are required.");
 }
 
-function git(...args) {
-  return execFileSync("git", args, { encoding: "utf8", maxBuffer: 20 * 1024 * 1024 }).trim();
+function run(command, args) {
+  return execFileSync(command, args, {
+    encoding: "utf8",
+    maxBuffer: 20 * 1024 * 1024,
+  }).trim();
 }
+const git = (...args) => run("git", args);
+const gh = (...args) => run("gh", args);
 
-function gh(...args) {
-  return execFileSync("gh", args, { encoding: "utf8", maxBuffer: 10 * 1024 * 1024 }).trim();
+function replaceMarkedBlock(existing, start, end, block) {
+  const startIndex = existing.indexOf(start);
+  if (startIndex === -1) return `${existing.trim()}\n\n${block}`.trim();
+  const endIndex = existing.indexOf(end, startIndex);
+  if (endIndex === -1) throw new Error(`Found ${start} without matching ${end}.`);
+  const afterEnd = endIndex + end.length;
+  return `${existing.slice(0, startIndex)}${block}${existing.slice(afterEnd)}`.trim();
 }
 
 git("fetch", "--force", "--tags", "origin");
@@ -23,10 +34,12 @@ const tags = git("tag", "--sort=-version:refname").split("\n").filter(Boolean);
 const currentIndex = tags.indexOf(tag);
 if (currentIndex === -1) throw new Error(`Release tag ${tag} was not found after fetching tags.`);
 const previousTag = tags[currentIndex + 1] || null;
-const range = previousTag ? `${previousTag}..${tag}` : tag;
 
-const commits = git("log", "--no-merges", "--format=%h %s", range);
-const diff = git("diff", "--no-ext-diff", "--unified=2", previousTag || `${tag}^`, tag, "--", ":!package-lock.json", ":!*.lock");
+const commits = git("log", "--no-merges", "--format=%h %s", previousTag ? `${previousTag}..${tag}` : tag);
+const diff = previousTag
+  ? git("diff", "--no-ext-diff", "--unified=2", previousTag, tag, "--", ":!package-lock.json", ":!*.lock")
+  : git("show", "--format=", "--root", "--no-ext-diff", "--unified=2", tag, "--", ":!package-lock.json", ":!*.lock");
+
 const source = [
   `Release tag: ${tag}`,
   `Previous release: ${previousTag || "Initial release"}`,
@@ -64,7 +77,6 @@ const response = await fetch("https://api.openai.com/v1/chat/completions", {
     ],
   }),
 });
-
 if (!response.ok) {
   throw new Error(`OpenAI API error (${response.status}): ${await response.text()}`);
 }
@@ -85,28 +97,23 @@ try {
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }
-const changelogRegex = new RegExp(`<!-- ai-changelog:${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&")}:start -->[\\s\\S]*?<!-- ai-changelog:${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&")}:end -->`);
-if (changelogRegex.test(changelog)) {
-  changelog = changelog.replace(changelogRegex, block);
-} else {
-  changelog = `# Changelog\n\nAll notable changes to this project are documented here.\n\n${block}\n\n${changelog.replace(/^# Changelog\\s*/i, "")}`.trimEnd() + "\n";
+if (!changelog) {
+  changelog = "# Changelog\n\nAll notable changes to this project are documented here.";
 }
-await writeFile("CHANGELOG.md", changelog);
+changelog = replaceMarkedBlock(changelog, start, end, block);
+await writeFile("CHANGELOG.md", changelog.trimEnd() + "\n");
 
 const releaseBody = gh("release", "view", tag, "--repo", repo, "--json", "body", "--jq", ".body // \"\"");
-const releaseRegex = new RegExp(`<!-- ai-changelog:${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&")}:start -->[\\s\\S]*?<!-- ai-changelog:${tag.replace(/[.*+?^${}()|[\]\\]/g, "\\\\$&")}:end -->`);
-const updatedBody = releaseRegex.test(releaseBody)
-  ? releaseBody.replace(releaseRegex, block)
-  : `${releaseBody.trim()}\n\n${block}`.trim();
-await writeFile(process.env.RUNNER_TEMP + "/release-notes.md", updatedBody);
-gh("release", "edit", tag, "--repo", repo, "--notes-file", process.env.RUNNER_TEMP + "/release-notes.md");
+const updatedBody = replaceMarkedBlock(releaseBody, start, end, block);
+await writeFile(`${runnerTemp}/release-notes.md`, updatedBody + "\n");
+gh("release", "edit", tag, "--repo", repo, "--notes-file", `${runnerTemp}/release-notes.md`);
 
 git("config", "user.name", "github-actions[bot]");
 git("config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com");
 git("add", "CHANGELOG.md");
 try {
   git("diff", "--cached", "--quiet");
-  console.log("CHANGELOG.md already contains the generated entry; no commit needed.");
+  console.log("CHANGELOG.md already contains this release entry; no commit needed.");
 } catch {
   git("commit", "-m", `docs: update changelog for ${tag}`);
   git("push", "origin", "HEAD:main");
