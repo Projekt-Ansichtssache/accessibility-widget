@@ -78,5 +78,5 @@ jobs:
 
             Please review the changes before merging.
 
-          author: "${{ vars.QUALITY_BOT_NAME }} <${{ vars.QUALITY_BOT_EMAIL }}>"
-          committer: "${{ vars.QUALITY_BOT_NAME }} <${{ vars.QUALITY_BOT_EMAIL }}>"
+          author: "Projekt-Ansichtssache-Bot <projekt-ansichtssache@henrymeyer.de>"
+          committer: "Projekt-Ansichtssache-Bot <projekt-ansichtssache@henrymeyer.de>"
