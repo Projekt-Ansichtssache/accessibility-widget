@@ -8,8 +8,8 @@ on:
         required: true
         type: string
     secrets:
-      OPENAI_API_KEY:
-        description: OpenAI API key used to generate release notes
+      GEMINI_API_KEY:
+        description: Gemini API key used to generate release notes
         required: true
 
 permissions:
@@ -33,10 +33,10 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Generate changelog with OpenAI
+      - name: Generate changelog with Gemini
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: gpt-4.1-mini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: gemini-2.5-flash-lite
           GH_TOKEN: ${{ github.token }}
         run: node scripts/generate-changelog.mjs
