@@ -72,7 +72,7 @@
   "readingMagnifier": "Lupa de lectura",
   "enableReadingMagnifier": "Activar lupa de lectura",
   "readAloud": "Leer en voz alta",
-  "readAloudSelection": "Leer el texto seleccionado o la sección",
+  "readAloudSelection": "Leer en voz alta el texto seleccionado",
   "pauseReading": "Pausar lectura",
   "pause": "Pausar",
   "stopReading": "Detener lectura",
@@ -151,7 +151,7 @@
   "saveFailed": "No se pudo guardar",
   "speechUnsupported": "Este navegador no admite la lectura en voz alta.",
   "speechResumed": "Lectura reanudada.",
-  "noReadableText": "No se encontró texto legible.",
+  "noReadableText": "Selecciona el texto que quieres escuchar.",
   "speechFinished": "Lectura finalizada.",
   "speechStartFailed": "No se pudo iniciar la lectura.",
   "speechRunning": "La lectura está en curso.",
@@ -172,5 +172,6 @@
   "visualGrayscale": "Activar escala de grises por discapacidad visual",
   "readingTimeApprox": "aprox. {minutes} min",
   "searchSettings": "Buscar ajustes",
-  "noSettingsFound": "No se encontraron ajustes"
+  "noSettingsFound": "No se encontraron ajustes",
+  "speechStartHint": "Selecciona el texto que quieres escuchar y pulsa «Leer en voz alta»."
 }

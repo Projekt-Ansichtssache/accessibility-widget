@@ -78,3 +78,15 @@ test("grayscale remains applied with the visual impairment profile", () => {
     ),
   );
 });
+
+test("text alignment excludes images and elements containing media", () => {
+  const css = buildGlobalCSS({ ...baseState }, (key) => key);
+  assert.match(
+    css,
+    /body\.a11y-align-left :not\(#a11y-widget-root\) \*:not\(img\).*:not\(:has\(img, picture, svg, video, canvas, iframe, object, embed\)\)/,
+  );
+  assert.match(
+    css,
+    /body\.a11y-align-center :not\(#a11y-widget-root\) \*:not\(img\).*:not\(:has\(img, picture, svg, video, canvas, iframe, object, embed\)\)/,
+  );
+});

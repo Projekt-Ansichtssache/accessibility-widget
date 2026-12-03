@@ -196,10 +196,10 @@ html.a11y-page-filter body > :not(#a11y-widget-root) {
 }
 
 /* ── Text alignment ────────────────────────────────────────── */
-body.a11y-align-left ${EXCLUDE} * {
+body.a11y-align-left ${EXCLUDE} *:not(img):not(picture):not(svg):not(video):not(canvas):not(iframe):not(object):not(embed):not(:has(img, picture, svg, video, canvas, iframe, object, embed)) {
   text-align: left !important;
 }
-body.a11y-align-center ${EXCLUDE} * {
+body.a11y-align-center ${EXCLUDE} *:not(img):not(picture):not(svg):not(video):not(canvas):not(iframe):not(object):not(embed):not(:has(img, picture, svg, video, canvas, iframe, object, embed)) {
   text-align: center !important;
 }
 

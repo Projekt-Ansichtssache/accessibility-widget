@@ -356,6 +356,7 @@ export function buildPanelMarkup(
                     <button class="action-btn" type="button" data-speech="pause" data-i18n-label="pauseReading" aria-label="${t("pauseReading")}" data-i18n="pause">${t("pause")}</button>
                     <button class="action-btn" type="button" data-speech="stop" data-i18n-label="stopReading" aria-label="${t("stopReading")}" data-i18n="stop">${t("stop")}</button>
                   </div>
+                  <p class="speech-hint" data-i18n="speechStartHint">${t("speechStartHint")}</p>
                   ${rangeRow(state, t, { id: "speech-rate", labelKey: "speechRate", setting: "speechRate", ariaKey: "speechRate", min: 0.7, max: 1.5, step: 0.1 })}
                   <div id="speech-status" class="inline-status" role="status" aria-live="polite"></div>
                 </div>

@@ -75,7 +75,6 @@ export function createTextToSpeech(
   status: HTMLElement,
   getState: () => WidgetState,
   t: Translator,
-  getCurrentParagraph: () => Element | null,
 ) {
   let utterance: SpeechSynthesisUtterance | null = null;
   let speechRoot: Node | null = null;
@@ -125,7 +124,11 @@ export function createTextToSpeech(
 
   function getSource(): { root: Node; text: string; offset: number } {
     const selection = window.getSelection();
-    if (selection && !selection.isCollapsed && selection.toString().trim()) {
+    if (
+      selection?.rangeCount &&
+      !selection.isCollapsed &&
+      selection.toString().trim()
+    ) {
       const range = selection.getRangeAt(0);
       const ancestor = range.commonAncestorContainer;
       const element =
@@ -136,7 +139,6 @@ export function createTextToSpeech(
         element?.closest(CONFIG.textSelectors) ||
         element?.closest("main, [role='main'], article") ||
         document.body;
-      const selectedText = selection.toString();
       let offset = -1;
       try {
         const prefix = document.createRange();
@@ -144,21 +146,12 @@ export function createTextToSpeech(
         prefix.setEnd(range.startContainer, range.startOffset);
         offset = prefix.toString().length;
       } catch {
-        // The selection can extend beyond the text section.
+        // Sentence highlighting is unavailable if the selection is outside the root.
       }
-      return { root, text: selectedText, offset };
+      return { root, text: selection.toString(), offset };
     }
 
-    const focused =
-      document.activeElement instanceof Element
-        ? document.activeElement.closest(CONFIG.textSelectors)
-        : null;
-    const root =
-      getCurrentParagraph() ||
-      focused ||
-      document.querySelector("main, [role='main'], article") ||
-      document.body;
-    return { root, text: root.textContent ?? "", offset: 0 };
+    return { root: document.body, text: "", offset: -1 };
   }
 
   function start(): void {

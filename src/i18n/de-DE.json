@@ -72,7 +72,7 @@
   "readingMagnifier": "Leselupe",
   "enableReadingMagnifier": "Leselupe aktivieren",
   "readAloud": "Vorlesen",
-  "readAloudSelection": "Markierten Text oder Abschnitt vorlesen",
+  "readAloudSelection": "Markierten Text vorlesen",
   "pauseReading": "Vorlesen pausieren",
   "pause": "Pause",
   "stopReading": "Vorlesen beenden",
@@ -151,7 +151,7 @@
   "saveFailed": "Speichern nicht möglich",
   "speechUnsupported": "Vorlesen wird von diesem Browser nicht unterstützt.",
   "speechResumed": "Vorlesen fortgesetzt.",
-  "noReadableText": "Kein lesbarer Text gefunden.",
+  "noReadableText": "Bitte markiere zuerst eine Textstelle.",
   "speechFinished": "Vorlesen beendet.",
   "speechStartFailed": "Vorlesen konnte nicht gestartet werden.",
   "speechRunning": "Vorlesen läuft.",
@@ -172,5 +172,6 @@
   "visualGrayscale": "Graustufen für Sehbehinderung aktivieren",
   "readingTimeApprox": "ca. {minutes} Min.",
   "searchSettings": "Einstellungen suchen",
-  "noSettingsFound": "Keine passenden Einstellungen gefunden"
+  "noSettingsFound": "Keine passenden Einstellungen gefunden",
+  "speechStartHint": "Markiere die gewünschte Textstelle, um sie vorzulesen."
 }

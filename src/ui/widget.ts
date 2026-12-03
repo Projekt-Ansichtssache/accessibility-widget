@@ -149,7 +149,6 @@ export function createWidget(
     get<HTMLElement>(shadow, "#speech-status"),
     getState,
     t,
-    dynamic.getCurrentParagraph,
   );
   const tabs = setupTabs(shadow);
   const theme = setupWidgetTheme(host, getState);

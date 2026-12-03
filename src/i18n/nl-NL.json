@@ -72,7 +72,7 @@
   "readingMagnifier": "Leesvergrootglas",
   "enableReadingMagnifier": "Leesvergrootglas inschakelen",
   "readAloud": "Voorlezen",
-  "readAloudSelection": "Geselecteerde tekst of sectie voorlezen",
+  "readAloudSelection": "Geselecteerde tekst voorlezen",
   "pauseReading": "Voorlezen pauzeren",
   "pause": "Pauze",
   "stopReading": "Voorlezen stoppen",
@@ -151,7 +151,7 @@
   "saveFailed": "Opslaan mislukt",
   "speechUnsupported": "Voorlezen wordt niet ondersteund door deze browser.",
   "speechResumed": "Voorlezen hervat.",
-  "noReadableText": "Geen leesbare tekst gevonden.",
+  "noReadableText": "Selecteer tekst om voor te lezen.",
   "speechFinished": "Voorlezen voltooid.",
   "speechStartFailed": "Voorlezen kon niet worden gestart.",
   "speechRunning": "Voorlezen wordt uitgevoerd.",
@@ -172,5 +172,6 @@
   "visualGrayscale": "Grijstinten voor visuele beperking inschakelen",
   "readingTimeApprox": "ca. {minutes} min",
   "searchSettings": "Instellingen zoeken",
-  "noSettingsFound": "Geen overeenkomende instellingen gevonden"
+  "noSettingsFound": "Geen overeenkomende instellingen gevonden",
+  "speechStartHint": "Selecteer de tekst die je wilt horen en druk op ‘Voorlezen’."
 }

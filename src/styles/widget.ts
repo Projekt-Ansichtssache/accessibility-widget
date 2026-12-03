@@ -603,6 +603,11 @@ export function widgetCSS(): string {
         gap: 8px;
         margin: 8px 0;
       }
+      .speech-hint {
+        margin: 0 0 10px;
+        color: #555;
+        font-size: 13px;
+      }
       .action-btn,
       .reset-all-btn {
         min-height: 44px;

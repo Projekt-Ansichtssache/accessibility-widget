@@ -72,7 +72,7 @@
   "readingMagnifier": "Reading magnifier",
   "enableReadingMagnifier": "Enable reading magnifier",
   "readAloud": "Read aloud",
-  "readAloudSelection": "Read aloud selected text or section",
+  "readAloudSelection": "Read selected text aloud",
   "pauseReading": "Pause reading",
   "pause": "Pause",
   "stopReading": "Stop reading",
@@ -151,7 +151,7 @@
   "saveFailed": "Unable to save",
   "speechUnsupported": "Reading aloud is not supported by this browser.",
   "speechResumed": "Reading resumed.",
-  "noReadableText": "No readable text found.",
+  "noReadableText": "Select text to read aloud.",
   "speechFinished": "Reading finished.",
   "speechStartFailed": "Reading could not be started.",
   "speechRunning": "Reading is in progress.",
@@ -172,5 +172,6 @@
   "visualGrayscale": "Enable grayscale for visual impairment",
   "readingTimeApprox": "approx. {minutes} min",
   "searchSettings": "Search settings",
-  "noSettingsFound": "No matching settings found"
+  "noSettingsFound": "No matching settings found",
+  "speechStartHint": "Select the text you want read aloud, then press Read aloud."
 }
