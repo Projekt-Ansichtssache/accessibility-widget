@@ -351,43 +351,32 @@ jobs:
       QUALITY_BOT_TOKEN: ${{ secrets.QUALITY_BOT_TOKEN }}
 
   update-release-notes:
-    name: Add npm link to GitHub Release description
+    name: Add installation docs to GitHub Release description
     needs: [build, publish-npm, generate-changelog]
     if: ${{ always() && needs.build.result == 'success' && needs.publish-npm.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Add npm package link
+      - name: Add installation documentation
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
-          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
-          PACKAGE_NAME="@projekt-ansichtssache/accessibility-widget"
-          NPM_URL="https://www.npmjs.com/package/${PACKAGE_NAME}/v/${RELEASE_VERSION}"
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
             --json body --jq '.body // ""' > "$RUNNER_TEMP/release-notes.md"
-          if ! grep -Fq "$NPM_URL" "$RUNNER_TEMP/release-notes.md"; then
+          if ! grep -Fq "## Widget bundle variants" "$RUNNER_TEMP/release-notes.md"; then
             cat >> "$RUNNER_TEMP/release-notes.md" <<EOF
 
           ---
 
-          ## npm package
+          ## Widget bundle variants
 
-          Published version: [${PACKAGE_NAME}@${RELEASE_VERSION}](${NPM_URL})
+          - **Standard:** \`accessibility-widget.min.js\` — optional fonts load from external providers.
+          - **Embedded fonts:** \`accessibility-widget.embedded-fonts.min.js\` — fonts are included in the JavaScript file.
+          - **Self-hosted fonts:** \`accessibility-widget-self-hosted.zip\` — serve the included font files with the widget.
 
-          Install using:
-
-          \`\`\`bash
-          npm install ${PACKAGE_NAME}@${RELEASE_VERSION}
-          \`\`\`
-
-          CDN:
-
-          \`\`\`html
-          <script src="https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@${RELEASE_VERSION}/accessibility-widget.min.js" defer></script>
-          \`\`\`
+          Documentation: [jsDelivr](https://projekt-ansichtssache.vercel.app/getting-started/jsdelivr/) · [Self-hosting](https://projekt-ansichtssache.vercel.app/getting-started/self-hosting/) · [npm](https://projekt-ansichtssache.vercel.app/getting-started/npm/)
           EOF
           fi
           gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
