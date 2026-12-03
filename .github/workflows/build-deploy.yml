@@ -44,6 +44,9 @@ jobs:
         run: |
           cp dist/accessibility-widget.js build-repo/
           cp dist/accessibility-widget.min.js build-repo/
+          cp dist/accessibility-widget.embedded-fonts.min.js build-repo/
+          rm -rf build-repo/self-hosted
+          cp -R dist/self-hosted build-repo/
 
       - name: Commit and push
         working-directory: build-repo
@@ -56,7 +59,8 @@ jobs:
           git config user.name "Projekt-Ansichtssache-Bot"
           git config user.email "projekt-ansichtssache@henrymeyer.de"
 
-          git add accessibility-widget.js accessibility-widget.min.js
+          git add accessibility-widget.js accessibility-widget.min.js \
+            accessibility-widget.embedded-fonts.min.js self-hosted
 
           if git diff --cached --quiet; then
             echo "No changes to deploy."
