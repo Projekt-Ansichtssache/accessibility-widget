@@ -65,6 +65,7 @@ export default defineConfig({
         {
           label: "More",
           items: [
+            { slug: "changelog" },
             { slug: "legal/widget-privacy" },
             { slug: "troubleshooting/common-issues" },
           ],

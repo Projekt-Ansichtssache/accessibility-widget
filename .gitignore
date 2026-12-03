@@ -21,4 +21,5 @@ extension/vendor/accessibility-widget.js
 # Generated Astro and Starlight output
 docs/.astro/
 docs/dist/
+docs/src/content/docs/changelog.md
 .astro/
