@@ -158,13 +158,11 @@ html.a11y-contrast-high {
 }
 html.a11y-contrast-high body {
   background-color: #000 !important;
-  background-image: none !important;
   color: #ff0 !important;
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root),
 html.a11y-contrast-high body > :not(#a11y-widget-root) * {
-  background-color: #000 !important;
-  background-image: none !important;
+  background-color: transparent !important;
   color: #ff0 !important;
   border-color: #ff0 !important;
   box-shadow: none !important;
@@ -269,15 +267,25 @@ body.a11y-font-lexend ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
 body.a11y-font-opendyslexic ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
   font-family: "OpenDyslexic", Arial, sans-serif !important;
 }
-body.a11y-background-cream > :not(#a11y-widget-root),
-body.a11y-background-cream ${EXCLUDE} :is(main, [role="main"], article, section, p, li, blockquote) {
+body.a11y-background-cream {
   background-color: #f5f0df !important;
   color: #20252b !important;
 }
-body.a11y-background-lightblue > :not(#a11y-widget-root),
-body.a11y-background-lightblue ${EXCLUDE} :is(main, [role="main"], article, section, p, li, blockquote) {
+body.a11y-background-cream ${EXCLUDE} * {
+  color: #20252b !important;
+}
+body.a11y-background-cream ${EXCLUDE} :is(p, li, blockquote) {
+  background-color: #f5f0df !important;
+}
+body.a11y-background-lightblue {
   background-color: #eaf4fb !important;
   color: #1c2833 !important;
+}
+body.a11y-background-lightblue ${EXCLUDE} * {
+  color: #1c2833 !important;
+}
+body.a11y-background-lightblue ${EXCLUDE} :is(p, li, blockquote) {
+  background-color: #eaf4fb !important;
 }
 body.a11y-word-spacing ${EXCLUDE} :is(p, li, blockquote, figcaption, td, th) {
   word-spacing: ${wordSpacing}em !important;

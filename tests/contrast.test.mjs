@@ -51,6 +51,10 @@ test("dark and light contrast override page colors, backgrounds, and borders", (
 
 test("high contrast uses black and yellow with prominent links and focus", () => {
   const css = buildGlobalCSS({ ...baseState, contrast: "high" }, (key) => key);
+  const highContrastRules = css.slice(
+    css.indexOf("html.a11y-contrast-high {"),
+    css.indexOf("/* ── Text alignment"),
+  );
   assert.match(
     css,
     /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \*/,
@@ -58,12 +62,33 @@ test("high contrast uses black and yellow with prominent links and focus", () =>
   assert.match(css, /background-color: #000 !important;/);
   assert.match(css, /color: #ff0 !important;/);
   assert.match(
+    highContrastRules,
+    /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \* \{\s*background-color: transparent !important;/,
+  );
+  assert.match(
     css,
     /html\.a11y-contrast-high body :not\(#a11y-widget-root\) a/,
   );
   assert.match(css, /color: #0ff !important;/);
   assert.match(css, /outline: 4px solid #ff0 !important;/);
+  assert.doesNotMatch(highContrastRules, /background-image:\s*none/);
   assert.doesNotMatch(css, /@media \(prefers-color-scheme: light\)/);
+});
+
+test("reading background themes do not paint over whole content sections", () => {
+  const css = buildGlobalCSS(
+    { ...baseState, colorTheme: "cream" },
+    (key) => key,
+  );
+  const creamRules = css.slice(
+    css.indexOf("body.a11y-background-cream"),
+    css.indexOf("body.a11y-word-spacing"),
+  );
+
+  assert.match(creamRules, /body\.a11y-background-cream \{/);
+  assert.match(creamRules, /:is\(p, li, blockquote\)/);
+  assert.doesNotMatch(creamRules, /:is\(main|section|article/);
+  assert.doesNotMatch(creamRules, /> :not\(#a11y-widget-root\)/);
 });
 
 test("grayscale remains applied with the visual impairment profile", () => {
