@@ -879,6 +879,17 @@ export function widgetCSS(): string {
         background: #303030;
         border-bottom-color: #4a4a4a;
       }
+      :host([data-dark-theme]) .settings-search {
+        border-color: #5a5a5a;
+        background: #1c1c1c;
+        color: #cbd5e1;
+      }
+      :host([data-dark-theme]) .settings-search input {
+        color: #f1f5f9;
+      }
+      :host([data-dark-theme]) .settings-search input::placeholder {
+        color: #aeb8c6;
+      }
       :host([data-dark-theme]) .panel-title,
       :host([data-dark-theme]) .stepper-value {
         color: #f1f5f9;
