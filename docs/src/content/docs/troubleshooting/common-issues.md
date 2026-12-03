@@ -30,7 +30,7 @@ Speech, timer sound, sentence highlighting, and optional fonts depend on browser
 
 Allow the script's origin in `script-src`. The widget injects style elements and inline style values; a strict `style-src` policy can block parts of its presentation. The widget does not expose a CSP nonce configuration option. Review CSP violations in the Console and adjust policy only as appropriate for your security requirements.
 
-If optional fonts are selected, the policy may also need to allow the stylesheet from `fonts.googleapis.com` and font files from `raw.githubusercontent.com`. The system font avoids those external font requests. See [Widget privacy notes for site operators](/legal/widget-privacy/).
+If optional fonts are selected with the standard bundle, the policy may also need to allow `fonts.googleapis.com`, `fonts.gstatic.com`, and `raw.githubusercontent.com`. The self-hosted-font and embedded-font variants instead use same-origin font files or data URLs. See [Self-hosting](/getting-started/self-hosting/) and [Widget privacy notes for site operators](/legal/widget-privacy/).
 
 ## The page looks different than expected
 

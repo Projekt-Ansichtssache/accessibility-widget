@@ -24,4 +24,4 @@ The repository's root package metadata is private and is used for development, n
 - `accessibility-widget.min.js` is the minified bundle for production delivery.
 - `accessibility-widget.js` is the readable bundle for inspection or debugging.
 
-Both files are included in the published npm package and are standalone browser IIFEs with no runtime dependencies. The widget's optional reading fonts are fetched separately when selected; see [Widget privacy notes for site operators](/legal/widget-privacy/).
+Both files are included in the published npm package and are standalone browser IIFEs. This default build fetches optional reading fonts from Google Fonts or GitHub when selected. To avoid those font-provider requests, use the `self-hosted/` directory or `accessibility-widget.embedded-fonts.min.js` from the package or release; see [Self-hosting](/getting-started/self-hosting/) and [Widget privacy notes for site operators](/legal/widget-privacy/).

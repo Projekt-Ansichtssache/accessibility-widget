@@ -10,17 +10,24 @@ The widget saves its settings as JSON in the page's `localStorage` under the key
 
 ## Network requests
 
-The inspected widget code does not send widget settings to a project server or analytics endpoint. The script itself is served from the location you choose (for example, jsDelivr or your own server). If a visitor selects an optional reading font, the widget requests the required stylesheet or font file from its configured provider:
+The inspected widget code does not send widget settings to a project server or analytics endpoint. The script itself is served from the location you choose (for example, jsDelivr or your own server). The default bundle requests the required stylesheet or font file from its configured provider only if a visitor selects an optional reading font:
 
-- Atkinson Hyperlegible and Lexend stylesheets: `fonts.googleapis.com`.
+- Atkinson Hyperlegible and Lexend stylesheets: `fonts.googleapis.com`; font files: `fonts.gstatic.com`.
 - OpenDyslexic font files: `raw.githubusercontent.com`.
 
 Those requests are made by the browser and can disclose ordinary connection data to the font host, such as the visitor's IP address and request metadata. The widget's default system font does not need these optional font downloads.
+
+Two alternative builds avoid those font-provider requests:
+
+- The self-hosted-font build loads the selected WOFF2 files from the same directory as the widget script. Deploy the complete `self-hosted/` directory, including its `fonts/` subdirectory.
+- The embedded-font build includes all optional font data in one JavaScript file. It makes no separate font requests, but the script download is larger even when a visitor keeps the system font.
+
+Both alternatives use font files and license notices included with the project. They do not download fonts during the build.
 
 Speech uses browser-provided speech synthesis, and the timer sound uses Web Audio. The widget source does not send text to a remote speech service. Browser and operating-system behavior for these APIs is outside the widget's control.
 
 ## Deployment considerations
 
-When you load a script from a CDN, the browser requests the file from that CDN. Self-hosting moves delivery of the widget bundle to your infrastructure, but optional font requests still go to their configured providers when selected. A strict Content Security Policy may need to permit the script, injected styles, and optional font origins. Review the policy against your own security requirements rather than broadly relaxing it.
+When you load a script from a CDN, the browser requests the file from that CDN. The default bundle's optional font requests go to their configured providers when selected. The self-hosted-font variant requests fonts from the widget's directory; the embedded-font variant uses data URLs. A strict Content Security Policy may need to permit the script, injected styles, and the relevant font source (`self` or `data:`). Review the policy against your own security requirements rather than broadly relaxing it.
 
 This page is a technical description of the widget implementation, not a complete legal assessment. See [Troubleshooting](/troubleshooting/common-issues/) for CSP and loading checks.

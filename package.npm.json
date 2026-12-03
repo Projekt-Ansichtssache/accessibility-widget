@@ -19,6 +19,9 @@
   "files": [
     "accessibility-widget.js",
     "accessibility-widget.min.js",
+    "accessibility-widget.embedded-fonts.min.js",
+    "self-hosted",
+    "THIRD-PARTY-NOTICES.txt",
     "README.md",
     "LICENSE"
   ],

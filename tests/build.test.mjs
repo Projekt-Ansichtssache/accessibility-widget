@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -7,9 +7,18 @@ import test from "node:test";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const readablePath = path.join(root, "dist", "accessibility-widget.js");
 const minifiedPath = path.join(root, "dist", "accessibility-widget.min.js");
+const embeddedPath = path.join(
+  root,
+  "dist",
+  "accessibility-widget.embedded-fonts.min.js",
+);
+const selfHostedDir = path.join(root, "dist", "self-hosted");
+const selfHostedPath = path.join(selfHostedDir, "accessibility-widget.min.js");
 
 const readable = readFileSync(readablePath, "utf8");
 const minified = readFileSync(minifiedPath, "utf8");
+const embedded = readFileSync(embeddedPath, "utf8");
+const selfHosted = readFileSync(selfHostedPath, "utf8");
 
 test("both standalone IIFE bundles are produced", () => {
   assert.match(
@@ -58,6 +67,32 @@ test("German and English UI text is embedded at build time", () => {
       "i18n must not use runtime requests",
     );
   }
+});
+
+test("the three font-delivery builds use their intended sources", () => {
+  const externalFontOrigins =
+    /fonts\.googleapis\.com|fonts\.gstatic\.com|raw\.githubusercontent\.com/;
+  assert.match(minified, externalFontOrigins);
+  assert.doesNotMatch(selfHosted, externalFontOrigins);
+  assert.doesNotMatch(embedded, externalFontOrigins);
+
+  assert.match(selfHosted, /fonts\/[a-z-]+-[A-Z0-9]+\.woff2/);
+  assert.match(embedded, /data:font\/woff2;base64,/);
+
+  const fontFiles = readdirSync(path.join(selfHostedDir, "fonts")).filter(
+    (file) => file.endsWith(".woff2"),
+  );
+  assert.equal(fontFiles.length, 9);
+  for (const file of fontFiles) {
+    assert.ok(selfHosted.includes(file), `self-hosted bundle omits ${file}`);
+  }
+  assert.ok(
+    readFileSync(
+      path.join(selfHostedDir, "THIRD-PARTY-NOTICES.txt"),
+      "utf8",
+    ).includes("SIL OPEN FONT LICENSE"),
+  );
+  assert.ok(embedded.includes("SIL OPEN FONT LICENSE"));
 });
 
 test("generated bundles are not written back to the repository root", () => {
