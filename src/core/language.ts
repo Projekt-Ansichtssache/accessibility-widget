@@ -10,15 +10,6 @@ export interface LanguageOption {
   label: string;
 }
 
-interface DisplayNames {
-  of(code: string): string | undefined;
-}
-
-type DisplayNamesConstructor = new (
-  locales: string[],
-  options: { type: "language"; fallback: "code" },
-) => DisplayNames;
-
 /** Native language names used when `Intl.DisplayNames` is unavailable. */
 const LANGUAGE_NAME_FALLBACKS: Record<string, string> = {
   ar: "العربية",
@@ -146,41 +137,16 @@ export function detectLanguage(language: Language): EffectiveLanguage {
   return DEFAULT_LOCALE;
 }
 
-function getDisplayNames(locale: EffectiveLanguage): DisplayNames | null {
-  const DisplayNamesClass = (
-    Intl as typeof Intl & { DisplayNames?: DisplayNamesConstructor }
-  ).DisplayNames;
-  if (typeof DisplayNamesClass !== "function") return null;
-
-  try {
-    return new DisplayNamesClass([locale], {
-      type: "language",
-      fallback: "code",
-    });
-  } catch {
-    return null;
-  }
-}
-
 function fallbackLanguageName(locale: LocaleCode): string {
   return LANGUAGE_NAME_FALLBACKS[primarySubtag(locale)] ?? locale;
 }
 
-/** Human-readable language name, localised to the current widget language. */
+/** Human-readable native language name. */
 export function getLanguageName(
   locale: LocaleCode,
-  displayLocale: EffectiveLanguage,
+  _displayLocale: EffectiveLanguage,
 ): string {
-  const fallback = fallbackLanguageName(locale);
-  const displayNames = getDisplayNames(displayLocale);
-  if (!displayNames) return fallback;
-
-  try {
-    const name = displayNames.of(locale);
-    return name && name !== locale ? name : fallback;
-  } catch {
-    return fallback;
-  }
+  return fallbackLanguageName(locale);
 }
 
 /** All registered locales with display names, sorted for the language picker. */
