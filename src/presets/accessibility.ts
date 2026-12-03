@@ -13,7 +13,7 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     constrainLineWidth: true,
   },
   adhs: {
-    focusMode: false,
+    focusMode: true,
     readingRuler: false,
     reduceDistractions: true,
     hideDistractions: false,

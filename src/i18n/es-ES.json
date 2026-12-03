@@ -170,5 +170,7 @@
   "visualHighlightHeadings": "Resaltar encabezados por discapacidad visual",
   "visualLimitLines": "Limitar líneas largas por discapacidad visual",
   "visualGrayscale": "Activar escala de grises por discapacidad visual",
-  "readingTimeApprox": "aprox. {minutes} min"
+  "readingTimeApprox": "aprox. {minutes} min",
+  "searchSettings": "Buscar ajustes",
+  "noSettingsFound": "No se encontraron ajustes"
 }

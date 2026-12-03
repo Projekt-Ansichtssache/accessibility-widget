@@ -25,6 +25,132 @@ export interface ControlsHooks {
 export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
   const { shadow } = ctx;
 
+  const searchInput =
+    shadow.querySelector<HTMLInputElement>("#settings-search");
+  const searchEmpty =
+    shadow.querySelector<HTMLElement>("#settings-search-empty");
+  const tabButtons = Array.from(
+    shadow.querySelectorAll<HTMLButtonElement>("button.tab"),
+  );
+  const tabPanels = Array.from(
+    shadow.querySelectorAll<HTMLElement>(".tab-panel"),
+  );
+  const originalDetails = new Map<HTMLDetailsElement, boolean>();
+  const searchableSelector =
+    ".profile-btn, .toggle-row, .range-row, .select-row, .stepper-row, " +
+    ".contrast-btn, .align-btn, .action-row, .timer-settings, .info-row, " +
+    ".section-label, .profile-disclosure > summary";
+
+  searchInput?.addEventListener("input", () => {
+    const query = searchInput.value.trim().toLocaleLowerCase();
+
+    if (!query) {
+      searchEmpty?.setAttribute("hidden", "");
+      tabButtons.forEach((button) => {
+        button.hidden = false;
+      });
+      tabPanels.forEach((panel) => {
+        panel.hidden = false;
+      });
+      shadow
+        .querySelectorAll<HTMLElement>(searchableSelector)
+        .forEach((element) => {
+          element.hidden = false;
+        });
+      shadow
+        .querySelectorAll<HTMLDetailsElement>(".profile-disclosure")
+        .forEach((details) => {
+          details.hidden = false;
+          details.open = originalDetails.get(details) ?? false;
+        });
+
+      const activeTab = tabButtons.find((button) =>
+        button.classList.contains("active"),
+      );
+      tabPanels.forEach((panel) => {
+        panel.classList.toggle(
+          "hidden",
+          panel.id !== activeTab?.getAttribute("aria-controls"),
+        );
+      });
+      return;
+    }
+
+    const candidates = Array.from(
+      shadow.querySelectorAll<HTMLElement>(searchableSelector),
+    );
+    const matches = new Set<HTMLElement>();
+
+    candidates.forEach((candidate) => {
+      const haystack = `${candidate.textContent ?? ""} ${candidate.getAttribute("aria-label") ?? ""}`
+        .toLocaleLowerCase();
+      const matched = haystack.includes(query);
+      candidate.hidden = !matched;
+      if (matched) matches.add(candidate);
+    });
+
+    shadow
+      .querySelectorAll<HTMLDetailsElement>(".profile-disclosure")
+      .forEach((details) => {
+        if (!originalDetails.has(details)) {
+          originalDetails.set(details, details.open);
+        }
+        const summary = details.querySelector<HTMLElement>("summary");
+        const summaryMatched =
+          summary &&
+          `${summary.textContent ?? ""} ${summary.getAttribute("aria-label") ?? ""}`
+            .toLocaleLowerCase()
+            .includes(query);
+        const childMatches = candidates.filter(
+          (candidate) =>
+            details.contains(candidate) && matches.has(candidate),
+        );
+
+        const matched = Boolean(summaryMatched) || childMatches.length > 0;
+        details.hidden = !matched;
+        if (matched) details.open = true;
+        if (summaryMatched) {
+          candidates.forEach((candidate) => {
+            if (details.contains(candidate)) {
+              candidate.hidden = false;
+              matches.add(candidate);
+            }
+          });
+        }
+      });
+
+    tabButtons.forEach((button) => {
+      button.hidden = false;
+    });
+
+    let firstMatchingPanel: HTMLElement | null = null;
+    tabPanels.forEach((panel) => {
+      const tabButton = tabButtons.find(
+        (button) => button.getAttribute("aria-controls") === panel.id,
+      );
+      const tabMatches = tabButton
+        ? `${tabButton.textContent ?? ""}`.toLocaleLowerCase().includes(query)
+        : false;
+      const hasMatch =
+        tabMatches ||
+        Array.from(panel.querySelectorAll<HTMLElement>(searchableSelector)).some(
+          (candidate) => matches.has(candidate),
+        );
+      panel.hidden = !hasMatch;
+      panel.classList.toggle("hidden", !hasMatch);
+      if (hasMatch && !firstMatchingPanel) firstMatchingPanel = panel;
+    });
+
+    tabButtons.forEach((button) => {
+      const active = button.getAttribute("aria-controls") === firstMatchingPanel?.id;
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+      button.setAttribute("tabindex", active ? "0" : "-1");
+    });
+
+    searchEmpty?.toggleAttribute("hidden", firstMatchingPanel !== null);
+  });
+
   ctx.shadow
     .querySelector<HTMLSelectElement>("#language-select")
     ?.addEventListener("change", (event) => {

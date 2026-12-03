@@ -170,5 +170,7 @@
   "visualHighlightHeadings": "Koppen voor visuele beperking markeren",
   "visualLimitLines": "Lange regels voor visuele beperking beperken",
   "visualGrayscale": "Grijstinten voor visuele beperking inschakelen",
-  "readingTimeApprox": "ca. {minutes} min"
+  "readingTimeApprox": "ca. {minutes} min",
+  "searchSettings": "Instellingen zoeken",
+  "noSettingsFound": "Geen overeenkomende instellingen gevonden"
 }

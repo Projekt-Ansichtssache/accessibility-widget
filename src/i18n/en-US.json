@@ -170,5 +170,7 @@
   "visualHighlightHeadings": "Highlight headings for visual impairment",
   "visualLimitLines": "Limit long text lines for visual impairment",
   "visualGrayscale": "Enable grayscale for visual impairment",
-  "readingTimeApprox": "approx. {minutes} min"
+  "readingTimeApprox": "approx. {minutes} min",
+  "searchSettings": "Search settings",
+  "noSettingsFound": "No matching settings found"
 }

@@ -260,6 +260,15 @@ export function buildPanelMarkup(
               ],
             })}
 
+            <div class="settings-search">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+                <circle cx="10.5" cy="10.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/>
+                <path d="m14.5 14.5 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="${t("searchSettings")}" data-i18n-label="searchSettings" aria-label="${t("searchSettings")}" autocomplete="off">
+            </div>
+            <p id="settings-search-empty" class="settings-search-empty" hidden data-i18n="noSettingsFound">${t("noSettingsFound")}</p>
+
             <nav class="tabs" role="tablist" data-i18n-label="settingsCategories" aria-label="${t("settingsCategories")}">
               <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-profiles" id="btn-profiles" data-i18n="profiles">${t("profiles")}</button>
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-display" id="btn-display" tabindex="-1" data-i18n="display">${t("display")}</button>

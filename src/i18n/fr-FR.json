@@ -170,5 +170,7 @@
   "visualHighlightHeadings": "Surligner les titres pour déficience visuelle",
   "visualLimitLines": "Limiter les longues lignes pour déficience visuelle",
   "visualGrayscale": "Activer les niveaux de gris pour déficience visuelle",
-  "readingTimeApprox": "env. {minutes} min"
+  "readingTimeApprox": "env. {minutes} min",
+  "searchSettings": "Rechercher dans les paramètres",
+  "noSettingsFound": "Aucun paramètre correspondant"
 }

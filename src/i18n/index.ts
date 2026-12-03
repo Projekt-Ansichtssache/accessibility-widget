@@ -25,6 +25,7 @@ const attributeBindings = [
   ["data-i18n-label", "aria-label"],
   ["data-i18n-title", "title"],
   ["data-i18n-valuetext", "aria-valuetext"],
+  ["data-i18n-placeholder", "placeholder"],
 ] as const;
 
 function isTranslationKey(value: string | undefined): value is TranslationKey {

@@ -272,6 +272,46 @@ export function widgetCSS(): string {
         flex: 1;
       }
 
+      /* ── Settings Search ────────────────────────────────────── */
+      .settings-search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 42px;
+        margin: 14px 0 12px;
+        padding: 0 11px;
+        border: 2px solid #d6dae1;
+        border-radius: 10px;
+        background: #fff;
+        color: #667085;
+      }
+      .settings-search:focus-within {
+        border-color: #005fcc;
+        outline: 3px solid rgba(0, 95, 204, 0.18);
+      }
+      .settings-search input {
+        min-width: 0;
+        flex: 1;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #1a1a2e;
+        font: inherit;
+        font-size: 16px;
+      }
+      .settings-search input::placeholder {
+        color: #667085;
+        opacity: 1;
+      }
+      .settings-search-empty {
+        margin: 8px 0 14px;
+        padding: 12px;
+        border-radius: 8px;
+        background: #f2f4f7;
+        color: #475467;
+        text-align: center;
+      }
+
       /* ── Tabs ───────────────────────────────────────────────── */
       .tabs {
         display: flex;

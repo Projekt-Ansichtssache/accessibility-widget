@@ -170,5 +170,7 @@
   "visualHighlightHeadings": "Überschriften für Sehbehinderung hervorheben",
   "visualLimitLines": "Lange Textzeilen für Sehbehinderung begrenzen",
   "visualGrayscale": "Graustufen für Sehbehinderung aktivieren",
-  "readingTimeApprox": "ca. {minutes} Min."
+  "readingTimeApprox": "ca. {minutes} Min.",
+  "searchSettings": "Einstellungen suchen",
+  "noSettingsFound": "Keine passenden Einstellungen gefunden"
 }

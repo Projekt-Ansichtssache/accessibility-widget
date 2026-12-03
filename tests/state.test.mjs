@@ -92,8 +92,8 @@ test("legacy dyslexia settings are migrated to the current preset", () => {
   assert.equal(previous.readingFont, "opendyslexic");
 });
 
-test("ADHS profile does not enable focus mode or the reading ruler automatically", () => {
-  assert.equal(PROFILE_PRESETS.adhs.focusMode, false);
+test("ADHS profile enables focus mode but not the reading ruler automatically", () => {
+  assert.equal(PROFILE_PRESETS.adhs.focusMode, true);
   assert.equal(PROFILE_PRESETS.adhs.readingRuler, false);
 
   const adhs = normalizeState({
