@@ -77,9 +77,14 @@ test("magnifier copies text styles without scanning every computed CSS property"
   globalThis.getComputedStyle = () => computedStyle;
 
   try {
-    const magnifier = createReadingMagnifier(container, viewport, content, () => ({
-      readingMagnifier: true,
-    }));
+    const magnifier = createReadingMagnifier(
+      container,
+      viewport,
+      content,
+      () => ({
+        readingMagnifier: true,
+      }),
+    );
     magnifier.update(20, 10);
 
     assert.ok(readProperties.includes("font-size"));
