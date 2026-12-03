@@ -6,7 +6,7 @@ Accessibility Widget by Projekt Ansichtssache is a browser script that adds a fl
 
 The widget is built as a standalone JavaScript IIFE. Add it using a script tag, load it from your own server, or import the npm package from a client-side entry point. It initializes itself when the document is ready, renders its interface in an open Shadow DOM, and stores selected settings in `localStorage` for the site's origin.
 
-It can be added to regular HTML pages and client-rendered JavaScript applications. The package is not a React, Vue, or Angular component and does not provide framework-specific wrappers or a public JavaScript configuration API. Framework lifecycle examples are available in [Framework integration](/integration/frameworks/).
+It can be added to regular HTML pages and client-rendered JavaScript applications. The package is not a React, Vue, or Angular component and does not provide framework-specific wrappers or a public JavaScript configuration API.
 
 ## What it can and cannot do
 
@@ -18,9 +18,9 @@ It does not audit or repair site content, provide missing text alternatives, fix
 
 - **HTML:** add a script tag that points to the pinned jsDelivr file or a self-hosted bundle.
 - **JavaScript projects:** install the npm package and import its side-effect entry from browser code.
-- **Framework applications:** load the bundle client-side after the page is mounted. These are integration patterns only; the project does not publish framework adapters.
+- **Framework applications:** use a client-side entry point; do not evaluate the bundle during server-side rendering.
 
-The private source repository package has a different version from the published npm package; see [jsDelivr installation](/getting-started/jsdelivr/) for delivery options.
+Compare the [three bundle variants](/getting-started/bundle-variants/) before choosing a delivery method. The private source repository package has a different version from the published npm package; see [jsDelivr installation](/getting-started/jsdelivr/) for release versioning.
 
 ## Version scope
 

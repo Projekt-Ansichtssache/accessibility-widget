@@ -2,34 +2,38 @@
 title: "Self-hosting"
 ---
 
-Self-hosting lets you serve the widget bundle from your own infrastructure. Download the ready-to-use bundle from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest); no build step or npm installation is required.
+Self-hosting serves the widget from your own infrastructure. Download the ready-to-use files from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest); no build step or npm installation is required. First compare the [three bundle variants](/getting-started/bundle-variants/) and select the font behavior that fits your site.
 
-## Choose a font-loading variant
+## Option 1: Standard bundle
 
-The standard `accessibility-widget.min.js` keeps the current behavior: optional reading fonts are requested from Google Fonts or GitHub when selected. The readable `accessibility-widget.js` is also available for inspection or debugging.
+Copy `accessibility-widget.min.js` to a directory served by your website. It has no accompanying files; optional reading fonts are requested from external font providers only if selected.
 
-For fonts served from your own site, download and deploy the complete `self-hosted/` directory from the release. It contains the widget script, its `fonts/` subdirectory, and third-party license notices. Keep the directory structure unchanged:
+```html
+<script src="/assets/accessibility-widget.min.js" defer></script>
+```
+
+## Option 2: Embedded-font bundle
+
+Copy `accessibility-widget.embedded-fonts.min.js` to your public assets. Its optional fonts are included in the script, so there are no separate font files or font-provider requests. The script download is larger.
+
+```html
+<script src="/assets/accessibility-widget.embedded-fonts.min.js" defer></script>
+```
+
+## Option 3: Self-hosted-font bundle
+
+Copy the entire `self-hosted/` directory from the release. It contains the script, `fonts/` files, and third-party license notices. Preserve the directory structure and deploy all of it:
 
 ```text
 /assets/self-hosted/accessibility-widget.min.js
 /assets/self-hosted/fonts/...
 ```
 
-The script resolves font files relative to its own URL. Include it like this:
-
 ```html
 <script src="/assets/self-hosted/accessibility-widget.min.js" defer></script>
 ```
 
-Alternatively, use `accessibility-widget.embedded-fonts.min.js`. It contains the optional font data in the script and needs no accompanying font files. Its download is larger.
-
-## Include it on your site
-
-```html
-<script src="/assets/accessibility-widget.min.js" defer></script>
-```
-
-Serve the selected script over HTTPS with a JavaScript content type. Add it, and any accompanying files for the self-hosted-font variant, to your normal deployment and cache invalidation process.
+Serve the selected script over HTTPS with a JavaScript content type. Add the script and, for option 3, its font files to your normal deployment and cache invalidation process. Do not include more than one variant on a page.
 
 ## Other ways to obtain the bundle
 
@@ -40,7 +44,7 @@ npm ci
 npm run build
 ```
 
-Copy `dist/accessibility-widget.min.js`, the complete `dist/self-hosted/` directory, or `dist/accessibility-widget.embedded-fonts.min.js`, depending on the variant you choose. The build output is generated and is not committed to the repository.
+Copy `dist/accessibility-widget.min.js`, `dist/accessibility-widget.embedded-fonts.min.js`, or the complete `dist/self-hosted/` directory. The build output is generated and is not committed to the repository.
 
 ## Updating
 

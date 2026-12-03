@@ -42,18 +42,10 @@ export default defineConfig({
           label: "Getting started",
           items: [
             { slug: "getting-started/introduction" },
-            { slug: "getting-started/quick-start" },
+            { slug: "getting-started/bundle-variants" },
             { slug: "getting-started/jsdelivr" },
             { slug: "getting-started/self-hosting" },
             { slug: "getting-started/npm" },
-          ],
-        },
-        {
-          label: "Integration",
-          items: [
-            { slug: "integration/html" },
-            { slug: "integration/javascript" },
-            { slug: "integration/frameworks" },
           ],
         },
         {

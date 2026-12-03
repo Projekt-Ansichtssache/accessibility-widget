@@ -167,7 +167,6 @@ jobs:
           cp "$RUNNER_TEMP/release-build/dist/accessibility-widget.min.js" "$PACKAGE_DIR/"
           cp "$RUNNER_TEMP/release-build/dist/accessibility-widget.embedded-fonts.min.js" "$PACKAGE_DIR/"
           cp "$RUNNER_TEMP/release-build/dist/THIRD-PARTY-NOTICES.txt" "$PACKAGE_DIR/"
-          cp -R "$RUNNER_TEMP/release-build/dist/self-hosted" "$PACKAGE_DIR/"
           cp README.npm.md "$PACKAGE_DIR/README.md"
           cp package.npm.json "$PACKAGE_DIR/package.json"
           cp LICENSE "$PACKAGE_DIR/LICENSE"
@@ -190,9 +189,7 @@ jobs:
           test -s accessibility-widget.min.js
           test -s accessibility-widget.embedded-fonts.min.js
           test -s THIRD-PARTY-NOTICES.txt
-          test -s self-hosted/accessibility-widget.min.js
-          test -s self-hosted/THIRD-PARTY-NOTICES.txt
-          test "$(find self-hosted/fonts -type f -name '*.woff2' | wc -l)" -eq 9
+          test ! -e self-hosted
 
       - name: Upload npm package artifact
         uses: actions/upload-artifact@v7

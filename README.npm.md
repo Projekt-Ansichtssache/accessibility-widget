@@ -4,7 +4,7 @@ Accessibility Widget by Projekt Ansichtssache is a standalone script that adds a
 
 ## Package availability
 
-The public package is `@projekt-ansichtssache/accessibility-widget`; its published archive contains the standard browser bundles and two font-loading alternatives. The repository's development package metadata is separate from the public package. The release workflow assigns the published package version from the GitHub Release tag.
+The public package is `@projekt-ansichtssache/accessibility-widget`; its published archive contains three browser bundle variants. The repository's development package metadata is separate from the public package. The release workflow assigns the published package version from the GitHub Release tag.
 
 ## jsDelivr CDN
 
@@ -17,20 +17,24 @@ Add the script near the end of `<body>` or in `<head>` with `defer`. The `@lates
 ></script>
 ```
 
+This standard bundle requests optional reading fonts from Google Fonts or GitHub only if a visitor selects one. To avoid those provider requests with a single script, use the embedded-font bundle described below.
+
 ## Self-hosting
 
-Download the ready-to-use `accessibility-widget.min.js` from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest) and copy it to a directory served by your website. No npm installation or build is required. If you prefer, you can also build from the repository sources. Reference the hosted file path:
+Download the selected files from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest) and copy them to a directory served by your website. No build is required.
+
+For the standard bundle, copy `accessibility-widget.min.js`:
 
 ```html
 <script src="/assets/accessibility-widget.min.js" defer></script>
 ```
 
-Serve the file over HTTPS with a JavaScript MIME type, and include it in your normal deployment and cache-invalidation process. The standard script needs no companion runtime files. If a visitor selects Atkinson or Lexend, stylesheets are fetched from Google Fonts; OpenDyslexic font files are fetched from the project's configured GitHub source.
+Alternatively, pick one of these font-delivery variants:
 
-The package also provides two alternatives that do not request fonts from those providers:
+- `accessibility-widget.embedded-fonts.min.js` includes all optional font data in the JavaScript file. It needs no companion files and makes no requests to font providers, but the script download is larger.
+- `self-hosted/accessibility-widget.min.js` loads separate font files from the same location as the script. Copy the complete `self-hosted/` directory, including `fonts/` and `THIRD-PARTY-NOTICES.txt`, and preserve its layout.
 
-- `self-hosted/accessibility-widget.min.js` with the complete `self-hosted/` directory serves selected fonts from the same location as the script. Keep the included `fonts/` subdirectory and `THIRD-PARTY-NOTICES.txt` in place.
-- `accessibility-widget.embedded-fonts.min.js` contains the fonts in the JavaScript file itself. No separate font files are needed, but the script is larger.
+Serve the selected script over HTTPS with a JavaScript MIME type, and include it and any companion files in your normal deployment and cache-invalidation process. Include only one variant on a page.
 
 ## npm installation
 
@@ -46,6 +50,12 @@ Import the package once from your application's browser entry point:
 import "@projekt-ansichtssache/accessibility-widget";
 ```
 
+This uses the standard bundle. To include the fonts in the JavaScript file instead, import the embedded-font bundle explicitly:
+
+```js
+import "@projekt-ansichtssache/accessibility-widget/accessibility-widget.embedded-fonts.min.js";
+```
+
 The package entry is a browser IIFE with a side effect: importing it loads the widget, which initializes on `DOMContentLoaded` when necessary. It does not expose an ES module API, initializer, or framework-specific adapter. In a frontend build, import it from code that is included in the client-side bundle, not server-only code. The published package metadata points `main` and `browser` to the readable bundle and `jsdelivr`/`unpkg` to the minified bundle.
 
 ## Bundles
@@ -53,13 +63,13 @@ The package entry is a browser IIFE with a side effect: importing it loads the w
 - `accessibility-widget.js` is the readable, unminified bundle, useful when inspecting behavior.
 - `accessibility-widget.min.js` is the minified bundle intended for production delivery.
 
-The standard and embedded-font bundles are browser IIFEs. The self-hosted-font variant includes a `fonts/` directory. They are generated into `dist/` by `npm run build`; generated files are not committed to the repository. Font binaries and their OFL licenses are vendored in `src/assets/fonts/`, so the build does not download them.
+The npm package contains the standard and embedded-font browser IIFEs. The self-hosted-font variant, which includes a `fonts/` directory, is distributed through GitHub Releases instead of npm. The variants are generated into `dist/` by `npm run build`; generated files are not committed to the repository. Font binaries and their OFL licenses are vendored in `src/assets/fonts/`, so the build does not download them.
 
 ## Browser compatibility
 
 The widget expects a modern browser with DOM APIs, `localStorage`, and `matchMedia`. It feature-detects some APIs and uses fallbacks where implemented. Speech output requires `speechSynthesis` and `SpeechSynthesisUtterance`; timer sounds use `AudioContext` (or WebKit's prefixed form); sentence highlighting uses the CSS Custom Highlight API. These optional features may be unavailable in some browsers. The project does not publish a tested browser/version compatibility matrix, so test the features you depend on in your supported browsers.
 
-The widget applies page-level visual changes and creates its control panel in Shadow DOM. As with other scripts running on your page, your site's Content Security Policy must allow the script's source. The standard build may also require external font origins; the self-hosted-font and embedded-font variants instead need `self` or `data:` font permissions, respectively.
+The widget applies page-level visual changes and creates its control panel in Shadow DOM. As with other scripts running on your page, your site's Content Security Policy must allow the script's source. The standard build may also require external font origins; the embedded-font bundle uses data URLs. The GitHub-release self-hosted-font bundle uses same-origin font files. See the [privacy notes for site operators](https://projekt-ansichtssache.github.io/legal/widget-privacy/) for details.
 
 ## Configuration
 
