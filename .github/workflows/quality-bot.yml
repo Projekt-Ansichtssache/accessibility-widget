@@ -1,0 +1,82 @@
+name: Quality Bot
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-bot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    name: Automatic Code Quality
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Automatic fixes
+      - name: Fix ESLint issues
+        run: npx eslint . --fix
+
+      - name: Format with Prettier
+        run: npm run format
+
+      # Verify the result
+      - name: Check ESLint
+        run: npm run lint
+
+      - name: Check Prettier
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Run tests and build
+        run: npm test
+
+      # Create a pull request as the bot
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.QUALITY_BOT_TOKEN }}
+
+          branch: bot/quality-fixes
+          base: main
+          delete-branch: true
+
+          commit-message: "style: apply automated quality fixes"
+          title: "chore: automated code quality fixes"
+
+          body: |
+            ## Automated Quality Improvements
+
+            This pull request was created automatically by the Quality Bot.
+
+            ### Checks performed
+            - ESLint automatic fixes
+            - Prettier formatting
+            - TypeScript typecheck
+            - Tests and build
+
+            Please review the changes before merging.
+
+          author: "Projekt-Ansichtssache-Bot <projekt-ansichtssache@henrymeyer.de>"
+          committer: "Projekt-Ansichtssache-Bot <projekt-ansichtssache@henrymeyer.de>"

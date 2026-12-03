@@ -1,5 +1,5 @@
 ---
-title: 'Widget privacy notes for site operators'
+title: "Widget privacy notes for site operators"
 ---
 
 These technical privacy notes describe the widget's behavior for website operators integrating it into their own sites. They are separate from the [privacy policy for this documentation site](/legal/privacy/) and do not replace the operator's own privacy notice.

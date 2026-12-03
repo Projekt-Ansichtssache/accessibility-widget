@@ -77,4 +77,4 @@ See the [project documentation](https://projekt-ansichtssache.github.io/) for in
 
 ## License
 
-MIT. See the [license file](LICENSE).
+Code is distributed under the [MIT License](https://github.com/Projekt-Ansichtssache/accessibility-widget/blob/main/LICENSE-CODE). Other project materials are licensed under the [Creative Commons Attribution 4.0 International License](https://github.com/Projekt-Ansichtssache/accessibility-widget/blob/main/LICENSE).

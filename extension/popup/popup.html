@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
   <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title data-i18n="extensionName"></title>
-    <link rel="stylesheet" href="popup.css">
+    <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main class="popup">
@@ -13,11 +13,16 @@
       <p id="status" class="status" role="status" data-i18n="statusLoading"></p>
       <label class="switch-row global-row">
         <span data-i18n="globalEnabled"></span>
-        <input id="global-enabled" type="checkbox" role="switch" disabled>
+        <input id="global-enabled" type="checkbox" role="switch" disabled />
         <span class="switch" aria-hidden="true"></span>
       </label>
       <div class="website-actions">
-        <button id="site-toggle" class="secondary-button" type="button" disabled>
+        <button
+          id="site-toggle"
+          class="secondary-button"
+          type="button"
+          disabled
+        >
           <span data-i18n="blacklistWebsite"></span>
         </button>
         <button id="view-list" class="secondary-button" type="button">
@@ -27,7 +32,12 @@
       <p id="error" class="error" role="alert" hidden></p>
       <footer class="credit">
         <span data-i18n="creditShort"></span>
-        <a href="https://github.com/Projekt-Ansichtssache" target="_blank" rel="noopener noreferrer">Projekt Ansichtssache</a>
+        <a
+          href="https://github.com/Projekt-Ansichtssache"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Projekt Ansichtssache</a
+        >
       </footer>
     </main>
     <script src="popup.js"></script>

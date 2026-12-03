@@ -109,11 +109,14 @@ export function generateLocaleRegistry(root) {
 
 const isDirectRun =
   process.argv[1] !== undefined &&
-  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+  path.resolve(process.argv[1]) ===
+    path.resolve(fileURLToPath(import.meta.url));
 
 if (isDirectRun) {
   const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
   const { locales, outputFile, changed } = generateLocaleRegistry(root);
   const action = changed ? "Generated" : "Up to date:";
-  console.log(`${action} ${path.relative(root, outputFile)} (${locales.join(", ")})`);
+  console.log(
+    `${action} ${path.relative(root, outputFile)} (${locales.join(", ")})`,
+  );
 }

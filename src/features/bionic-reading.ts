@@ -23,7 +23,8 @@ export function createBionicReading() {
 
     const textNodes: Text[] = [];
     while (walker.nextNode()) {
-      if (walker.currentNode instanceof Text) textNodes.push(walker.currentNode);
+      if (walker.currentNode instanceof Text)
+        textNodes.push(walker.currentNode);
     }
 
     textNodes.forEach((textNode) => {

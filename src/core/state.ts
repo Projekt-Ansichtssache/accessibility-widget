@@ -1,27 +1,42 @@
 import { DEFAULTS, PROFILE_IDS } from "./config";
 import { normalizeLanguage } from "./language";
 import { readStoredState, writeStoredState } from "./storage";
-import { PREVIOUS_DYSLEXIA_PRESETS, PROFILE_PRESETS } from "../presets/accessibility";
+import {
+  PREVIOUS_DYSLEXIA_PRESETS,
+  PROFILE_PRESETS,
+} from "../presets/accessibility";
 import type { WidgetState } from "../types";
 
 let state: WidgetState = { ...DEFAULTS };
 let saveStatusHandler: ((success: boolean) => void) | null = null;
 
-function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
-  return typeof value === "string" && allowed.includes(value as T) ? (value as T) : fallback;
+function oneOf<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  fallback: T,
+): T {
+  return typeof value === "string" && allowed.includes(value as T)
+    ? (value as T)
+    : fallback;
 }
 
 function nullableOneOf<T extends string>(
   value: unknown,
   allowed: readonly T[],
 ): T | null {
-  return typeof value === "string" && allowed.includes(value as T) ? (value as T) : null;
+  return typeof value === "string" && allowed.includes(value as T)
+    ? (value as T)
+    : null;
 }
 
 function numberValue(value: unknown, fallback: number): number {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   // Older releases occasionally persisted numeric values as strings.
-  if (typeof value === "string" && value.trim() !== "" && Number.isFinite(Number(value))) {
+  if (
+    typeof value === "string" &&
+    value.trim() !== "" &&
+    Number.isFinite(Number(value))
+  ) {
     return Number(value);
   }
   return fallback;
@@ -38,24 +53,48 @@ function booleanValue(value: unknown, fallback: boolean): boolean {
 /** Convert untrusted stored JSON into a fully typed state without blind assertions. */
 export function normalizeState(raw: unknown): WidgetState {
   const source: Record<string, unknown> =
-    typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>) : {};
+    typeof raw === "object" && raw !== null
+      ? (raw as Record<string, unknown>)
+      : {};
 
   return {
-    language: source.language === undefined
-      ? DEFAULTS.language
-      : normalizeLanguage(source.language),
-    widgetTheme: oneOf(source.widgetTheme, ["system", "light", "dark"], DEFAULTS.widgetTheme),
+    language:
+      source.language === undefined
+        ? DEFAULTS.language
+        : normalizeLanguage(source.language),
+    widgetTheme: oneOf(
+      source.widgetTheme,
+      ["system", "light", "dark"],
+      DEFAULTS.widgetTheme,
+    ),
     profile: nullableOneOf(source.profile, PROFILE_IDS),
-    contrast: oneOf(source.contrast, ["normal", "dark", "light", "high"], DEFAULTS.contrast),
+    contrast: oneOf(
+      source.contrast,
+      ["normal", "dark", "light", "high"],
+      DEFAULTS.contrast,
+    ),
     textSize: numberValue(source.textSize, DEFAULTS.textSize),
     lineHeight: numberValue(source.lineHeight, DEFAULTS.lineHeight),
     letterSpacing: numberValue(source.letterSpacing, DEFAULTS.letterSpacing),
-    textAlign: oneOf(source.textAlign, ["standard", "left", "center"], DEFAULTS.textAlign),
+    textAlign: oneOf(
+      source.textAlign,
+      ["standard", "left", "center"],
+      DEFAULTS.textAlign,
+    ),
     linkHighlight: booleanValue(source.linkHighlight, DEFAULTS.linkHighlight),
-    headingHighlight: booleanValue(source.headingHighlight, DEFAULTS.headingHighlight),
+    headingHighlight: booleanValue(
+      source.headingHighlight,
+      DEFAULTS.headingHighlight,
+    ),
     focusMode: booleanValue(source.focusMode, DEFAULTS.focusMode),
-    reduceDistractions: booleanValue(source.reduceDistractions, DEFAULTS.reduceDistractions),
-    hideDistractions: booleanValue(source.hideDistractions, DEFAULTS.hideDistractions),
+    reduceDistractions: booleanValue(
+      source.reduceDistractions,
+      DEFAULTS.reduceDistractions,
+    ),
+    hideDistractions: booleanValue(
+      source.hideDistractions,
+      DEFAULTS.hideDistractions,
+    ),
     bionicReading: booleanValue(source.bionicReading, DEFAULTS.bionicReading),
     wordSpacing: numberValue(source.wordSpacing, DEFAULTS.wordSpacing),
     readingFont: oneOf(
@@ -63,19 +102,47 @@ export function normalizeState(raw: unknown): WidgetState {
       ["system", "atkinson", "lexend", "opendyslexic"],
       DEFAULTS.readingFont,
     ),
-    constrainLineWidth: booleanValue(source.constrainLineWidth, DEFAULTS.constrainLineWidth),
-    highlightParagraph: booleanValue(source.highlightParagraph, DEFAULTS.highlightParagraph),
-    highlightSentence: booleanValue(source.highlightSentence, DEFAULTS.highlightSentence),
+    constrainLineWidth: booleanValue(
+      source.constrainLineWidth,
+      DEFAULTS.constrainLineWidth,
+    ),
+    highlightParagraph: booleanValue(
+      source.highlightParagraph,
+      DEFAULTS.highlightParagraph,
+    ),
+    highlightSentence: booleanValue(
+      source.highlightSentence,
+      DEFAULTS.highlightSentence,
+    ),
     grayscale: booleanValue(source.grayscale, DEFAULTS.grayscale),
     readingRuler: booleanValue(source.readingRuler, DEFAULTS.readingRuler),
-    rulerMovement: oneOf(source.rulerMovement, ["snap", "pointer"], DEFAULTS.rulerMovement),
-    readingProgress: booleanValue(source.readingProgress, DEFAULTS.readingProgress),
-    readingMagnifier: booleanValue(source.readingMagnifier, DEFAULTS.readingMagnifier),
+    rulerMovement: oneOf(
+      source.rulerMovement,
+      ["snap", "pointer"],
+      DEFAULTS.rulerMovement,
+    ),
+    readingProgress: booleanValue(
+      source.readingProgress,
+      DEFAULTS.readingProgress,
+    ),
+    readingMagnifier: booleanValue(
+      source.readingMagnifier,
+      DEFAULTS.readingMagnifier,
+    ),
     speechRate: numberValue(source.speechRate, DEFAULTS.speechRate),
     readingTime: booleanValue(source.readingTime, DEFAULTS.readingTime),
-    pomodoroEnabled: booleanValue(source.pomodoroEnabled, DEFAULTS.pomodoroEnabled),
-    pomodoroMinutes: numberValue(source.pomodoroMinutes, DEFAULTS.pomodoroMinutes),
-    pomodoroSeconds: secondsValue(source.pomodoroSeconds, DEFAULTS.pomodoroSeconds),
+    pomodoroEnabled: booleanValue(
+      source.pomodoroEnabled,
+      DEFAULTS.pomodoroEnabled,
+    ),
+    pomodoroMinutes: numberValue(
+      source.pomodoroMinutes,
+      DEFAULTS.pomodoroMinutes,
+    ),
+    pomodoroSeconds: secondsValue(
+      source.pomodoroSeconds,
+      DEFAULTS.pomodoroSeconds,
+    ),
     breakMinutes: numberValue(source.breakMinutes, DEFAULTS.breakMinutes),
     breakSeconds: secondsValue(source.breakSeconds, DEFAULTS.breakSeconds),
     timerSound: booleanValue(source.timerSound, DEFAULTS.timerSound),
@@ -89,8 +156,14 @@ export function normalizeState(raw: unknown): WidgetState {
       ["normal", "soft", "sepia", "dark", "cream", "lightblue"],
       DEFAULTS.colorTheme,
     ),
-    reducedSaturation: booleanValue(source.reducedSaturation, DEFAULTS.reducedSaturation),
-    calmNotifications: booleanValue(source.calmNotifications, DEFAULTS.calmNotifications),
+    reducedSaturation: booleanValue(
+      source.reducedSaturation,
+      DEFAULTS.reducedSaturation,
+    ),
+    calmNotifications: booleanValue(
+      source.calmNotifications,
+      DEFAULTS.calmNotifications,
+    ),
     rulerHeight: numberValue(source.rulerHeight, DEFAULTS.rulerHeight),
   };
 }
@@ -134,7 +207,10 @@ export function getState(): WidgetState {
   return state;
 }
 
-export function setSetting<K extends keyof WidgetState>(key: K, value: WidgetState[K]): void {
+export function setSetting<K extends keyof WidgetState>(
+  key: K,
+  value: WidgetState[K],
+): void {
   state[key] = value;
 }
 
@@ -144,7 +220,11 @@ export function setValidatedSetting(key: string, value: string | number): void {
   const field = key as keyof WidgetState;
   const current = state[field];
 
-  if (typeof current === "number" && typeof value === "number" && Number.isFinite(value)) {
+  if (
+    typeof current === "number" &&
+    typeof value === "number" &&
+    Number.isFinite(value)
+  ) {
     Object.assign(state, { [field]: value });
   } else if (typeof current === "string" && typeof value === "string") {
     Object.assign(state, { [field]: value });
@@ -167,7 +247,9 @@ export function loadState(): void {
   if (migrateState(state)) writeStoredState(state);
 }
 
-export function setSaveStatusHandler(handler: (success: boolean) => void): void {
+export function setSaveStatusHandler(
+  handler: (success: boolean) => void,
+): void {
   saveStatusHandler = handler;
 }
 

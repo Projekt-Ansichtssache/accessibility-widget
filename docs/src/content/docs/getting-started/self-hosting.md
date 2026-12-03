@@ -1,5 +1,5 @@
 ---
-title: 'Self-hosting'
+title: "Self-hosting"
 ---
 
 Self-hosting lets you serve the widget bundle from your own infrastructure. Download the ready-to-use bundle from the [latest GitHub release](https://github.com/Projekt-Ansichtssache/accessibility-widget/releases/latest); no build step or npm installation is required.

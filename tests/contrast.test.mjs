@@ -28,13 +28,22 @@ const baseState = {
 
 test("dark and light contrast override page colors, backgrounds, and borders", () => {
   const dark = buildGlobalCSS({ ...baseState, contrast: "dark" }, (key) => key);
-  assert.match(dark, /html\.a11y-contrast-dark body > :not\(#a11y-widget-root\) \*/);
+  assert.match(
+    dark,
+    /html\.a11y-contrast-dark body > :not\(#a11y-widget-root\) \*/,
+  );
   assert.match(dark, /background-color: #000 !important;/);
   assert.match(dark, /color: #fff !important;/);
   assert.match(dark, /border-color: #777 !important;/);
 
-  const light = buildGlobalCSS({ ...baseState, contrast: "light" }, (key) => key);
-  assert.match(light, /html\.a11y-contrast-light body > :not\(#a11y-widget-root\) \*/);
+  const light = buildGlobalCSS(
+    { ...baseState, contrast: "light" },
+    (key) => key,
+  );
+  assert.match(
+    light,
+    /html\.a11y-contrast-light body > :not\(#a11y-widget-root\) \*/,
+  );
   assert.match(light, /background-color: #fff !important;/);
   assert.match(light, /color: #000 !important;/);
   assert.match(light, /border-color: #333 !important;/);
@@ -42,10 +51,16 @@ test("dark and light contrast override page colors, backgrounds, and borders", (
 
 test("high contrast uses black and yellow with prominent links and focus", () => {
   const css = buildGlobalCSS({ ...baseState, contrast: "high" }, (key) => key);
-  assert.match(css, /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \*/);
+  assert.match(
+    css,
+    /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \*/,
+  );
   assert.match(css, /background-color: #000 !important;/);
   assert.match(css, /color: #ff0 !important;/);
-  assert.match(css, /html\.a11y-contrast-high body :not\(#a11y-widget-root\) a/);
+  assert.match(
+    css,
+    /html\.a11y-contrast-high body :not\(#a11y-widget-root\) a/,
+  );
   assert.match(css, /color: #0ff !important;/);
   assert.match(css, /outline: 4px solid #ff0 !important;/);
   assert.doesNotMatch(css, /@media \(prefers-color-scheme: light\)/);

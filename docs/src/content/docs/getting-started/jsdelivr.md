@@ -1,5 +1,5 @@
 ---
-title: 'Install with jsDelivr'
+title: "Install with jsDelivr"
 ---
 
 The published npm package is `@projekt-ansichtssache/accessibility-widget`. It contains both `accessibility-widget.js` and `accessibility-widget.min.js`; the `jsdelivr` package field points to the minified bundle.

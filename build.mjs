@@ -16,4 +16,6 @@ await Promise.all([
 
 await syncExtension(root, process.env.EXTENSION_VERSION || undefined);
 
-console.log("Build complete: widget bundles and Chrome/Firefox extension ZIPs in dist/");
+console.log(
+  "Build complete: widget bundles and Chrome/Firefox extension ZIPs in dist/",
+);

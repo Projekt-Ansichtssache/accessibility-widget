@@ -41,7 +41,9 @@ async function getSettings() {
 }
 
 function isWidgetEnabledForDomain(settings, domain) {
-  return settings.globalEnabled && !settings.blacklistedDomains.includes(domain);
+  return (
+    settings.globalEnabled && !settings.blacklistedDomains.includes(domain)
+  );
 }
 
 function getDomainFromMessage(message) {
@@ -60,8 +62,8 @@ async function reloadMatchingTabs(domain = null) {
     matchingTabs.map((tab) =>
       extensionApi.tabs.reload(tab.id).catch((error) => {
         console.warn(`Could not reload tab ${tab.id}.`, error);
-      })
-    )
+      }),
+    ),
   );
 }
 
@@ -72,13 +74,14 @@ async function injectWidget(tabId, url) {
 
   injectionsInProgress.add(tabId);
   try {
-    const [{ result: alreadyLoaded }] = await extensionApi.scripting.executeScript({
-      target: {
-        tabId,
-        allFrames: false,
-      },
-      func: () => Boolean(document.getElementById("a11y-widget-root")),
-    });
+    const [{ result: alreadyLoaded }] =
+      await extensionApi.scripting.executeScript({
+        target: {
+          tabId,
+          allFrames: false,
+        },
+        func: () => Boolean(document.getElementById("a11y-widget-root")),
+      });
     if (alreadyLoaded) return;
 
     await extensionApi.scripting.executeScript({
@@ -102,10 +105,9 @@ extensionApi.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 extensionApi.runtime.onInstalled.addListener(() => {
-  reloadMatchingTabs()
-    .catch((error) => {
-      console.warn("Accessibility Widget could not initialize open tabs.", error);
-    });
+  reloadMatchingTabs().catch((error) => {
+    console.warn("Accessibility Widget could not initialize open tabs.", error);
+  });
 });
 
 extensionApi.runtime.onMessage.addListener((message, _sender, sendResponse) => {
@@ -135,7 +137,7 @@ extensionApi.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           supported: true,
           globalEnabled: settings.globalEnabled,
           blacklisted: settings.blacklistedDomains.includes(domain),
-        })
+        }),
       )
       .catch((error) => {
         console.error("Could not read the domain state.", error);

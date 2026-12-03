@@ -1,9 +1,17 @@
 import { CONFIG } from "../core/config";
 import { onMotionPreferenceChange } from "../core/events";
 import { detectLanguage, setDocumentLanguage } from "../core/language";
-import { getState, resetState, saveState, setSaveStatusHandler } from "../core/state";
+import {
+  getState,
+  resetState,
+  saveState,
+  setSaveStatusHandler,
+} from "../core/state";
 import { createBionicReading } from "../features/bionic-reading";
-import { createCollapsibleParagraphs, createPageOutline } from "../features/page-outline";
+import {
+  createCollapsibleParagraphs,
+  createPageOutline,
+} from "../features/page-outline";
 import { createDynamicContent } from "../features/dynamic-content";
 import { createFocusMode } from "../features/focus-mode";
 import { createPomodoro } from "../features/pomodoro";
@@ -27,7 +35,8 @@ import { setupWidgetTheme } from "./theme";
 
 function get<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
-  if (!element) throw new Error(`Accessibility widget element missing: ${selector}`);
+  if (!element)
+    throw new Error(`Accessibility widget element missing: ${selector}`);
   return element;
 }
 
@@ -37,7 +46,8 @@ export function createWidget(
   motion: MotionController,
 ): void {
   document.getElementById(CONFIG.widgetId)?.remove();
-  const originalDocumentLanguage = document.documentElement.getAttribute("lang");
+  const originalDocumentLanguage =
+    document.documentElement.getAttribute("lang");
 
   const host = document.createElement("div");
   host.id = CONFIG.widgetId;
@@ -47,7 +57,8 @@ export function createWidget(
 
   const shadow = host.attachShadow({ mode: "open" });
   const language = (): EffectiveLanguage => detectLanguage(getState().language);
-  const t: WidgetContext["t"] = (key, params) => translate(key, params, language());
+  const t: WidgetContext["t"] = (key, params) =>
+    translate(key, params, language());
   const ctx: WidgetContext = {
     host,
     shadow,
@@ -83,8 +94,14 @@ export function createWidget(
     getState,
     t,
   );
-  const focusMask = createFocusMode(get<HTMLElement>(shadow, "#focus-mask-overlay"));
-  const ruler = createReadingRuler(get<HTMLElement>(shadow, "#reading-ruler"), focusMask, getState);
+  const focusMask = createFocusMode(
+    get<HTMLElement>(shadow, "#focus-mask-overlay"),
+  );
+  const ruler = createReadingRuler(
+    get<HTMLElement>(shadow, "#reading-ruler"),
+    focusMask,
+    getState,
+  );
   const magnifier = createReadingMagnifier(
     get<HTMLElement>(shadow, "#reading-magnifier"),
     get<HTMLElement>(shadow, "#reading-magnifier-viewport"),
@@ -103,7 +120,10 @@ export function createWidget(
       status: get<HTMLElement>(shadow, "#timer-status"),
       floatingStatus: get<HTMLElement>(shadow, "#timer-floating-status"),
       floatingText: get<HTMLElement>(shadow, "#timer-floating-text"),
-      floatingPauseButton: get<HTMLButtonElement>(shadow, "#timer-floating-pause"),
+      floatingPauseButton: get<HTMLButtonElement>(
+        shadow,
+        "#timer-floating-pause",
+      ),
       notice: get<HTMLElement>(shadow, "#timer-notice"),
       noticeText: get<HTMLElement>(shadow, "#timer-notice-text"),
     },
@@ -112,7 +132,11 @@ export function createWidget(
   );
   const bionic = createBionicReading();
   const collapsible = createCollapsibleParagraphs(getState);
-  const outline = createPageOutline(get<HTMLElement>(shadow, "#page-outline"), getState, motion);
+  const outline = createPageOutline(
+    get<HTMLElement>(shadow, "#page-outline"),
+    getState,
+    motion,
+  );
   const dynamic = createDynamicContent({
     getState,
     motion,
@@ -141,44 +165,62 @@ export function createWidget(
   function syncUI(): void {
     theme.update();
     updateLanguageOptions(languageSelect, getState(), language(), t);
-    shadow.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
-      button.classList.toggle("active", button.dataset.profile === getState().profile);
-    });
-    shadow.querySelectorAll<HTMLButtonElement>(".contrast-btn").forEach((button) => {
-      const active = button.dataset.contrast === getState().contrast;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
+    shadow
+      .querySelectorAll<HTMLButtonElement>(".profile-btn")
+      .forEach((button) => {
+        button.classList.toggle(
+          "active",
+          button.dataset.profile === getState().profile,
+        );
+      });
+    shadow
+      .querySelectorAll<HTMLButtonElement>(".contrast-btn")
+      .forEach((button) => {
+        const active = button.dataset.contrast === getState().contrast;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
     shadow.querySelectorAll<HTMLElement>(".stepper-value").forEach((value) => {
-      const key = value.id.replace("-val", "") as "textSize" | "lineHeight" | "letterSpacing";
+      const key = value.id.replace("-val", "") as
+        "textSize" | "lineHeight" | "letterSpacing";
       value.textContent = `${getState()[key]}%`;
     });
-    shadow.querySelectorAll<HTMLButtonElement>(".align-btn").forEach((button) => {
-      const active = button.dataset.align === getState().textAlign;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    shadow.querySelectorAll<HTMLButtonElement>("button.toggle").forEach((button) => {
-      const key = button.dataset.toggle as keyof ReturnType<typeof getState>;
-      const on = !!getState()[key];
-      button.setAttribute("aria-checked", String(on));
-      button.classList.toggle("on", on);
-    });
-    shadow.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-setting]").forEach((input) => {
-      const key = input.dataset.setting as keyof ReturnType<typeof getState>;
-      const value = String(getState()[key]);
-      input.value = key === "pomodoroMinutes" ||
+    shadow
+      .querySelectorAll<HTMLButtonElement>(".align-btn")
+      .forEach((button) => {
+        const active = button.dataset.align === getState().textAlign;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    shadow
+      .querySelectorAll<HTMLButtonElement>("button.toggle")
+      .forEach((button) => {
+        const key = button.dataset.toggle as keyof ReturnType<typeof getState>;
+        const on = !!getState()[key];
+        button.setAttribute("aria-checked", String(on));
+        button.classList.toggle("on", on);
+      });
+    shadow
+      .querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-setting]")
+      .forEach((input) => {
+        const key = input.dataset.setting as keyof ReturnType<typeof getState>;
+        const value = String(getState()[key]);
+        input.value =
+          key === "pomodoroMinutes" ||
           key === "pomodoroSeconds" ||
           key === "breakMinutes" ||
           key === "breakSeconds"
-        ? value.padStart(2, "0")
-        : value;
-      shadow.querySelectorAll<HTMLOutputElement>(`[data-value-for="${key}"]`).forEach((output) => {
-        output.textContent = key === "speechRate"
-          ? `${Number(getState()[key]).toFixed(1)}×`
-          : `${String(getState()[key])}%`;
+            ? value.padStart(2, "0")
+            : value;
+        shadow
+          .querySelectorAll<HTMLOutputElement>(`[data-value-for="${key}"]`)
+          .forEach((output) => {
+            output.textContent =
+              key === "speechRate"
+                ? `${Number(getState()[key]).toFixed(1)}×`
+                : `${String(getState()[key])}%`;
+          });
       });
-    });
 
     readingTime.sync();
     pomodoro.sync();
@@ -213,9 +255,11 @@ export function createWidget(
       magnifier.clear();
       readingTime.resetScope();
       host.lang = language();
-      shadow.querySelectorAll<HTMLDetailsElement>("[data-profile-settings]").forEach((details) => {
-        details.open = details.dataset.profileSettings === "general";
-      });
+      shadow
+        .querySelectorAll<HTMLDetailsElement>("[data-profile-settings]")
+        .forEach((details) => {
+          details.open = details.dataset.profileSettings === "general";
+        });
       tabs.switchTab("btn-profiles");
       applyTranslations(shadow, language());
       syncUI();
@@ -275,13 +319,19 @@ export function createWidget(
     trigger.focus();
   }
 
-  trigger.addEventListener("click", () => (panelOpen ? closePanel() : openPanel()));
-  get<HTMLButtonElement>(shadow, "#a11y-close").addEventListener("click", closePanel);
+  trigger.addEventListener("click", () =>
+    panelOpen ? closePanel() : openPanel(),
+  );
+  get<HTMLButtonElement>(shadow, "#a11y-close").addEventListener(
+    "click",
+    closePanel,
+  );
   document.addEventListener("click", (event) => {
     if (panelOpen && !event.composedPath().includes(wrapper)) closePanel();
   });
   shadow.addEventListener("keydown", (event: Event) => {
-    if (event instanceof KeyboardEvent && event.key === "Escape" && panelOpen) closePanel();
+    if (event instanceof KeyboardEvent && event.key === "Escape" && panelOpen)
+      closePanel();
   });
   panel.addEventListener("keydown", (event) => {
     if (event.key !== "Tab" || !panelOpen) return;
@@ -303,10 +353,18 @@ export function createWidget(
   });
 
   let pointerFrame = 0;
-  let pendingPointer: { x: number; y: number; target: EventTarget | null } | null = null;
+  let pendingPointer: {
+    x: number;
+    y: number;
+    target: EventTarget | null;
+  } | null = null;
 
   function handlePointerPosition(event: PointerEvent): void {
-    pendingPointer = { x: event.clientX, y: event.clientY, target: event.target };
+    pendingPointer = {
+      x: event.clientX,
+      y: event.clientY,
+      target: event.target,
+    };
     if (pointerFrame) return;
     pointerFrame = window.requestAnimationFrame(() => {
       pointerFrame = 0;
@@ -324,36 +382,53 @@ export function createWidget(
     });
   }
 
-  document.addEventListener("pointermove", handlePointerPosition, { passive: true });
-  document.addEventListener("pointerdown", handlePointerPosition, { passive: true });
+  document.addEventListener("pointermove", handlePointerPosition, {
+    passive: true,
+  });
+  document.addEventListener("pointerdown", handlePointerPosition, {
+    passive: true,
+  });
   document.addEventListener("focusin", (event) => {
     if (!(event.target instanceof Element)) return;
     const bounds = event.target.getBoundingClientRect();
     const x = bounds.left + bounds.width / 2;
     const y = bounds.top + bounds.height / 2;
     if (getState().readingRuler || getState().focusMode) ruler.position(x, y);
-    if (getState().highlightParagraph) dynamic.updateParagraphHighlight(event.target);
+    if (getState().highlightParagraph)
+      dynamic.updateParagraphHighlight(event.target);
     readingTime.updateScope(event.target);
     if (getState().readingMagnifier) magnifier.update(x, y);
   });
   document.addEventListener("click", (event) => {
     if (!(event.target instanceof Element)) return;
     const paragraph = event.target.closest("p.a11y-collapsible");
-    if (!paragraph || event.target.closest("a, button, input, select, textarea")) return;
+    if (
+      !paragraph ||
+      event.target.closest("a, button, input, select, textarea")
+    )
+      return;
     collapsible.toggle(paragraph);
   });
   document.addEventListener("keydown", (event) => {
-    if (!(event.target instanceof Element) || !event.target.matches("p.a11y-collapsible")) return;
+    if (
+      !(event.target instanceof Element) ||
+      !event.target.matches("p.a11y-collapsible")
+    )
+      return;
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     collapsible.toggle(event.target);
   });
   document.addEventListener("keydown", ruler.step);
-  window.addEventListener("scroll", () => {
-    progress.update();
-    ruler.update();
-    magnifier.sync();
-  }, { passive: true });
+  window.addEventListener(
+    "scroll",
+    () => {
+      progress.update();
+      ruler.update();
+      magnifier.sync();
+    },
+    { passive: true },
+  );
   window.addEventListener("resize", () => {
     progress.update();
     ruler.update();

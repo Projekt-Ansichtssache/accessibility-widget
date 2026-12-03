@@ -47,4 +47,4 @@ The root `npm run build` first creates `dist/accessibility-widget.js` and `dist/
 
 ## License
 
-The extension is distributed under the [MIT License](LICENSE).
+The extension's code is distributed under the [MIT License](../LICENSE-CODE). Other project materials are licensed under the [Creative Commons Attribution 4.0 International License](../LICENSE).

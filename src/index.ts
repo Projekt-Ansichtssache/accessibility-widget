@@ -14,16 +14,18 @@ import { createWidget } from "./ui/widget";
 function init(): void {
   loadState();
 
-  const translator = (key: Parameters<typeof t>[0], params?: Parameters<typeof t>[1]) =>
-    t(key, params, detectLanguage(getState().language));
+  const translator = (
+    key: Parameters<typeof t>[0],
+    params?: Parameters<typeof t>[1],
+  ) => t(key, params, detectLanguage(getState().language));
 
-  const motion = createMotionReduction(
-    getState,
-    () => document.getElementById(CONFIG.widgetId),
+  const motion = createMotionReduction(getState, () =>
+    document.getElementById(CONFIG.widgetId),
   );
   const globalStyles = createGlobalStyles(getState, translator, motion);
 
-  const motionPreference = window.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
+  const motionPreference =
+    window.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
   const handleMotionPreferenceChange = (): void => {
     motion.applyGlobal();
     dispatchMotionPreferenceChange();

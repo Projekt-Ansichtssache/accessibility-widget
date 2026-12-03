@@ -1,5 +1,5 @@
 ---
-title: 'Framework integration'
+title: "Framework integration"
 ---
 
 Accessibility Widget by Projekt Ansichtssache is framework-independent JavaScript. It is not published as a React component, Vue plugin, Angular module, or framework-specific adapter. The npm package is a side-effect IIFE that accesses the browser document, so import it only on the client.

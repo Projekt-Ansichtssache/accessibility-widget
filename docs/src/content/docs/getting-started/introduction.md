@@ -1,5 +1,5 @@
 ---
-title: 'Introduction'
+title: "Introduction"
 ---
 
 Accessibility Widget by Projekt Ansichtssache is a browser script that adds a floating panel with optional reading, display, focus, and motion controls to a website. It is intended to let visitors adjust the presentation of the current site to their preferences.

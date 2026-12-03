@@ -1,5 +1,5 @@
 ---
-title: 'HTML integration'
+title: "HTML integration"
 ---
 
 The widget is a standalone browser script. Include it once per page, preferably with `defer` in `<head>`:

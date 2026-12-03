@@ -4,7 +4,7 @@ Accessibility Widget by Projekt Ansichtssache is a framework-independent browser
 
 The widget runs in the page, initializes itself when the document is ready, and renders its interface in an open Shadow DOM. It stores preferences in the page's `localStorage`. No framework or runtime package is required by the generated browser bundle.
 
-For website installation and usage, see the [project documentation](docs/src/content/docs/index.mdx).
+For website installation and usage, see the [project documentation](https://projekt-ansichtssache.vercel.app/).
 
 ## Features
 
@@ -73,4 +73,4 @@ Contributions can be made through the repository's issue tracker and pull reques
 
 ## License
 
-This project is distributed under the [MIT License](LICENSE).
+Code is distributed under the [MIT License](LICENSE-CODE). Other project materials are licensed under the [Creative Commons Attribution 4.0 International License](LICENSE).

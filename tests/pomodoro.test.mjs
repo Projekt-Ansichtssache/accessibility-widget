@@ -88,12 +88,13 @@ function createTimerHarness() {
   };
   Date.now = () => now;
 
-  const t = (key) => ({
-    focus: "Fokus",
-    break: "Pause",
-    focusFinished: "Fokus vorbei",
-    timerDurationRequired: "Timerdauer fehlt",
-  })[key] ?? key;
+  const t = (key) =>
+    ({
+      focus: "Fokus",
+      break: "Pause",
+      focusFinished: "Fokus vorbei",
+      timerDurationRequired: "Timerdauer fehlt",
+    })[key] ?? key;
   const timer = createPomodoro(elements, () => state, t);
 
   return {

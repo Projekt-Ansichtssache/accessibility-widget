@@ -1,4 +1,9 @@
-import type { NumericStateKey, ProfileId, ProfileSettings, WidgetState } from "./state";
+import type {
+  NumericStateKey,
+  ProfileId,
+  ProfileSettings,
+  WidgetState,
+} from "./state";
 
 export interface StepperLimits {
   step: number;

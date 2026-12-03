@@ -63,7 +63,9 @@ export function createReadingMagnifier(
     const target = document.elementFromPoint(x, y);
     if (
       !target ||
-      target.closest(`#${CONFIG.widgetId}, script, style, noscript, iframe, video, audio`)
+      target.closest(
+        `#${CONFIG.widgetId}, script, style, noscript, iframe, video, audio`,
+      )
     ) {
       clear();
       return;
@@ -115,7 +117,10 @@ export function createReadingMagnifier(
   }
 
   function sync(): void {
-    container.classList.toggle("visible", !!getState().readingMagnifier && !!clone);
+    container.classList.toggle(
+      "visible",
+      !!getState().readingMagnifier && !!clone,
+    );
     container.setAttribute("aria-hidden", String(!getState().readingMagnifier));
   }
 

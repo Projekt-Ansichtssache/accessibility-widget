@@ -1,5 +1,5 @@
 ---
-title: 'Configuration overview'
+title: "Configuration overview"
 ---
 
 There is no public JavaScript configuration API. The package does not accept a configuration object, HTML data attributes, URL parameters, or calls to an exported initializer. The TypeScript `CONFIG` and `DEFAULTS` objects in the source are implementation details and are not exported by the published browser bundle.

@@ -16,7 +16,8 @@ export function createReadingTime(
       currentScope ||
       document.querySelector("main, [role='main'], article") ||
       document.body;
-    const words = source.textContent?.trim().split(/\s+/).filter(Boolean).length ?? 0;
+    const words =
+      source.textContent?.trim().split(/\s+/).filter(Boolean).length ?? 0;
     const minutes = Math.max(1, Math.ceil(words / 200));
     output.textContent = t("readingTimeApprox", { minutes });
   }
@@ -49,5 +50,12 @@ export function createReadingTime(
     calculate();
   }
 
-  return { calculate, updateScope, schedule, sync, resetScope, refreshText: () => calculate() };
+  return {
+    calculate,
+    updateScope,
+    schedule,
+    sync,
+    resetScope,
+    refreshText: () => calculate(),
+  };
 }

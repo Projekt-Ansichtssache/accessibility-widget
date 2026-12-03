@@ -1,6 +1,8 @@
 /** Tab list behaviour inside the shadow root. */
 export function setupTabs(shadow: ShadowRoot) {
-  const tabButtons = Array.from(shadow.querySelectorAll<HTMLButtonElement>("button.tab"));
+  const tabButtons = Array.from(
+    shadow.querySelectorAll<HTMLButtonElement>("button.tab"),
+  );
   const panels = Array.from(shadow.querySelectorAll<HTMLElement>(".tab-panel"));
 
   function switchTab(button: HTMLButtonElement): void {
@@ -25,7 +27,8 @@ export function setupTabs(shadow: ShadowRoot) {
       const index = tabButtons.indexOf(button);
       let next = -1;
       if (event.key === "ArrowRight") next = (index + 1) % tabButtons.length;
-      if (event.key === "ArrowLeft") next = (index - 1 + tabButtons.length) % tabButtons.length;
+      if (event.key === "ArrowLeft")
+        next = (index - 1 + tabButtons.length) % tabButtons.length;
       if (next >= 0) {
         event.preventDefault();
         tabButtons[next].focus();

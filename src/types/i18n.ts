@@ -4,4 +4,7 @@ import enUS from "../i18n/en-US.json";
 export type TranslationKey = keyof typeof enUS;
 export type Translations = Record<TranslationKey, string>;
 export type TranslationParams = Record<string, string | number>;
-export type Translator = (key: TranslationKey, params?: TranslationParams) => string;
+export type Translator = (
+  key: TranslationKey,
+  params?: TranslationParams,
+) => string;

@@ -72,9 +72,8 @@ function findExactLocale(value: string): LocaleCode | null {
   const normalized = normalizeTag(value).toLowerCase();
   if (!normalized) return null;
   return (
-    AVAILABLE_LOCALES.find(
-      (locale) => locale.toLowerCase() === normalized,
-    ) ?? null
+    AVAILABLE_LOCALES.find((locale) => locale.toLowerCase() === normalized) ??
+    null
   );
 }
 
@@ -100,7 +99,11 @@ function findUniquePrefixLocale(value: string): LocaleCode | null {
 function getBrowserLanguages(): string[] {
   const nav = globalThis.navigator;
   if (!nav) return [];
-  return nav.languages?.length ? [...nav.languages] : nav.language ? [nav.language] : [];
+  return nav.languages?.length
+    ? [...nav.languages]
+    : nav.language
+      ? [nav.language]
+      : [];
 }
 
 /** Resolve a locale code by exact match, then by a unique language prefix. */

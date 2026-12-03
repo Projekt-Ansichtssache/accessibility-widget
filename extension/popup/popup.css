@@ -14,7 +14,11 @@
   --error: #a32626;
   color: var(--text);
   background: var(--page-background);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
 }
 
 @media (prefers-color-scheme: dark) {
