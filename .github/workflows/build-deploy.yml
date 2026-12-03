@@ -45,6 +45,7 @@ jobs:
           cp dist/accessibility-widget.js build-repo/
           cp dist/accessibility-widget.min.js build-repo/
           cp dist/accessibility-widget.embedded-fonts.min.js build-repo/
+          cp dist/THIRD-PARTY-NOTICES.txt build-repo/
           rm -rf build-repo/self-hosted
           cp -R dist/self-hosted build-repo/
 
@@ -60,7 +61,8 @@ jobs:
           git config user.email "projekt-ansichtssache@henrymeyer.de"
 
           git add accessibility-widget.js accessibility-widget.min.js \
-            accessibility-widget.embedded-fonts.min.js self-hosted
+            accessibility-widget.embedded-fonts.min.js THIRD-PARTY-NOTICES.txt \
+            self-hosted
 
           if git diff --cached --quiet; then
             echo "No changes to deploy."
