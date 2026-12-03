@@ -47,7 +47,10 @@ function runWithSelection(position, selectedText) {
   let statusText = "";
   const globals = ["window", "document", "Node", "SpeechSynthesisUtterance"];
   const original = new Map(
-    globals.map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+    globals.map((key) => [
+      key,
+      Object.getOwnPropertyDescriptor(globalThis, key),
+    ]),
   );
   globalThis.Node = { ELEMENT_NODE: 1 };
   globalThis.SpeechSynthesisUtterance = class {
@@ -93,7 +96,11 @@ function runWithSelection(position, selectedText) {
 
   try {
     const speech = createTextToSpeech(
-      { set textContent(value) { statusText = value; } },
+      {
+        set textContent(value) {
+          statusText = value;
+        },
+      },
       () => ({ language: "en-US", speechRate: 1, highlightSentence: false }),
       (key) => key,
     );
