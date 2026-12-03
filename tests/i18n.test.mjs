@@ -257,6 +257,12 @@ test("automatic language detection handles exact, prefixed and unknown tags", as
       options.map((option) => option.value).sort(),
       [...locales].sort(),
     );
+    if (typeof Intl.DisplayNames === "function") {
+      assert.equal(
+        options.find((option) => option.value === "de-DE").label,
+        new Intl.DisplayNames(["en-US"], { type: "language" }).of("de-DE"),
+      );
+    }
     for (const option of options) {
       assert.ok(option.label.trim().length > 0);
       assert.notEqual(option.label, option.value);

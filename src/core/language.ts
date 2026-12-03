@@ -141,11 +141,18 @@ function fallbackLanguageName(locale: LocaleCode): string {
   return LANGUAGE_NAME_FALLBACKS[primarySubtag(locale)] ?? locale;
 }
 
-/** Human-readable native language name. */
+/** Human-readable language name in the active display locale. */
 export function getLanguageName(
   locale: LocaleCode,
-  _displayLocale: EffectiveLanguage,
+  displayLocale: EffectiveLanguage,
 ): string {
+  if (typeof Intl.DisplayNames === "function") {
+    return (
+      new Intl.DisplayNames([displayLocale], { type: "language" }).of(locale) ??
+      fallbackLanguageName(locale)
+    );
+  }
+
   return fallbackLanguageName(locale);
 }
 
