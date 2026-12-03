@@ -1,4 +1,4 @@
-name: Build & Deploy Widget
+name: Build & Sync Widget to Source Repo
 
 on:
   push:
@@ -9,12 +9,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: widget-build-deploy
+  group: widget-build-sync
   cancel-in-progress: false
 
 jobs:
   build-and-deploy:
-    name: Build and Deploy
+    name: Build and Sync Widget to Source Repo
     runs-on: ubuntu-latest
 
     steps:
