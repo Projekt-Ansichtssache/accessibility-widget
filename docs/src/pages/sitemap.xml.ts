@@ -3,7 +3,7 @@ import type { APIRoute } from "astro";
 
 const escapeXml = (value: string) =>
   value.replace(
-    /[<>&'\"]/g,
+    /[<>&'"]/g,
     (character) =>
       ({
         "<": "&lt;",
