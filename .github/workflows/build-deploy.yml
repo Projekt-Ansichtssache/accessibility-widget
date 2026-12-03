@@ -47,6 +47,11 @@ jobs:
 
       - name: Commit and push
         working-directory: build-repo
+        env:
+          SOURCE_REPO: ${{ github.repository }}
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_MESSAGE: ${{ github.event.head_commit.message }}
+          SOURCE_SERVER: ${{ github.server_url }}
         run: |
           git config user.name "Projekt-Ansichtssache-Bot"
           git config user.email "projekt-ansichtssache@henrymeyer.de"
@@ -58,5 +63,10 @@ jobs:
             exit 0
           fi
 
-          git commit -m "build: update accessibility widget"
+          SOURCE_URL="${SOURCE_SERVER}/${SOURCE_REPO}/commit/${SOURCE_SHA}"
+
+          git commit -m "build: update accessibility widget" \
+            -m "Source commit: ${SOURCE_MESSAGE}" \
+            -m "Source: ${SOURCE_URL}"
+
           git push
