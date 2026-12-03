@@ -59,7 +59,7 @@ The generated output is:
 
 ## Internationalization
 
-Widget translations are coordinated on [Crowdin](https://de.crowdin.com/project/accessibility-widget-projekt-ansichtssache) and stored in the repository as JSON dictionaries in `src/i18n/`, named by locale (for example, `en-US.json` and `de-DE.json`). `en-US.json` is the source and fallback dictionary. To add a locale, copy the English dictionary to a correctly named locale file, translate values while retaining keys and placeholders, then run `npm run i18n:generate` or a build. The generated `src/i18n/locales.ts` registry embeds dictionaries into the bundle, so the widget does not fetch locale files at runtime. Missing keys and unknown locales fall back to English.
+Widget translations are stored in the repository as JSON dictionaries in `src/i18n/`, named by locale (for example, `en-US.json` and `de-DE.json`). `en-US.json` is the source and fallback dictionary. To add a locale, copy the English dictionary to a correctly named locale file, translate values while retaining keys and placeholders, then run `npm run i18n:generate` or a build. The generated `src/i18n/locales.ts` registry embeds dictionaries into the bundle, so the widget does not fetch locale files at runtime. Missing keys and unknown locales fall back to English.
 
 The extension interface has separate browser-message translations in `extension/_locales/`.
 

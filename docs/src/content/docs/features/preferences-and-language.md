@@ -12,4 +12,4 @@ The widget starts in German. Visitors can choose an available translation or sel
 
 The language picker uses the browser's `Intl.DisplayNames` when available and has fallback names for locales. Speech output language follows the effective widget language where supported by the browser's available voices.
 
-The project coordinates translations on [Crowdin](https://de.crowdin.com/project/accessibility-widget-projekt-ansichtssache). Extension-interface translations are maintained separately from the website widget dictionaries.
+Extension-interface translations are maintained separately from the website widget dictionaries.
