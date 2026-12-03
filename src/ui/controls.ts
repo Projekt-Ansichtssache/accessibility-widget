@@ -27,8 +27,9 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
 
   const searchInput =
     shadow.querySelector<HTMLInputElement>("#settings-search");
-  const searchEmpty =
-    shadow.querySelector<HTMLElement>("#settings-search-empty");
+  const searchEmpty = shadow.querySelector<HTMLElement>(
+    "#settings-search-empty",
+  );
   const tabButtons = Array.from(
     shadow.querySelectorAll<HTMLButtonElement>("button.tab"),
   );
@@ -82,8 +83,8 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
     const matches = new Set<HTMLElement>();
 
     candidates.forEach((candidate) => {
-      const haystack = `${candidate.textContent ?? ""} ${candidate.getAttribute("aria-label") ?? ""}`
-        .toLocaleLowerCase();
+      const haystack =
+        `${candidate.textContent ?? ""} ${candidate.getAttribute("aria-label") ?? ""}`.toLocaleLowerCase();
       const matched = haystack.includes(query);
       candidate.hidden = !matched;
       if (matched) matches.add(candidate);
@@ -102,8 +103,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
             .toLocaleLowerCase()
             .includes(query);
         const childMatches = candidates.filter(
-          (candidate) =>
-            details.contains(candidate) && matches.has(candidate),
+          (candidate) => details.contains(candidate) && matches.has(candidate),
         );
 
         const matched = Boolean(summaryMatched) || childMatches.length > 0;
@@ -133,16 +133,17 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
         : false;
       const hasMatch =
         tabMatches ||
-        Array.from(panel.querySelectorAll<HTMLElement>(searchableSelector)).some(
-          (candidate) => matches.has(candidate),
-        );
+        Array.from(
+          panel.querySelectorAll<HTMLElement>(searchableSelector),
+        ).some((candidate) => matches.has(candidate));
       panel.hidden = !hasMatch;
       panel.classList.toggle("hidden", !hasMatch);
       if (hasMatch && !firstMatchingPanel) firstMatchingPanel = panel;
     });
 
     tabButtons.forEach((button) => {
-      const active = button.getAttribute("aria-controls") === firstMatchingPanel?.id;
+      const active =
+        button.getAttribute("aria-controls") === firstMatchingPanel?.id;
       button.classList.toggle("active", active);
       button.setAttribute("aria-selected", String(active));
       button.setAttribute("tabindex", active ? "0" : "-1");
