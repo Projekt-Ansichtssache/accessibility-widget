@@ -175,12 +175,8 @@ gh(
   `${runnerTemp}/release-notes.md`,
 );
 
-git("config", "user.name", "github-actions[bot]");
-git(
-  "config",
-  "user.email",
-  "41898282+github-actions[bot]@users.noreply.github.com",
-);
+git("config", "user.name", "Projekt-Ansichtssache-Bot");
+git("config", "user.email", "projekt-ansichtssache@henrymeyer.de");
 git("add", "CHANGELOG.md");
 try {
   git("diff", "--cached", "--quiet");

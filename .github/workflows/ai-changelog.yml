@@ -11,6 +11,9 @@ on:
       GEMINI_API_KEY:
         description: Gemini API key used to generate release notes
         required: true
+      QUALITY_BOT_TOKEN:
+        description: Token used to update the release and changelog as the project bot
+        required: true
 
 permissions:
   contents: write
@@ -25,7 +28,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-          token: ${{ github.token }}
+          token: ${{ secrets.QUALITY_BOT_TOKEN }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
@@ -38,5 +41,5 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: gemini-2.5-flash-lite
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.QUALITY_BOT_TOKEN }}
         run: node scripts/generate-changelog.mjs
