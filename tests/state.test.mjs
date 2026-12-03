@@ -64,8 +64,8 @@ test("stored values are normalised with legacy defaults", () => {
   );
   assert.equal(normalizeState({ pomodoroSeconds: "12" }).pomodoroSeconds, 12);
   assert.equal(state.calmNotifications, true);
-  assert.equal(normalizeState(null).language, "de-DE");
-  assert.equal(normalizeState({}).language, "de-DE");
+  assert.equal(normalizeState(null).language, "auto");
+  assert.equal(normalizeState({}).language, "auto");
   assert.equal(normalizeState({ language: "auto" }).language, "auto");
   assert.equal(normalizeState({ textSize: "150" }).textSize, 150);
   assert.equal(normalizeState({ language: "de" }).language, "de-DE");
