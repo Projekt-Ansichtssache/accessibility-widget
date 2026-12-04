@@ -32,3 +32,5 @@ The normal build workflow builds and validates the plugin archive. The existing 
 ## Checks and manual review
 
 `npm run build:wordpress` includes the generated bundle, nine local WOFF2 assets, and font notices. `tests/wordpress-build.test.mjs` checks ZIP contents and scans the served runtime bundle for external font and script CDN URLs. A WordPress installation is not bundled with this repository, so activation, settings persistence, shortcode rendering, subdirectory URLs, and theme/cache compatibility still need a manual smoke test in supported WordPress environments before directory submission. The readme’s “Tested up to” value must match the WordPress version actually used for Plugin Check.
+
+WordPress.org expects the `Tested up to` header in `major.minor` format; for example, a Plugin Check performed on WordPress 7.1.5 is recorded as `7.1`.

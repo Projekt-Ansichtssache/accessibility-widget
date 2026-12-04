@@ -63,7 +63,7 @@ test("WordPress package metadata matches Plugin Check requirements", async () =>
     path.join(packageDir, "accessibility-widget.php"),
     "utf8",
   );
-  assert.match(readme, /^Tested up to: 7\.1\.5$/m);
+  assert.match(readme, /^Tested up to: 7\.1$/m);
   assert.match(
     pluginHeader,
     /^ \* Text Domain: accessibility-widget-projekt-ansichtssache$/m,
