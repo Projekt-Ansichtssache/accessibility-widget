@@ -2,12 +2,12 @@
 Contributors: projekt-ansichtssache
 Tags: accessibility, accessibility-widget, a11y, reading
 Requires at least: 6.4
+Tested up to: 7.1.5
 Requires PHP: 7.4
 Stable tag: 2.0.0
 License: MIT
 License URI: https://opensource.org/licenses/MIT
 Text Domain: accessibility-widget-projekt-ansichtssache
-Domain Path: /languages
 
 An accessibility widget served from your own WordPress installation, including its optional reading fonts.
 

@@ -56,3 +56,17 @@ test("packaged runtime bundle has no external font or script URL", async () => {
   );
   assert.match(runtime, /new URL\(/);
 });
+
+test("WordPress package metadata matches Plugin Check requirements", async () => {
+  const readme = await readFile(path.join(packageDir, "readme.txt"), "utf8");
+  const pluginHeader = await readFile(
+    path.join(packageDir, "accessibility-widget.php"),
+    "utf8",
+  );
+  assert.match(readme, /^Tested up to: 7\.1\.5$/m);
+  assert.match(
+    pluginHeader,
+    /^ \* Text Domain: accessibility-widget-projekt-ansichtssache$/m,
+  );
+  assert.doesNotMatch(pluginHeader, /Domain Path:|load_plugin_textdomain\s*\(/);
+});

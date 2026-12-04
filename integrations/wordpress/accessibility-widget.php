@@ -8,7 +8,6 @@
  * License: MIT
  * License URI: https://opensource.org/licenses/MIT
  * Text Domain: accessibility-widget-projekt-ansichtssache
- * Domain Path: /languages
  *
  * @package AccessibilityWidget
  */
@@ -36,9 +35,4 @@ function a11y_widget_activate() {
 			)
 		);
 	}
-}
-
-add_action( 'plugins_loaded', 'a11y_widget_load_textdomain' );
-function a11y_widget_load_textdomain() {
-	load_plugin_textdomain( 'accessibility-widget-projekt-ansichtssache', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
