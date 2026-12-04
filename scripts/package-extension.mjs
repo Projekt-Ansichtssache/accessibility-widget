@@ -37,7 +37,7 @@ async function collectFiles(dir, prefix = "") {
   return files;
 }
 
-function zipBuffer(files) {
+export function zipBuffer(files) {
   const localParts = [];
   const centralParts = [];
   let localOffset = 0;

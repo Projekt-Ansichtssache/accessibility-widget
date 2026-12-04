@@ -111,6 +111,7 @@ jobs:
           test -s extension/vendor/accessibility-widget.js
           test -s dist/accessibility-widget-chrome.zip
           test -s dist/accessibility-widget-firefox.zip
+          test -s dist/wordpress/accessibility-widget-projekt-ansichtssache.zip
 
       - name: Run tests
         run: node --test tests/*.test.mjs
@@ -124,6 +125,8 @@ jobs:
             dist/accessibility-widget-chrome.zip dist/accessibility-widget-firefox.zip \
             "$RUNNER_TEMP/release-build/dist/"
           cp -R dist/self-hosted "$RUNNER_TEMP/release-build/dist/"
+          mkdir -p "$RUNNER_TEMP/release-build/dist/wordpress"
+          cp dist/wordpress/accessibility-widget-projekt-ansichtssache.zip "$RUNNER_TEMP/release-build/dist/wordpress/"
           cd "$RUNNER_TEMP/release-build/dist"
           zip -qr accessibility-widget-self-hosted.zip self-hosted
 
@@ -323,7 +326,7 @@ jobs:
           name: release-build
           path: ${{ runner.temp }}/release-build/
 
-      - name: Upload bundles and extension ZIPs
+      - name: Upload bundles, extension ZIPs, and WordPress plugin
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
@@ -335,6 +338,7 @@ jobs:
             "$RUNNER_TEMP/release-build/dist/accessibility-widget-self-hosted.zip" \
             "$RUNNER_TEMP/release-build/dist/accessibility-widget-chrome.zip" \
             "$RUNNER_TEMP/release-build/dist/accessibility-widget-firefox.zip" \
+            "$RUNNER_TEMP/release-build/dist/wordpress/accessibility-widget-projekt-ansichtssache.zip" \
             --clobber
 
   generate-changelog:

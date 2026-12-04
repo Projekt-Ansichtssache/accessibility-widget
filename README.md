@@ -6,6 +6,8 @@ The widget runs in the page, initializes itself when the document is ready, and 
 
 For website installation and usage, see the [project documentation](https://projekt-ansichtssache.vercel.app/).
 
+The installable WordPress integration is in [`integrations/wordpress`](integrations/wordpress/README.md). Build its ZIP with `npm run build:wordpress`.
+
 ## Features
 
 - **Profiles and display:** working presets for vision, dyslexia, ADHD, and cognitive settings; the interface also lists motor-skills and epilepsy profiles, which do not yet have preset settings. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
