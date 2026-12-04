@@ -51,3 +51,24 @@ All notable changes to this project are documented here.
 - * Applied automated quality fixes using ESLint and Prettier. ([22dcf55](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/22dcf5594dcebcff69ffd9ff65aad323beaa291f), [d422ec9](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/d422ec95f11b6b43b6658c555bc18e9f38536771), [640ec77](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/640ec77fd372b1226bc7e35865e5af01add63112))
 - * Used a project bot for changelog updates. ([46329ce](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/46329ce1bf9df29021df1130a641af58df6068ca))
 <!-- ai-changelog:v1.2.0:end -->
+
+<!-- ai-changelog:v1.3.0:start -->
+## [1.3.0] - 2026-12-04
+
+## Added
+- Added a self-hosted WordPress plugin package. [877c97a](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/877c97a4449432246df66cc8e6498f5ad4d0a2e0)
+- Added `robots.txt` and `sitemap.xml` endpoints to the documentation site. [15ce4ba](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/15ce4baab59161e9e98263235e67000eb3f40ae0)
+- Added Google site verification. [5bb4d70](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/5bb4d7048a9290622b394dceacbeb8efa1ce44d4)
+- Added weekly Dependabot updates for npm and GitHub Actions. [f90063a](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/f90063a0a8d7579ca73e6826edf5b90b009cc2bc)
+- Added a changelog page to the documentation. [00f88ef](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/00f88ef4f500f1ca3d372dea0902a042ab893696)
+
+## Improved
+- Updated the WordPress metadata to align with Plugin Check requirements. [3e2295b](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/3e2295bf4f78269bcdeef7cf11cfec72a06bab58)
+- Updated the version format to match WordPress.org standards. [15eb931](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/15eb931036a0f40e7a9811c8126d588f7ffee065)
+- Updated the build and deployment workflows to include the WordPress plugin package and related assets. [00cd586](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/00cd5864a30e17a23faa8d17c5ab1eebcbd656f9), [02f024d](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/02f024dd5462d15cd606c076a560e940f8db0759)
+- Updated the release notes generation to include installation documentation. [6df261c](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/6df261cf87b43514923f8fca83cdb739ed18edab)
+- Updated the preview widget in documentation to use the embedded fonts bundle. [b0f66ba](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/b0f66ba2374e8076c21c007cf3a10e96e4a32416)
+
+## Removed
+- Removed Crowdin translation references from the project. [a1ea488](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/a1ea488786873ea40e0abbaea397da7262461efa)
+<!-- ai-changelog:v1.3.0:end -->
