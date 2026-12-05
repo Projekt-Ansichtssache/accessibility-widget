@@ -67,7 +67,8 @@ async function collect(directory, relative = "") {
   }
 }
 await collect(packageDir);
-const archivePath = path.join(outputRoot, `${pluginName}.zip`);
+const archivePath = path.join(outputRoot, `${pluginName}-wordpress.zip`);
 await mkdir(outputRoot, { recursive: true });
+await rm(path.join(outputRoot, `${pluginName}.zip`), { force: true });
 await writeFile(archivePath, zipBuffer(files));
 console.log(`Created WordPress plugin ${archivePath}`);

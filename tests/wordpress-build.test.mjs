@@ -7,7 +7,12 @@ import { fileURLToPath } from "node:url";
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const pluginSlug = "accessibility-widget-projekt-ansichtssache";
 const packageDir = path.join(root, "dist", "wordpress", pluginSlug);
-const zipPath = path.join(root, "dist", "wordpress", `${pluginSlug}.zip`);
+const zipPath = path.join(
+  root,
+  "dist",
+  "wordpress",
+  `${pluginSlug}-wordpress.zip`,
+);
 
 test("WordPress package includes option 3 bundle, local fonts, and notices", async () => {
   const zip = await readFile(zipPath);

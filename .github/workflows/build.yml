@@ -72,7 +72,7 @@ jobs:
         run: npm run build
 
       - name: Verify WordPress package
-        run: test -s dist/wordpress/accessibility-widget-projekt-ansichtssache.zip
+        run: test -s dist/wordpress/accessibility-widget-projekt-ansichtssache-wordpress.zip
 
       - name: Verify extension packages
         run: |

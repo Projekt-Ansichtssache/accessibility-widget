@@ -17,7 +17,7 @@ npm ci
 npm run build:wordpress
 ```
 
-The command runs the existing `build.mjs` unchanged, stages only the plugin files and generated Option 3 assets, and writes `dist/wordpress/accessibility-widget-projekt-ansichtssache.zip`. ZIP entries have a top-level `accessibility-widget-projekt-ansichtssache/` folder and deterministic ordering/timestamps. This unique WordPress.org slug avoids the already registered `accessibility-widget` slug. Upload the ZIP through **Plugins → Add New → Upload Plugin**.
+The command runs the existing `build.mjs` unchanged, stages only the plugin files and generated Option 3 assets, and writes `dist/wordpress/accessibility-widget-projekt-ansichtssache-wordpress.zip`. ZIP entries have a top-level `accessibility-widget-projekt-ansichtssache/` folder and deterministic ordering/timestamps. This unique WordPress.org slug avoids the already registered `accessibility-widget` slug. Upload the ZIP through **Plugins → Add New → Upload Plugin**.
 
 Settings are under **Settings → Accessibility Widget**. The Settings API stores the global enable switch and automatic loading switch. With automatic loading off, `[accessibility_widget]` enqueues the script only on pages that contain the shortcode. The widget core exposes no boot-time position or language parameters; visitors choose language and other preferences inside the widget, stored per site in local storage.
 
@@ -27,7 +27,7 @@ The WordPress build consumes `dist/self-hosted/` after running the canonical wid
 
 ## CI and release
 
-The normal build workflow builds and validates the plugin archive. The existing published-release workflow attaches `dist/wordpress/accessibility-widget-projekt-ansichtssache.zip` to the GitHub Release. No WordPress.org deployment is enabled. After plugin directory approval, a separate deployment step may use WordPress.org SVN credentials stored only as GitHub Actions secrets (typically `WORDPRESS_SVN_USERNAME` and `WORDPRESS_SVN_PASSWORD`); no credentials belong in source control.
+The normal build workflow builds and validates the plugin archive. The existing published-release workflow attaches `dist/wordpress/accessibility-widget-projekt-ansichtssache-wordpress.zip` to the GitHub Release. No WordPress.org deployment is enabled. After plugin directory approval, a separate deployment step may use WordPress.org SVN credentials stored only as GitHub Actions secrets (typically `WORDPRESS_SVN_USERNAME` and `WORDPRESS_SVN_PASSWORD`); no credentials belong in source control.
 
 ## Checks and manual review
 
