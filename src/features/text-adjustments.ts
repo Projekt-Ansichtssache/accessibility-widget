@@ -196,6 +196,11 @@ export function createGlobalStyles(
     document.body.classList.remove(...PROFILE_CLASSES);
     if (state.profile)
       document.body.classList.add(`a11y-profile-${state.profile}`);
+    document.body.classList.toggle("a11y-large-targets", state.largeTargets);
+    document.body.classList.toggle(
+      "a11y-keyboard-navigation",
+      state.keyboardNavigation,
+    );
 
     htmlRoot.classList.remove(...CONTRAST_CLASSES);
     htmlRoot.classList.add(`a11y-contrast-${state.contrast}`);

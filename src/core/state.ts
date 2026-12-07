@@ -68,6 +68,11 @@ export function normalizeState(raw: unknown): WidgetState {
       DEFAULTS.widgetTheme,
     ),
     simpleView: booleanValue(source.simpleView, DEFAULTS.simpleView),
+    largeTargets: booleanValue(source.largeTargets, DEFAULTS.largeTargets),
+    keyboardNavigation: booleanValue(
+      source.keyboardNavigation,
+      DEFAULTS.keyboardNavigation,
+    ),
     profile: nullableOneOf(source.profile, PROFILE_IDS),
     contrast: oneOf(
       source.contrast,

@@ -10,6 +10,8 @@ export const DEFAULTS: Defaults = {
   language: "auto",
   widgetTheme: "system",
   simpleView: false,
+  largeTargets: false,
+  keyboardNavigation: false,
   profile: null,
   contrast: "normal",
   textSize: 100,

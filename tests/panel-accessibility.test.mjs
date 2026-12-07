@@ -25,6 +25,17 @@ const [{ buildPanelMarkup, syncProfileButtons, syncViewMode }, { DEFAULTS }] =
     bundleModule("src/core/config.ts"),
   ]);
 
+test("profile tab is removed while profile settings remain in reading aids", () => {
+  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
+  assert.ok(
+    markup.indexOf('id="tab-reading"') <
+      markup.indexOf('data-profile-settings="kognitiv"'),
+  );
+  assert.doesNotMatch(markup, /id="btn-profiles"|id="tab-profiles"/);
+  assert.match(markup, /id="simple-profile-options"/);
+  assert.match(markup, /data-profile="kognitiv"/);
+});
+
 test("profile buttons expose their initial pressed state", () => {
   const markup = buildPanelMarkup(
     { ...DEFAULTS, profile: "kognitiv" },
@@ -76,9 +87,13 @@ test("simple view markup contains the requested core controls", () => {
   assert.match(markup, /id="a11y-panel"[^>]*data-simple-view="true"/);
   assert.match(markup, /data-view-mode="simple" aria-pressed="true"/);
   assert.match(markup, /data-view-mode="all" aria-pressed="false"/);
+  assert.match(markup, /id="simple-profile-options"/);
   assert.match(markup, /id="simple-text-size"[^>]*data-setting="textSize"/);
   assert.match(markup, /id="simple-line-height"[^>]*data-setting="lineHeight"/);
   assert.match(markup, /data-toggle="reduceDistractions"/);
+  assert.match(markup, /data-toggle="largeTargets"/);
+  assert.match(markup, /data-toggle="keyboardNavigation"/);
+  assert.match(markup, /aria-describedby="keyboardNavigation-description"/);
   assert.match(markup, /data-speech="play"/);
   assert.equal((markup.match(/id="speech-status"/g) ?? []).length, 1);
 });

@@ -11,6 +11,7 @@ import type { Language, ProfileId, WidgetContext } from "../types";
 
 export interface ControlsHooks {
   applyChange(): void;
+  onViewModeChange(mode: "simple" | "all"): void;
   onLanguageChange(language: Language): void;
   onReset(): void;
   onProfileChange(profileName: string, enabled: boolean): void;
@@ -53,6 +54,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       if (mode !== "simple" && mode !== "all") return;
       setSetting("simpleView", mode === "simple");
       hooks.applyChange();
+      hooks.onViewModeChange(mode);
     });
   });
 
@@ -168,13 +170,20 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       if (hasMatch && !firstMatchingPanel) firstMatchingPanel = panel;
     });
 
-    tabButtons.forEach((button) => {
-      const active =
-        button.getAttribute("aria-controls") === firstMatchingPanel?.id;
-      button.classList.toggle("active", active);
-      button.setAttribute("aria-selected", String(active));
-      button.setAttribute("tabindex", active ? "0" : "-1");
-    });
+    const matchingTabButton = firstMatchingPanel
+      ? tabButtons.find(
+          (button) =>
+            button.getAttribute("aria-controls") === firstMatchingPanel?.id,
+        )
+      : undefined;
+    if (matchingTabButton) {
+      tabButtons.forEach((button) => {
+        const active = button === matchingTabButton;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+        button.setAttribute("tabindex", active ? "0" : "-1");
+      });
+    }
 
     updateSearchEmpty(firstMatchingPanel === null);
   });

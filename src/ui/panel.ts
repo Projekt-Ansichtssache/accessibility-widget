@@ -36,6 +36,7 @@ interface ToggleRowOptions {
   setting: keyof WidgetState;
   ariaKey: TranslationKey;
   extraClass?: string;
+  descriptionKey?: TranslationKey;
 }
 
 interface StepperOptions {
@@ -161,14 +162,21 @@ function toggleRow(
   options: ToggleRowOptions,
 ): string {
   const className = options.extraClass ? ` ${options.extraClass}` : "";
-  const description = options.extraClass
-    ? `<span class="link-highlight-description" id="link-highlight-description" data-i18n="highlightLinksDescription">${t("highlightLinksDescription")}</span>`
-    : "";
+  const description = options.descriptionKey
+    ? `<span class="toggle-description" id="${options.setting}-description" data-i18n="${options.descriptionKey}">${t(options.descriptionKey)}</span>`
+    : options.extraClass
+      ? `<span class="link-highlight-description" id="link-highlight-description" data-i18n="highlightLinksDescription">${t("highlightLinksDescription")}</span>`
+      : "";
+  const describedBy = options.descriptionKey
+    ? ` aria-describedby="${options.setting}-description"`
+    : options.extraClass
+      ? ' aria-describedby="link-highlight-description"'
+      : "";
 
   return `
     <div class="toggle-row${className}">
       <span class="toggle-label">${text(options.labelKey, t)}${description}</span>
-      <button class="toggle" role="switch" aria-checked="${state[options.setting]}" data-toggle="${options.setting}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}"${options.extraClass ? ' aria-describedby="link-highlight-description"' : ""}>
+      <button class="toggle" role="switch" aria-checked="${state[options.setting]}" data-toggle="${options.setting}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}"${describedBy}>
         <span class="toggle-thumb"></span>
       </button>
     </div>`;
@@ -304,12 +312,11 @@ export function buildPanelMarkup(
             <p id="settings-search-empty" class="settings-search-empty" role="status" aria-live="polite" aria-atomic="true" hidden data-i18n="noSettingsFound">${t("noSettingsFound")}</p>
 
             <nav class="tabs" role="tablist" data-i18n-label="settingsCategories" aria-label="${t("settingsCategories")}">
-              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-profiles" id="btn-profiles" data-i18n="profiles">${t("profiles")}</button>
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-display" id="btn-display" tabindex="-1" data-i18n="display">${t("display")}</button>
-              <button class="tab" role="tab" aria-selected="false" aria-controls="tab-reading" id="btn-reading" tabindex="-1" data-i18n="readingAids">${t("readingAids")}</button>
+              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-reading" id="btn-reading" data-i18n="readingAids">${t("readingAids")}</button>
             </nav>
 
-            <div class="tab-panel" id="tab-profiles" role="tabpanel" aria-labelledby="btn-profiles">
+            <div class="tab-panel hidden" id="simple-profile-options">
               <div class="section-label" data-i18n="presets">${t("presets")}</div>
               <div class="profile-grid">
                 <button class="profile-btn" data-profile="vision" aria-pressed="${state.profile === "vision"}" data-i18n-label="visualImpairment" aria-label="${t("visualImpairment")}">
@@ -331,6 +338,7 @@ export function buildPanelMarkup(
                   <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="epilepsy">${t("epilepsy")}</span>
                 </button>
               </div>
+              ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "enableLargeTargets" })}
             </div>
 
             <div id="simple-view-options" class="simple-view-options">
@@ -343,6 +351,7 @@ export function buildPanelMarkup(
                 <button class="contrast-btn${state.contrast === "light" ? " active" : ""}" data-contrast="light" aria-pressed="${state.contrast === "light"}" data-i18n="light">${t("light")}</button>
                 <button class="contrast-btn${state.contrast === "high" ? " active" : ""}" data-contrast="high" aria-pressed="${state.contrast === "high"}" data-i18n="highContrast">${t("highContrast")}</button>
               </div>
+              ${toggleRow(state, t, { labelKey: "keyboardNavigation", setting: "keyboardNavigation", ariaKey: "enableKeyboardNavigation", descriptionKey: "keyboardNavigationDescription" })}
               ${toggleRow(state, t, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimations" })}
               <div class="section-label" data-i18n="readAloud">${t("readAloud")}</div>
               <div class="action-row">
@@ -375,7 +384,7 @@ export function buildPanelMarkup(
               </div>
             </div>
 
-            <div class="tab-panel hidden" id="tab-reading" role="tabpanel" aria-labelledby="btn-reading">
+            <div class="tab-panel" id="tab-reading" role="tabpanel" aria-labelledby="btn-reading">
               <details class="profile-disclosure" data-profile-settings="general" open>
                 <summary data-i18n="generalReadingAids">${t("generalReadingAids")}</summary>
                 <div class="profile-settings-content reading-aids-grid">

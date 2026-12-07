@@ -164,3 +164,53 @@ test("simpleView defaults for legacy data and persists explicit values", () => {
   loadState();
   assert.equal(getState().simpleView, false);
 });
+
+test("largeTargets defaults for legacy data and persists explicit values", () => {
+  storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+  resetState();
+  loadState();
+  assert.equal(getState().largeTargets, false);
+
+  assert.equal(normalizeState({ largeTargets: true }).largeTargets, true);
+  assert.equal(normalizeState({ largeTargets: false }).largeTargets, false);
+
+  setSetting("largeTargets", true);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().largeTargets, true);
+
+  setSetting("largeTargets", false);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().largeTargets, false);
+});
+
+test("keyboardNavigation defaults for legacy data and persists explicit values", () => {
+  storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+  resetState();
+  loadState();
+  assert.equal(getState().keyboardNavigation, false);
+
+  assert.equal(
+    normalizeState({ keyboardNavigation: true }).keyboardNavigation,
+    true,
+  );
+  assert.equal(
+    normalizeState({ keyboardNavigation: false }).keyboardNavigation,
+    false,
+  );
+
+  setSetting("keyboardNavigation", true);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().keyboardNavigation, true);
+
+  setSetting("keyboardNavigation", false);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().keyboardNavigation, false);
+});

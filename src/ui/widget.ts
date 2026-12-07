@@ -14,6 +14,7 @@ import {
 } from "../features/page-outline";
 import { createDynamicContent } from "../features/dynamic-content";
 import { createFocusMode } from "../features/focus-mode";
+import { createKeyboardNavigation } from "../features/keyboard-navigation";
 import { createPomodoro } from "../features/pomodoro";
 import { createReadingMagnifier } from "../features/reading-magnifier";
 import { createReadingProgress } from "../features/reading-progress";
@@ -158,6 +159,7 @@ export function createWidget(
   );
   const tabs = setupTabs(shadow);
   const theme = setupWidgetTheme(host, getState);
+  const keyboardNavigation = createKeyboardNavigation();
 
   function refreshDynamicText(): void {
     pomodoro.refreshText();
@@ -169,6 +171,7 @@ export function createWidget(
 
   function syncUI(): void {
     theme.update();
+    keyboardNavigation.setEnabled(getState().keyboardNavigation);
     updateLanguageOptions(languageSelect, getState(), language(), t);
     syncViewMode(shadow, getState().simpleView);
     syncProfileButtons(shadow, getState().profile);
@@ -238,6 +241,11 @@ export function createWidget(
 
   setupControls(ctx, {
     applyChange,
+    onViewModeChange: () => {
+      if (!panel.classList.contains("searching")) {
+        tabs.switchTab("btn-reading");
+      }
+    },
     onLanguageChange: () => {
       const current = language();
       const profileStatus = shadow.getElementById("profile-status");
@@ -269,7 +277,7 @@ export function createWidget(
         .forEach((details) => {
           details.open = details.dataset.profileSettings === "general";
         });
-      tabs.switchTab("btn-profiles");
+      tabs.switchTab("btn-reading");
       applyTranslations(shadow, language());
       syncUI();
       if (originalDocumentLanguage === null) {

@@ -104,6 +104,14 @@ test("grayscale remains applied with the visual impairment profile", () => {
   );
 });
 
+test("keyboard navigation gives page controls a visible focus indicator", () => {
+  const css = buildGlobalCSS({ ...baseState }, (key) => key);
+  assert.match(
+    css,
+    /body:is\([\s\S]*\.a11y-keyboard-navigation[\s\S]*\)\s*:not\(#a11y-widget-root\)\s*:focus-visible\s*\{\s*outline: 3px solid #005fcc !important;/,
+  );
+});
+
 test("cognitive profile rules exclude the widget root", () => {
   const css = buildGlobalCSS(
     { ...baseState, profile: "kognitiv" },
@@ -124,6 +132,31 @@ test("cognitive profile rules exclude the widget root", () => {
   assert.doesNotMatch(
     cognitiveRules,
     /body\.a11y-profile-kognitiv\s+#a11y-widget-root/,
+  );
+});
+
+test("larger controls are styled on the page but exclude the widget root", () => {
+  const css = buildGlobalCSS({ ...baseState }, (key) => key);
+  const motorRules = css.slice(
+    css.indexOf("/* Motor */"),
+    css.indexOf("/* Cognitive */"),
+  );
+
+  assert.match(
+    motorRules,
+    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\) :not\(#a11y-widget-root\) a,/,
+  );
+  assert.match(
+    motorRules,
+    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\) :not\(#a11y-widget-root\) \[role="button"\]/,
+  );
+  assert.match(motorRules, /min-height: 44px !important;/);
+  assert.match(motorRules, /min-width: 44px !important;/);
+  assert.match(motorRules, /padding: 12px 18px !important;/);
+  assert.match(motorRules, /font-size: 1\.1em !important;/);
+  assert.doesNotMatch(
+    motorRules,
+    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\)\s+#a11y-widget-root/,
   );
 });
 

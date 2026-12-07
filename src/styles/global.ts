@@ -38,8 +38,13 @@ html.a11y-active {
   letter-spacing: ${(ls - 1) * 0.2}em !important;
 }
 
-body.a11y-profile-vision ${EXCLUDE} :focus-visible,
-body.a11y-profile-motor ${EXCLUDE} :focus-visible {
+body:is(
+    .a11y-profile-vision,
+    .a11y-profile-motor,
+    .a11y-keyboard-navigation
+  )
+  ${EXCLUDE}
+  :focus-visible {
   outline: 3px solid #005fcc !important;
   outline-offset: 3px !important;
 }
@@ -62,13 +67,13 @@ body.a11y-profile-dyslexie ${EXCLUDE} {
 }
 
 /* Motor */
-body.a11y-profile-motor ${EXCLUDE} a,
-body.a11y-profile-motor ${EXCLUDE} button,
-body.a11y-profile-motor ${EXCLUDE} input,
-body.a11y-profile-motor ${EXCLUDE} select,
-body.a11y-profile-motor ${EXCLUDE} textarea,
-body.a11y-profile-motor ${EXCLUDE} [role="button"],
-body.a11y-profile-motor ${EXCLUDE} [onclick] {
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} a,
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} button,
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} input,
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} select,
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} textarea,
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} [role="button"],
+body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} [onclick] {
   min-height: 44px !important;
   min-width: 44px !important;
   padding: 12px 18px !important;

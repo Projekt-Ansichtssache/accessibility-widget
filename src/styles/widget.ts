@@ -405,7 +405,7 @@ export function widgetCSS(): string {
       #a11y-panel[data-simple-view="true"]:not(.searching) #reset-all {
         display: none !important;
       }
-      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-profiles {
+      #a11y-panel[data-simple-view="true"]:not(.searching) #simple-profile-options {
         display: block !important;
       }
       #a11y-panel[data-simple-view="true"]:not(.searching) #simple-view-options {
@@ -590,6 +590,15 @@ export function widgetCSS(): string {
         font-weight: 600;
         font-size: 16px;
         color: #333;
+      }
+      .toggle-description {
+        display: block;
+        max-width: 34rem;
+        margin-top: 4px;
+        color: #555;
+        font-size: 13px;
+        font-weight: 400;
+        line-height: 1.4;
       }
       .toggle {
         width: 48px;
@@ -1010,6 +1019,7 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .stepper-btn,
       :host([data-dark-theme]) .align-btn,
       :host([data-dark-theme]) .toggle-label,
+      :host([data-dark-theme]) .toggle-description,
       :host([data-dark-theme]) .range-row,
       :host([data-dark-theme]) .select-row,
       :host([data-dark-theme]) .info-row,

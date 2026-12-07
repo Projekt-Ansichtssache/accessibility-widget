@@ -35,6 +35,7 @@ test("profile changes report the localized name and resulting active state", () 
     { shadow },
     {
       applyChange: () => changes.push("apply"),
+      onViewModeChange() {},
       onLanguageChange() {},
       onReset() {},
       onProfileChange: (profileName, enabled) =>
@@ -78,6 +79,7 @@ test("clicking the active preset profile turns it off", () => {
     { shadow },
     {
       applyChange() {},
+      onViewModeChange() {},
       onLanguageChange() {},
       onReset() {},
       onProfileChange: (_profileName, enabled) => changes.push(enabled),
@@ -135,6 +137,7 @@ test("search announces no matches when the empty status becomes visible", () => 
     },
     {
       applyChange() {},
+      onViewModeChange() {},
       onLanguageChange() {},
       onReset() {},
       onProfileChange() {},
@@ -158,6 +161,113 @@ test("search announces no matches when the empty status becomes visible", () => 
   assert.equal(panelClasses.has("searching"), false);
 });
 
+test("searching profile options keeps the real tab selection intact", () => {
+  const classes = (initial = []) => {
+    const values = new Set(initial);
+    return {
+      contains: (name) => values.has(name),
+      toggle(name, enabled) {
+        if (enabled) values.add(name);
+        else values.delete(name);
+      },
+    };
+  };
+  let inputListener;
+  const search = {
+    value: "cognitive",
+    addEventListener: (_type, listener) => {
+      inputListener = listener;
+    },
+  };
+  const emptyStatus = { hidden: true, textContent: "" };
+  const panel = { classList: classes() };
+  const profileButton = {
+    textContent: "Cognitive",
+    hidden: false,
+    getAttribute: () => "Cognitive",
+    addEventListener() {},
+  };
+  const profileOptions = {
+    id: "simple-profile-options",
+    hidden: true,
+    classList: classes(["hidden"]),
+    querySelectorAll: () => [profileButton],
+  };
+  const displayPanel = {
+    id: "tab-display",
+    hidden: true,
+    classList: classes(["hidden"]),
+    querySelectorAll: () => [],
+  };
+  const readingPanel = {
+    id: "tab-reading",
+    hidden: false,
+    classList: classes(),
+    querySelectorAll: () => [],
+  };
+  const tabButton = (id, controls, active) => ({
+    id,
+    hidden: false,
+    textContent: id,
+    classList: classes(active ? ["active"] : []),
+    getAttribute: (name) =>
+      name === "aria-controls"
+        ? controls
+        : name === "aria-selected"
+          ? String(active)
+          : null,
+    setAttribute() {},
+  });
+  const tabs = [
+    tabButton("btn-display", "tab-display", false),
+    tabButton("btn-reading", "tab-reading", true),
+  ];
+  const panels = [profileOptions, displayPanel, readingPanel];
+  const shadow = {
+    querySelector: (selector) => {
+      if (selector === "#settings-search") return search;
+      if (selector === "#settings-search-empty") return emptyStatus;
+      if (selector === "#a11y-panel") return panel;
+      return null;
+    },
+    querySelectorAll: (selector) => {
+      if (selector === "button.tab") return tabs;
+      if (selector === ".tab-panel") return panels;
+      if (selector === ".profile-btn" || selector.startsWith(".profile-btn,"))
+        return [profileButton];
+      return [];
+    },
+  };
+
+  setupControls(
+    { shadow, t: (key) => key },
+    {
+      applyChange() {},
+      onViewModeChange() {},
+      onLanguageChange() {},
+      onReset() {},
+      onProfileChange() {},
+      onPresetApplied() {},
+      onSpeech() {},
+      onTimer() {},
+      onTimerSettingChange() {},
+      onTimerSoundChange() {},
+      onDismissNotice() {},
+    },
+  );
+
+  inputListener();
+  assert.equal(profileOptions.hidden, false);
+  assert.equal(readingPanel.hidden, true);
+  assert.equal(tabs[1].classList.contains("active"), true);
+
+  search.value = "";
+  inputListener();
+  assert.equal(profileOptions.classList.contains("hidden"), true);
+  assert.equal(readingPanel.classList.contains("hidden"), false);
+  assert.equal(tabs[1].classList.contains("active"), true);
+});
+
 test("view mode buttons apply the selected simple view state", () => {
   const listeners = new Map();
   const buttons = ["simple", "all"].map((viewMode) => ({
@@ -176,6 +286,7 @@ test("view mode buttons apply the selected simple view state", () => {
     },
     {
       applyChange: () => changes.push("apply"),
+      onViewModeChange: (mode) => changes.push(mode),
       onLanguageChange() {},
       onReset() {},
       onProfileChange() {},
@@ -191,5 +302,5 @@ test("view mode buttons apply the selected simple view state", () => {
   listeners.get("simple")();
   listeners.get("all")();
 
-  assert.deepEqual(changes, ["apply", "apply"]);
+  assert.deepEqual(changes, ["apply", "simple", "apply", "all"]);
 });
