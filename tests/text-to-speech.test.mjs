@@ -13,22 +13,54 @@ const bundled = await build({
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
 const { createTextToSpeech } = await import(moduleUrl);
 
-function runWithSelection(position, selectedText) {
-  const text = "First sentence. Second sentence.";
-  const root = { textContent: text };
+function makeElement(textContent, lang = null) {
+  const languageElement =
+    lang === null
+      ? null
+      : {
+          getAttribute: (name) => (name === "lang" ? lang : null),
+        };
+  return {
+    textContent,
+    closest: (selector) => (selector === "[lang]" ? languageElement : null),
+  };
+}
+
+function runSpeech({
+  selectedText = "",
+  selectionStart = 0,
+  selectedLanguage = null,
+  paragraph = null,
+  stateLanguage = "en-US",
+} = {}) {
+  const selectedSource = "First sentence. Second sentence.";
+  const page = makeElement("Page text must not be read automatically.");
+  const paragraphElement = paragraph ?? makeElement(selectedSource);
+  const selectedLanguageElement =
+    selectedLanguage === null
+      ? null
+      : {
+          getAttribute: (name) => (name === "lang" ? selectedLanguage : null),
+        };
+  const sourceElement = {
+    closest(selector) {
+      if (selector === "p, li, blockquote, figcaption, td, th")
+        return paragraphElement;
+      if (selector === "[lang]") return selectedLanguageElement;
+      return null;
+    },
+  };
   const textNode = {
     nodeType: 3,
-    nodeValue: text,
-    parentElement: {
-      closest: () => root,
-    },
+    nodeValue: selectedSource,
+    parentElement: sourceElement,
   };
   const range = {
     start: 0,
-    end: text.length,
-    selectNodeContents() {
+    end: selectedSource.length,
+    selectNodeContents(root) {
       this.start = 0;
-      this.end = text.length;
+      this.end = root.textContent.length;
     },
     setStart(_node, offset) {
       this.start = offset;
@@ -37,13 +69,13 @@ function runWithSelection(position, selectedText) {
       this.end = offset;
     },
     toString() {
-      return text.slice(this.start, this.end);
+      return selectedSource.slice(this.start, this.end);
     },
     commonAncestorContainer: textNode,
     startContainer: textNode,
-    startOffset: position,
+    startOffset: selectionStart,
   };
-  let spokenText = "";
+  let spokenUtterance = null;
   let statusText = "";
   const globals = ["window", "document", "Node", "SpeechSynthesisUtterance"];
   const original = new Map(
@@ -60,7 +92,7 @@ function runWithSelection(position, selectedText) {
   };
   globalThis.window = {
     getSelection: () => ({
-      rangeCount: 1,
+      rangeCount: selectedText ? 1 : 0,
       isCollapsed: !selectedText,
       getRangeAt: () => range,
       toString: () => selectedText,
@@ -69,18 +101,18 @@ function runWithSelection(position, selectedText) {
       paused: false,
       speaking: false,
       speak: (utterance) => {
-        spokenText = utterance.text;
+        spokenUtterance = utterance;
       },
     },
   };
   globalThis.document = {
-    body: root,
+    body: page,
     createRange: () => ({
       start: 0,
-      end: text.length,
-      selectNodeContents() {
+      end: selectedSource.length,
+      selectNodeContents(root) {
         this.start = 0;
-        this.end = text.length;
+        this.end = root.textContent.length;
       },
       setStart(_node, offset) {
         this.start = offset;
@@ -89,7 +121,7 @@ function runWithSelection(position, selectedText) {
         this.end = offset;
       },
       toString() {
-        return text.slice(this.start, this.end);
+        return selectedSource.slice(this.start, this.end);
       },
     }),
   };
@@ -101,11 +133,20 @@ function runWithSelection(position, selectedText) {
           statusText = value;
         },
       },
-      () => ({ language: "en-US", speechRate: 1, highlightSentence: false }),
+      () => ({
+        language: stateLanguage,
+        speechRate: 1,
+        highlightSentence: false,
+      }),
       (key) => key,
+      () => paragraph,
     );
     speech.start();
-    return { spokenText, statusText };
+    return {
+      spokenText: spokenUtterance?.text ?? "",
+      spokenLanguage: spokenUtterance?.lang ?? "",
+      statusText,
+    };
   } finally {
     for (const [key, descriptor] of original) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor);
@@ -114,15 +155,54 @@ function runWithSelection(position, selectedText) {
   }
 }
 
-test("only the selected text is read aloud", () => {
+test("selected text takes priority and uses its closest language", () => {
   const start = "First sentence. ".length;
-  assert.equal(runWithSelection(start, "Second").spokenText, "Second");
+  assert.deepEqual(
+    runSpeech({
+      selectionStart: start,
+      selectedText: "Second",
+      selectedLanguage: "fr-CA",
+      paragraph: makeElement("Paragraph fallback text."),
+    }),
+    {
+      spokenText: "Second",
+      spokenLanguage: "fr-CA",
+      statusText: "speechRunning",
+    },
+  );
 });
 
-test("nothing is read aloud without a selected text range", () => {
-  const start = "First sentence. ".length;
-  assert.deepEqual(runWithSelection(start, ""), {
+test("the current paragraph is read when there is no selection", () => {
+  assert.deepEqual(
+    runSpeech({
+      paragraph: makeElement("Current paragraph.", "es-MX"),
+    }),
+    {
+      spokenText: "Current paragraph.",
+      spokenLanguage: "es-MX",
+      statusText: "speechRunning",
+    },
+  );
+});
+
+test("nothing is read aloud without selected text or a current paragraph", () => {
+  assert.deepEqual(runSpeech(), {
     spokenText: "",
+    spokenLanguage: "",
     statusText: "noReadableText",
   });
+});
+
+test("speech language falls back to the selected widget language", () => {
+  assert.deepEqual(
+    runSpeech({
+      selectedText: "First",
+      stateLanguage: "de-DE",
+    }),
+    {
+      spokenText: "First",
+      spokenLanguage: "de-DE",
+      statusText: "speechRunning",
+    },
+  );
 });

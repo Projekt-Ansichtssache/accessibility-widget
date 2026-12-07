@@ -3,6 +3,11 @@ import type { MotionController, WidgetState } from "../types";
 const CAROUSEL_SELECTOR =
   '[data-carousel], [class*="carousel"], [class*="slider"], [class*="swiper"]';
 
+interface PausedVideoState {
+  autoplayAttribute: string;
+  wasPlaying: boolean;
+}
+
 function getAnimationTarget(animation: Animation): Element | null {
   const effect = animation.effect;
   if (!effect || !("target" in effect)) return null;
@@ -28,7 +33,7 @@ export function createMotionReduction(
   getState: () => WidgetState,
   getHost: () => HTMLElement | null,
 ): MotionController {
-  const pausedVideos = new Map<HTMLVideoElement, boolean>();
+  const pausedVideos = new Map<HTMLVideoElement, PausedVideoState>();
   const pausedAnimations = new Set<Animation>();
   const pausedCarousels = new Map<Element, () => void>();
   let mediaObserver: MutationObserver | null = null;
@@ -60,9 +65,22 @@ export function createMotionReduction(
 
   function pauseAutoplayMedia(root: Node = document): void {
     if (!shouldReduceMotion()) {
-      pausedVideos.forEach((hadAutoplay, video) => {
-        if (hadAutoplay && video.isConnected)
-          video.setAttribute("autoplay", "");
+      pausedVideos.forEach((state, video) => {
+        video.setAttribute("autoplay", state.autoplayAttribute);
+        if (!state.wasPlaying) return;
+        try {
+          void video.play().catch((error: unknown) => {
+            console.warn(
+              "[accessibility-widget] Could not resume autoplay video.",
+              error,
+            );
+          });
+        } catch (error) {
+          console.warn(
+            "[accessibility-widget] Could not resume autoplay video.",
+            error,
+          );
+        }
       });
       pausedVideos.clear();
       return;
@@ -70,8 +88,14 @@ export function createMotionReduction(
 
     elementsMatching(root, "video[autoplay]").forEach((element) => {
       if (!(element instanceof HTMLVideoElement)) return;
-      if (!pausedVideos.has(element))
-        pausedVideos.set(element, element.hasAttribute("autoplay"));
+      if (!pausedVideos.has(element)) {
+        const autoplayAttribute = element.getAttribute("autoplay");
+        if (autoplayAttribute === null) return;
+        pausedVideos.set(element, {
+          autoplayAttribute,
+          wasPlaying: !element.paused && !element.ended,
+        });
+      }
       element.pause();
       element.removeAttribute("autoplay");
     });
@@ -149,6 +173,8 @@ export function createMotionReduction(
 
   function resume(): void {
     if (shouldReduceMotion()) return;
+    pauseAutoplayMedia();
+    updateMediaObserver();
     pausedAnimations.forEach((animation) => {
       if (animation.playState === "paused") animation.play();
     });

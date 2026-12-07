@@ -141,3 +141,26 @@ test("settings survive a save and reload cycle", () => {
   assert.equal(getState().textSize, 145);
   assert.equal(getState().language, "en-US");
 });
+
+test("simpleView defaults for legacy data and persists explicit values", () => {
+  storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+  resetState();
+  loadState();
+  assert.equal(getState().textSize, 125);
+  assert.equal(getState().simpleView, false);
+
+  assert.equal(normalizeState({ simpleView: true }).simpleView, true);
+  assert.equal(normalizeState({ simpleView: false }).simpleView, false);
+
+  setSetting("simpleView", true);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().simpleView, true);
+
+  setSetting("simpleView", false);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().simpleView, false);
+});

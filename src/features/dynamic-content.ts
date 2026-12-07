@@ -10,6 +10,32 @@ interface DynamicDependencies {
   readingTime: { schedule(): void };
 }
 
+const headingSelector = "h1, h2, h3, h4, h5, h6";
+const widgetSelector = `#${CONFIG.widgetId}`;
+
+function containsRelevantHeading(node: Node): boolean {
+  if (node.nodeType !== Node.ELEMENT_NODE) return false;
+  const element = node as Element;
+  if (element.closest(widgetSelector)) return false;
+  return (
+    element.matches(headingSelector) || !!element.querySelector(headingSelector)
+  );
+}
+
+function hasHeadingChanges(records: MutationRecord[]): boolean {
+  return records.some((record) => {
+    if (
+      record.target instanceof Element &&
+      record.target.closest(widgetSelector)
+    ) {
+      return false;
+    }
+    return [...record.addedNodes, ...record.removedNodes].some(
+      containsRelevantHeading,
+    );
+  });
+}
+
 /** Keeps page-dependent aids in sync with dynamically added content. */
 export function createDynamicContent({
   getState,
@@ -23,7 +49,22 @@ export function createDynamicContent({
   let distractionsPaused = false;
   let summaryActive = false;
   let observer: MutationObserver | null = null;
+  let outlineFrame: number | null = null;
   let currentParagraph: Element | null = null;
+
+  function cancelOutlineUpdate(): void {
+    if (outlineFrame === null) return;
+    window.cancelAnimationFrame(outlineFrame);
+    outlineFrame = null;
+  }
+
+  function scheduleOutlineUpdate(): void {
+    if (outlineFrame !== null) return;
+    outlineFrame = window.requestAnimationFrame(() => {
+      outlineFrame = null;
+      if (getState().summaryMode) outline.update();
+    });
+  }
 
   function updateParagraphHighlight(target: EventTarget | null): void {
     const state = getState();
@@ -86,18 +127,21 @@ export function createDynamicContent({
             if (getState().collapseLongParagraphs) collapsible.update(node);
           }),
         );
-        if (getState().summaryMode) outline.update();
+        if (getState().summaryMode && hasHeadingChanges(records))
+          scheduleOutlineUpdate();
         readingTime.schedule();
       });
       observer.observe(document.body, { childList: true, subtree: true });
     } else if (!shouldObserve && observer) {
       observer.disconnect();
       observer = null;
+      cancelOutlineUpdate();
     }
 
     collapsible.update(document.body);
     if (state.summaryMode !== summaryActive) {
       summaryActive = state.summaryMode;
+      if (!summaryActive) cancelOutlineUpdate();
       outline.update();
     }
     if (!state.highlightParagraph && currentParagraph) {

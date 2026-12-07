@@ -26,6 +26,13 @@ type SpeechStatusKey = Extract<
   | "speechStopped"
 >;
 
+interface SpeechSource {
+  root: Node;
+  text: string;
+  offset: number;
+  languageElement: Element | null;
+}
+
 function createTextRange(root: Node, start: number, end: number): Range | null {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
@@ -75,6 +82,7 @@ export function createTextToSpeech(
   status: HTMLElement,
   getState: () => WidgetState,
   t: Translator,
+  getCurrentParagraph: () => Element | null = () => null,
 ) {
   let utterance: SpeechSynthesisUtterance | null = null;
   let speechRoot: Node | null = null;
@@ -122,7 +130,7 @@ export function createTextToSpeech(
     if (range) css.highlights.set("a11y-speech", new HighlightClass(range));
   }
 
-  function getSource(): { root: Node; text: string; offset: number } {
+  function getSource(): SpeechSource {
     const selection = window.getSelection();
     if (
       selection?.rangeCount &&
@@ -148,10 +156,31 @@ export function createTextToSpeech(
       } catch {
         // Sentence highlighting is unavailable if the selection is outside the root.
       }
-      return { root, text: selection.toString(), offset };
+      return {
+        root,
+        text: selection.toString(),
+        offset,
+        languageElement: element?.closest("[lang]") ?? null,
+      };
     }
 
-    return { root: document.body, text: "", offset: -1 };
+    const paragraph = getCurrentParagraph();
+    const text = paragraph?.textContent ?? "";
+    if (paragraph && text.trim()) {
+      return {
+        root: paragraph,
+        text,
+        offset: 0,
+        languageElement: paragraph.closest("[lang]"),
+      };
+    }
+
+    return {
+      root: document.body,
+      text: "",
+      offset: -1,
+      languageElement: null,
+    };
   }
 
   function start(): void {
@@ -188,7 +217,9 @@ export function createTextToSpeech(
     }
 
     utterance = new SpeechSynthesisUtterance(source.text);
-    utterance.lang = detectLanguage(getState().language);
+    utterance.lang =
+      source.languageElement?.getAttribute("lang")?.trim() ||
+      detectLanguage(getState().language);
     utterance.rate = getState().speechRate;
     utterance.onboundary = (event) => highlightSentence(event.charIndex || 0);
     utterance.onend = () => {

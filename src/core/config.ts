@@ -9,6 +9,7 @@ export const CONFIG: WidgetConfig = {
 export const DEFAULTS: Defaults = {
   language: "auto",
   widgetTheme: "system",
+  simpleView: false,
   profile: null,
   contrast: "normal",
   textSize: 100,

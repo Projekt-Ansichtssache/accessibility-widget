@@ -23,13 +23,86 @@ export function createPageOutline(
   getState: () => WidgetState,
   motion: MotionController,
 ) {
+  const headingSelector = "h1, h2, h3, h4, h5, h6";
   const generatedHeadingIds = new Map<Element, string | null>();
+  let intersectionObserver: IntersectionObserver | null = null;
+  let resizeHandler: (() => void) | null = null;
+  let currentLink: HTMLAnchorElement | null = null;
+
+  function clearCurrentLink(): void {
+    currentLink?.removeAttribute("aria-current");
+    currentLink?.classList.remove("current");
+    currentLink = null;
+  }
+
+  function updateCurrentLink(
+    headings: Element[],
+    links: Map<Element, HTMLAnchorElement>,
+  ): void {
+    if (!headings.length) {
+      clearCurrentLink();
+      return;
+    }
+
+    let activeHeading: Element | null = null;
+    let firstVisibleHeading: Element | null = null;
+
+    headings.forEach((heading) => {
+      const bounds = heading.getBoundingClientRect();
+      if (
+        firstVisibleHeading === null &&
+        bounds.bottom > 0 &&
+        bounds.top < window.innerHeight
+      ) {
+        firstVisibleHeading = heading;
+      }
+      if (bounds.top <= 1) activeHeading = heading;
+    });
+
+    activeHeading = activeHeading ?? firstVisibleHeading;
+    const nextLink = activeHeading ? (links.get(activeHeading) ?? null) : null;
+    if (nextLink === currentLink) return;
+    clearCurrentLink();
+    currentLink = nextLink;
+    currentLink?.setAttribute("aria-current", "location");
+    currentLink?.classList.add("current");
+  }
+
+  function stopTracking(): void {
+    intersectionObserver?.disconnect();
+    intersectionObserver = null;
+    if (resizeHandler) window.removeEventListener("resize", resizeHandler);
+    resizeHandler = null;
+    clearCurrentLink();
+  }
+
+  function startTracking(
+    headings: Element[],
+    links: Map<Element, HTMLAnchorElement>,
+  ): void {
+    if (typeof IntersectionObserver === "undefined") return;
+
+    const observe = (): void => {
+      intersectionObserver?.disconnect();
+      const bottomInset = Math.max(0, window.innerHeight - 1);
+      intersectionObserver = new IntersectionObserver(
+        () => updateCurrentLink(headings, links),
+        { rootMargin: `0px 0px -${bottomInset}px 0px`, threshold: 0 },
+      );
+      headings.forEach((heading) => intersectionObserver?.observe(heading));
+    };
+
+    resizeHandler = observe;
+    window.addEventListener("resize", resizeHandler);
+    observe();
+  }
 
   function update(): void {
     outline.replaceChildren();
     outline.hidden = !getState().summaryMode;
 
     if (!getState().summaryMode) {
+      stopTracking();
       generatedHeadingIds.forEach((originalId, heading) => {
         if (originalId === null && heading.id.startsWith("a11y-heading-")) {
           heading.removeAttribute("id");
@@ -39,12 +112,14 @@ export function createPageOutline(
       return;
     }
 
+    stopTracking();
     const headings = Array.from(
-      document.querySelectorAll("h1, h2, h3, h4, h5, h6"),
+      document.querySelectorAll(headingSelector),
     ).filter(
       (heading) =>
         !heading.closest(`#${CONFIG.widgetId}`) && heading.textContent?.trim(),
     );
+    const links = new Map<Element, HTMLAnchorElement>();
 
     headings.forEach((heading, index) => {
       if (!heading.id) {
@@ -65,8 +140,12 @@ export function createPageOutline(
           block: "start",
         });
       });
+      links.set(heading, link);
       outline.appendChild(link);
     });
+
+    updateCurrentLink(headings, links);
+    startTracking(headings, links);
   }
 
   return { update };

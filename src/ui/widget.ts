@@ -28,7 +28,12 @@ import type {
   MotionController,
   WidgetContext,
 } from "../types";
-import { buildPanelMarkup, updateLanguageOptions } from "./panel";
+import {
+  buildPanelMarkup,
+  syncProfileButtons,
+  syncViewMode,
+  updateLanguageOptions,
+} from "./panel";
 import { setupControls } from "./controls";
 import { setupTabs } from "./tabs";
 import { setupWidgetTheme } from "./theme";
@@ -149,6 +154,7 @@ export function createWidget(
     get<HTMLElement>(shadow, "#speech-status"),
     getState,
     t,
+    dynamic.getCurrentParagraph,
   );
   const tabs = setupTabs(shadow);
   const theme = setupWidgetTheme(host, getState);
@@ -164,14 +170,8 @@ export function createWidget(
   function syncUI(): void {
     theme.update();
     updateLanguageOptions(languageSelect, getState(), language(), t);
-    shadow
-      .querySelectorAll<HTMLButtonElement>(".profile-btn")
-      .forEach((button) => {
-        button.classList.toggle(
-          "active",
-          button.dataset.profile === getState().profile,
-        );
-      });
+    syncViewMode(shadow, getState().simpleView);
+    syncProfileButtons(shadow, getState().profile);
     shadow
       .querySelectorAll<HTMLButtonElement>(".contrast-btn")
       .forEach((button) => {
@@ -240,6 +240,11 @@ export function createWidget(
     applyChange,
     onLanguageChange: () => {
       const current = language();
+      const profileStatus = shadow.getElementById("profile-status");
+      if (profileStatus) {
+        profileStatus.textContent = "";
+        profileStatus.classList.remove("visible");
+      }
       host.lang = current;
       setDocumentLanguage(current);
       applyTranslations(shadow, current);
@@ -250,6 +255,11 @@ export function createWidget(
     onReset: () => {
       speech.stop();
       resetState();
+      const profileStatus = shadow.getElementById("profile-status");
+      if (profileStatus) {
+        profileStatus.textContent = "";
+        profileStatus.classList.remove("visible");
+      }
       pomodoro.reset();
       magnifier.clear();
       readingTime.resetScope();
@@ -271,6 +281,7 @@ export function createWidget(
       ctx.save();
     },
     onPresetApplied: (scrollTarget) => {
+      if (getState().simpleView) return;
       tabs.switchTab("btn-reading");
       if (!scrollTarget) return;
       window.requestAnimationFrame(() => {
@@ -279,6 +290,14 @@ export function createWidget(
           behavior: motion.shouldReduceMotion() ? "auto" : "smooth",
         });
       });
+    },
+    onProfileChange: (profileName, enabled) => {
+      const status = shadow.getElementById("profile-status");
+      if (!status) return;
+      status.textContent = t(enabled ? "profileEnabled" : "profileDisabled", {
+        profile: profileName,
+      });
+      status.classList.add("visible");
     },
     onSpeech: (action) => {
       if (action === "play") speech.start();
@@ -338,7 +357,7 @@ export function createWidget(
       panel.querySelectorAll<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ),
-    );
+    ).filter((element) => element.getClientRects().length > 0);
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];

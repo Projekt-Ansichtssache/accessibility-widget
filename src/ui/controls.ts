@@ -13,6 +13,7 @@ export interface ControlsHooks {
   applyChange(): void;
   onLanguageChange(language: Language): void;
   onReset(): void;
+  onProfileChange(profileName: string, enabled: boolean): void;
   onPresetApplied(scrollTarget: HTMLElement | null): void;
   onSpeech(action: "play" | "pause" | "stop"): void;
   onTimer(action: "start" | "pause" | "reset"): void;
@@ -30,6 +31,10 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
   const searchEmpty = shadow.querySelector<HTMLElement>(
     "#settings-search-empty",
   );
+  const panel = shadow.querySelector<HTMLElement>("#a11y-panel");
+  const viewModeButtons = Array.from(
+    shadow.querySelectorAll<HTMLButtonElement>("[data-view-mode]"),
+  );
   const tabButtons = Array.from(
     shadow.querySelectorAll<HTMLButtonElement>("button.tab"),
   );
@@ -42,11 +47,33 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
     ".contrast-btn, .align-btn, .action-row, .timer-settings, .info-row, " +
     ".section-label, .profile-disclosure > summary";
 
+  viewModeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const mode = button.dataset.viewMode;
+      if (mode !== "simple" && mode !== "all") return;
+      setSetting("simpleView", mode === "simple");
+      hooks.applyChange();
+    });
+  });
+
+  function updateSearchEmpty(noResults: boolean): void {
+    if (!searchEmpty) return;
+
+    if (noResults && searchEmpty.hidden) {
+      searchEmpty.hidden = false;
+      searchEmpty.textContent = ctx.t("noSettingsFound");
+    } else if (!noResults && !searchEmpty.hidden) {
+      searchEmpty.textContent = "";
+      searchEmpty.hidden = true;
+    }
+  }
+
   searchInput?.addEventListener("input", () => {
     const query = searchInput.value.trim().toLocaleLowerCase();
+    panel?.classList.toggle("searching", Boolean(query));
 
     if (!query) {
-      searchEmpty?.setAttribute("hidden", "");
+      updateSearchEmpty(false);
       tabButtons.forEach((button) => {
         button.hidden = false;
       });
@@ -149,7 +176,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       button.setAttribute("tabindex", active ? "0" : "-1");
     });
 
-    searchEmpty?.toggleAttribute("hidden", firstMatchingPanel !== null);
+    updateSearchEmpty(firstMatchingPanel === null);
   });
 
   ctx.shadow
@@ -168,11 +195,22 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       button.addEventListener("click", () => {
         const profile = button.dataset.profile as ProfileId | undefined;
         if (!profile) return;
+        const profileName =
+          button
+            .querySelector<HTMLElement>(".profile-name")
+            ?.textContent?.trim() || profile;
         const preset = PROFILE_PRESETS[profile];
         const state = getState();
 
         if (preset) {
-          if (state.profile !== profile) {
+          if (state.profile === profile) {
+            Object.keys(preset).forEach((key) => {
+              Object.assign(state, {
+                [key]: DEFAULTS[key as keyof typeof DEFAULTS],
+              });
+            });
+            state.profile = null;
+          } else {
             const previous = state.profile
               ? PROFILE_PRESETS[state.profile]
               : undefined;
@@ -207,13 +245,16 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
             details.toggleAttribute(
               "open",
               details.dataset.profileSettings === "general" ||
-                details.dataset.profileSettings === profile,
+                (state.profile === profile &&
+                  details.dataset.profileSettings === profile),
             );
             if (details.hasAttribute("open")) scrollTarget = details;
           });
 
         hooks.applyChange();
-        if (preset) hooks.onPresetApplied(scrollTarget);
+        hooks.onProfileChange(profileName, state.profile === profile);
+        if (preset && state.profile === profile)
+          hooks.onPresetApplied(scrollTarget);
       });
     });
 

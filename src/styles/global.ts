@@ -75,11 +75,7 @@ body.a11y-profile-motor ${EXCLUDE} [onclick] {
   font-size: 1.1em !important;
 }
 /* Cognitive */
-body.a11y-profile-kognitiv${EXCLUDE} {
-  font-family: ${readingFontFamily} !important;
-  line-height: ${lh} !important;
-  letter-spacing: ${(ls - 1) * 0.2}em !important;
-}
+body.a11y-profile-kognitiv${EXCLUDE},
 body.a11y-profile-kognitiv${EXCLUDE} *:not(#a11y-widget-root) {
   font-family: ${readingFontFamily} !important;
   line-height: ${lh} !important;

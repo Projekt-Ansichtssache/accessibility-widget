@@ -67,6 +67,7 @@ export function normalizeState(raw: unknown): WidgetState {
       ["system", "light", "dark"],
       DEFAULTS.widgetTheme,
     ),
+    simpleView: booleanValue(source.simpleView, DEFAULTS.simpleView),
     profile: nullableOneOf(source.profile, PROFILE_IDS),
     contrast: oneOf(
       source.contrast,

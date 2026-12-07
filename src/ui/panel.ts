@@ -3,6 +3,7 @@ import type {
   EffectiveLanguage,
   TranslationKey,
   Translator,
+  ProfileId,
   WidgetState,
 } from "../types";
 
@@ -17,6 +18,7 @@ interface SelectRowOptions {
   setting: keyof WidgetState;
   ariaKey: TranslationKey;
   options: OptionDefinition[];
+  extraClass?: string;
 }
 
 interface RangeRowOptions {
@@ -90,11 +92,36 @@ export function updateLanguageOptions(
   select.value = String(state.language);
 }
 
+export function syncProfileButtons(
+  root: ParentNode,
+  profile: ProfileId | null,
+): void {
+  root.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
+    const active = button.dataset.profile === profile;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+}
+
+export function syncViewMode(root: ParentNode, simpleView: boolean): void {
+  const panel = root.querySelector<HTMLElement>("#a11y-panel");
+  if (panel) panel.dataset.simpleView = String(simpleView);
+  root
+    .querySelectorAll<HTMLButtonElement>("[data-view-mode]")
+    .forEach((button) => {
+      const active =
+        button.dataset.viewMode === (simpleView ? "simple" : "all");
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+}
+
 function selectRow(
   state: WidgetState,
   t: Translator,
   options: SelectRowOptions,
 ): string {
+  const className = options.extraClass ? ` ${options.extraClass}` : "";
   const choices = options.options
     .map(
       (option) =>
@@ -103,7 +130,7 @@ function selectRow(
     .join("");
 
   return `
-    <label class="select-row" for="${options.id}">
+    <label class="select-row${className}" for="${options.id}">
       ${text(options.labelKey, t)}
       <select id="${options.id}" data-setting="${options.setting}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}">
         ${choices}
@@ -227,11 +254,12 @@ export function buildPanelMarkup(
           </svg>
         </button>
 
-        <div id="a11y-panel" class="panel hidden" role="dialog" data-i18n-label="settingsDialog" aria-label="${t("settingsDialog")}" tabindex="-1">
+        <div id="a11y-panel" class="panel hidden" data-simple-view="${state.simpleView}" role="dialog" data-i18n-label="settingsDialog" aria-label="${t("settingsDialog")}" tabindex="-1">
           <div class="panel-header">
             <div class="panel-heading">
               <span class="panel-title" data-i18n="settings">${t("settings")}</span>
               <span id="save-status" class="save-status" role="status" aria-live="polite" aria-atomic="true"></span>
+              <span id="profile-status" class="save-status" role="status" aria-live="polite" aria-atomic="true"></span>
             </div>
             <button id="a11y-close" class="icon-btn" data-i18n-label="closePanel" aria-label="${t("closePanel")}" data-i18n-title="close" title="${t("close")}">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -240,6 +268,11 @@ export function buildPanelMarkup(
             </button>
           </div>
           <div class="panel-body">
+            <div class="view-mode-switch" role="group" data-i18n-label="panelViewMode" aria-label="${t("panelViewMode")}">
+              <button class="view-mode-btn" type="button" data-view-mode="simple" aria-pressed="${state.simpleView}" data-i18n="simpleView">${t("simpleView")}</button>
+              <button class="view-mode-btn" type="button" data-view-mode="all" aria-pressed="${!state.simpleView}" data-i18n="allSettings">${t("allSettings")}</button>
+            </div>
+            <div id="speech-status" class="inline-status speech-status" role="status" aria-live="polite"></div>
 
             <label class="select-row language-row" for="language-select">
               ${text("language", t)}
@@ -253,6 +286,7 @@ export function buildPanelMarkup(
               labelKey: "widgetAppearance",
               setting: "widgetTheme",
               ariaKey: "widgetAppearance",
+              extraClass: "widget-theme-row",
               options: [
                 { value: "system", labelKey: "system" },
                 { value: "light", labelKey: "light" },
@@ -267,7 +301,7 @@ export function buildPanelMarkup(
               </svg>
               <input id="settings-search" type="search" data-i18n-placeholder="searchSettings" placeholder="${t("searchSettings")}" data-i18n-label="searchSettings" aria-label="${t("searchSettings")}" autocomplete="off">
             </div>
-            <p id="settings-search-empty" class="settings-search-empty" hidden data-i18n="noSettingsFound">${t("noSettingsFound")}</p>
+            <p id="settings-search-empty" class="settings-search-empty" role="status" aria-live="polite" aria-atomic="true" hidden data-i18n="noSettingsFound">${t("noSettingsFound")}</p>
 
             <nav class="tabs" role="tablist" data-i18n-label="settingsCategories" aria-label="${t("settingsCategories")}">
               <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-profiles" id="btn-profiles" data-i18n="profiles">${t("profiles")}</button>
@@ -278,25 +312,45 @@ export function buildPanelMarkup(
             <div class="tab-panel" id="tab-profiles" role="tabpanel" aria-labelledby="btn-profiles">
               <div class="section-label" data-i18n="presets">${t("presets")}</div>
               <div class="profile-grid">
-                <button class="profile-btn" data-profile="vision" data-i18n-label="enableVisualProfile" aria-label="${t("enableVisualProfile")}">
+                <button class="profile-btn" data-profile="vision" aria-pressed="${state.profile === "vision"}" data-i18n-label="visualImpairment" aria-label="${t("visualImpairment")}">
                   <span class="profile-icon">👁</span><span class="profile-name" data-i18n="visualImpairment">${t("visualImpairment")}</span>
                 </button>
-                <button class="profile-btn" data-profile="dyslexie" data-i18n-label="enableDyslexiaProfile" aria-label="${t("enableDyslexiaProfile")}">
+                <button class="profile-btn" data-profile="dyslexie" aria-pressed="${state.profile === "dyslexie"}" data-i18n-label="dyslexia" aria-label="${t("dyslexia")}">
                   <span class="profile-icon">📖</span><span class="profile-name" data-i18n="dyslexia">${t("dyslexia")}</span>
                 </button>
-                <button class="profile-btn" data-profile="adhs" data-i18n-label="enableAdhdMode" aria-label="${t("enableAdhdMode")}">
+                <button class="profile-btn" data-profile="adhs" aria-pressed="${state.profile === "adhs"}" data-i18n-label="adhdMode" aria-label="${t("adhdMode")}">
                   <span class="profile-icon">🧠</span><span class="profile-name" data-i18n="adhdMode">${t("adhdMode")}</span>
                 </button>
-                <button class="profile-btn" data-profile="motor" data-i18n-label="enableMotorProfile" aria-label="${t("enableMotorProfile")}">
+                <button class="profile-btn" data-profile="motor" aria-pressed="${state.profile === "motor"}" data-i18n-label="motorSkills" aria-label="${t("motorSkills")}">
                   <span class="profile-icon">🖱</span><span class="profile-name" data-i18n="motorSkills">${t("motorSkills")}</span>
                 </button>
-                <button class="profile-btn" data-profile="kognitiv" data-i18n-label="enableCognitiveProfile" aria-label="${t("enableCognitiveProfile")}">
+                <button class="profile-btn" data-profile="kognitiv" aria-pressed="${state.profile === "kognitiv"}" data-i18n-label="cognitive" aria-label="${t("cognitive")}">
                   <span class="profile-icon">💡</span><span class="profile-name" data-i18n="cognitive">${t("cognitive")}</span>
                 </button>
-                <button class="profile-btn" data-profile="epilepsie" data-i18n-label="enableEpilepsyProfile" aria-label="${t("enableEpilepsyProfile")}">
+                <button class="profile-btn" data-profile="epilepsie" aria-pressed="${state.profile === "epilepsie"}" data-i18n-label="epilepsy" aria-label="${t("epilepsy")}">
                   <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="epilepsy">${t("epilepsy")}</span>
                 </button>
               </div>
+            </div>
+
+            <div id="simple-view-options" class="simple-view-options">
+              ${rangeRow(state, t, { id: "simple-text-size", labelKey: "textSize", setting: "textSize", ariaKey: "fontSize", min: 60, max: 400, step: 10 })}
+              ${rangeRow(state, t, { id: "simple-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeight", min: 60, max: 220, step: 5 })}
+              <div class="section-label" data-i18n="contrast">${t("contrast")}</div>
+              <div class="contrast-grid">
+                <button class="contrast-btn${state.contrast === "normal" ? " active" : ""}" data-contrast="normal" aria-pressed="${state.contrast === "normal"}" data-i18n="normal">${t("normal")}</button>
+                <button class="contrast-btn${state.contrast === "dark" ? " active" : ""}" data-contrast="dark" aria-pressed="${state.contrast === "dark"}" data-i18n="dark">${t("dark")}</button>
+                <button class="contrast-btn${state.contrast === "light" ? " active" : ""}" data-contrast="light" aria-pressed="${state.contrast === "light"}" data-i18n="light">${t("light")}</button>
+                <button class="contrast-btn${state.contrast === "high" ? " active" : ""}" data-contrast="high" aria-pressed="${state.contrast === "high"}" data-i18n="highContrast">${t("highContrast")}</button>
+              </div>
+              ${toggleRow(state, t, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimations" })}
+              <div class="section-label" data-i18n="readAloud">${t("readAloud")}</div>
+              <div class="action-row">
+                <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloudSelection" aria-label="${t("readAloudSelection")}" data-i18n="readAloud">${t("readAloud")}</button>
+                <button class="action-btn" type="button" data-speech="pause" data-i18n-label="pauseReading" aria-label="${t("pauseReading")}" data-i18n="pause">${t("pause")}</button>
+                <button class="action-btn" type="button" data-speech="stop" data-i18n-label="stopReading" aria-label="${t("stopReading")}" data-i18n="stop">${t("stop")}</button>
+              </div>
+              <p class="speech-hint" data-i18n="speechStartHint">${t("speechStartHint")}</p>
             </div>
 
             <div class="tab-panel hidden" id="tab-display" role="tabpanel" aria-labelledby="btn-display">
@@ -358,7 +412,6 @@ export function buildPanelMarkup(
                   </div>
                   <p class="speech-hint" data-i18n="speechStartHint">${t("speechStartHint")}</p>
                   ${rangeRow(state, t, { id: "speech-rate", labelKey: "speechRate", setting: "speechRate", ariaKey: "speechRate", min: 0.7, max: 1.5, step: 0.1 })}
-                  <div id="speech-status" class="inline-status" role="status" aria-live="polite"></div>
                 </div>
               </details>
 

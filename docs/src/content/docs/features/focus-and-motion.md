@@ -2,9 +2,9 @@
 title: "Focus, motion, and speech"
 ---
 
-The widget offers settings that reduce distractions or help visitors focus:
+The widget offers settings that can reduce some distractions or help visitors focus:
 
-- **Reduce distractions:** reduces attention-grabbing content and can hide selected distracting elements.
+- **Reduce distractions:** reduces page animation and movement, and pauses autoplay videos. A separate option uses page-element heuristics to hide selected banners, dialogs, and sidebars. These options cannot detect or prevent every distraction, such as all audio, pop-ups, timeouts, or automatic refreshes; heuristic matches may also hide content visitors need.
 - **Focus mode:** highlights the active reading region.
 - **Reduced motion:** reduces or removes animation in page content. It is activated by the Epilepsy profile or the operating system's `prefers-reduced-motion` setting, and can also be activated by the distraction-reduction setting.
 - **Calm notifications:** changes how certain widget status notifications are presented.
@@ -12,7 +12,7 @@ The widget offers settings that reduce distractions or help visitors focus:
 
 ## Text-to-speech
 
-The widget can read selected text, paragraphs, or page content aloud and provides a speech-rate control. Speech output uses the browser's Web Speech API (`speechSynthesis` and `SpeechSynthesisUtterance`). Available voices and languages come from the browser and operating system. If the required API is unavailable, speech controls cannot provide spoken output.
+The widget reads selected text, or the currently tracked paragraph when there is no selection. Paragraph reading requires paragraph highlighting to have identified a current paragraph. If neither source is available, the widget reports that there is no readable text; it does not read the whole page automatically. A speech-rate control is available. Speech output uses the browser's Web Speech API (`speechSynthesis` and `SpeechSynthesisUtterance`). Available voices and languages come from the browser and operating system. If the required API is unavailable, speech controls cannot provide spoken output.
 
 Sentence highlighting during speech is a separate option and depends on CSS Custom Highlight support. Timer sounds use the Web Audio API (`AudioContext`, with a WebKit-prefixed fallback in the source).
 

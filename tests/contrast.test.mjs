@@ -104,6 +104,29 @@ test("grayscale remains applied with the visual impairment profile", () => {
   );
 });
 
+test("cognitive profile rules exclude the widget root", () => {
+  const css = buildGlobalCSS(
+    { ...baseState, profile: "kognitiv" },
+    (key) => key,
+  );
+  const cognitiveRules = css.slice(
+    css.indexOf("/* Cognitive */"),
+    css.indexOf("/* Epilepsy"),
+  );
+
+  assert.match(
+    cognitiveRules,
+    /body\.a11y-profile-kognitiv:not\(#a11y-widget-root\),\s*body\.a11y-profile-kognitiv:not\(#a11y-widget-root\) \*:not\(#a11y-widget-root\) \{/,
+  );
+  assert.match(cognitiveRules, /font-family: .* !important;/);
+  assert.match(cognitiveRules, /line-height: .* !important;/);
+  assert.match(cognitiveRules, /letter-spacing: .* !important;/);
+  assert.doesNotMatch(
+    cognitiveRules,
+    /body\.a11y-profile-kognitiv\s+#a11y-widget-root/,
+  );
+});
+
 test("text alignment excludes images and elements containing media", () => {
   const css = buildGlobalCSS({ ...baseState }, (key) => key);
   assert.match(

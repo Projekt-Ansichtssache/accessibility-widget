@@ -272,6 +272,40 @@ export function widgetCSS(): string {
         flex: 1;
       }
 
+      .view-mode-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-bottom: 12px;
+        padding: 4px;
+        border-radius: 10px;
+        background: #f0f1f3;
+      }
+      .view-mode-btn {
+        min-height: 44px;
+        padding: 8px;
+        border: 1px solid #d6dae1;
+        border-radius: 8px;
+        background: #fff;
+        color: #333;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+      .view-mode-btn.active {
+        border-color: #005fcc;
+        background: #e6f0ff;
+        color: #005fcc;
+      }
+      .view-mode-btn:focus-visible {
+        outline: 3px solid #ff6600;
+        outline-offset: 2px;
+      }
+      .speech-status:empty {
+        display: none;
+      }
+
       /* ── Settings Search ────────────────────────────────────── */
       .settings-search {
         display: flex;
@@ -348,6 +382,35 @@ export function widgetCSS(): string {
 
       /* ── Tab Panels ─────────────────────────────────────────── */
       .tab-panel.hidden { display: none !important; }
+      .simple-view-options {
+        display: none;
+        margin-top: 16px;
+      }
+      .simple-view-options .range-row,
+      .simple-view-options .toggle-row {
+        margin-bottom: 8px;
+        padding: 10px;
+        border: 1px solid #e3e8ef;
+        border-radius: 8px;
+        background: #f8fafc;
+      }
+      .simple-view-options .contrast-grid {
+        margin-bottom: 12px;
+      }
+      #a11y-panel[data-simple-view="true"]:not(.searching) .language-row,
+      #a11y-panel[data-simple-view="true"]:not(.searching) .widget-theme-row,
+      #a11y-panel[data-simple-view="true"]:not(.searching) .tabs,
+      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-display,
+      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-reading,
+      #a11y-panel[data-simple-view="true"]:not(.searching) #reset-all {
+        display: none !important;
+      }
+      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-profiles {
+        display: block !important;
+      }
+      #a11y-panel[data-simple-view="true"]:not(.searching) #simple-view-options {
+        display: block;
+      }
 
       /* ── Section Labels ─────────────────────────────────────── */
       .section-label {
@@ -747,6 +810,13 @@ export function widgetCSS(): string {
         text-decoration: underline;
         overflow-wrap: anywhere;
       }
+      .page-outline a.current {
+        border-radius: 4px;
+        background: #e6f0ff;
+        color: #003b7a;
+        font-weight: 700;
+        text-decoration-thickness: 2px;
+      }
       .profile-disclosure {
         margin: 16px 0;
         border: 1px solid #aebdce;
@@ -890,6 +960,19 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .settings-search input::placeholder {
         color: #aeb8c6;
       }
+      :host([data-dark-theme]) .view-mode-switch {
+        background: #181818;
+      }
+      :host([data-dark-theme]) .view-mode-btn {
+        border-color: #5a5a5a;
+        background: #242424;
+        color: #cbd5e1;
+      }
+      :host([data-dark-theme]) .view-mode-btn.active {
+        border-color: #93c5fd;
+        background: #505050;
+        color: #fff;
+      }
       :host([data-dark-theme]) .panel-title,
       :host([data-dark-theme]) .stepper-value {
         color: #f1f5f9;
@@ -907,6 +990,11 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .reading-aids-grid > .select-row,
       :host([data-dark-theme]) .reading-aids-grid > .range-row,
       :host([data-dark-theme]) .reading-aids-grid > .info-row {
+        background: #383838;
+      }
+      :host([data-dark-theme]) .simple-view-options .range-row,
+      :host([data-dark-theme]) .simple-view-options .toggle-row {
+        border-color: #4a4a4a;
         background: #383838;
       }
       :host([data-dark-theme]) .icon-btn:hover {
@@ -986,6 +1074,10 @@ export function widgetCSS(): string {
       :host([data-dark-theme]) .calm-notice button,
       :host([data-dark-theme]) .page-outline a {
         color: #e0e0e0;
+      }
+      :host([data-dark-theme]) .page-outline a.current {
+        background: #383838;
+        color: #93c5fd;
       }
       :host([data-dark-theme]) .calm-notice.assertive {
         background: #450a0a;

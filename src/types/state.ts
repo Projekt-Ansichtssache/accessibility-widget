@@ -18,6 +18,7 @@ export type RulerMovement = "snap" | "pointer";
 export interface WidgetState {
   language: Language;
   widgetTheme: WidgetTheme;
+  simpleView: boolean;
   profile: ProfileId | null;
   contrast: ContrastMode;
   textSize: number;

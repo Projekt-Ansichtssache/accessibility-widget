@@ -13,4 +13,6 @@ Available options in the current source include:
 
 The widget's controls expose the valid choices. There is no public JavaScript configuration API for setting defaults. With the standard bundle, optional font choices contact external providers; the self-hosted-font and embedded-font builds avoid those requests. See [Widget privacy notes for site operators](/legal/widget-privacy/).
 
+The panel's **Simple view** shows core controls for profiles, text size, line height, contrast, stopping animations, and reading aloud. Other settings are hidden, not removed; choosing **All settings** shows them again. The settings search can still find all settings while Simple view is active.
+
 Effects depend on the page's styles and browser capabilities. The widget cannot guarantee a particular contrast ratio or fix inaccessible page content. Verify the result on your own site and keep the original content usable.
