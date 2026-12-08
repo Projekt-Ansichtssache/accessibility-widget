@@ -153,6 +153,8 @@ function rangeRow(
     <label class="range-row" for="${options.id}">
       <span>${text(options.labelKey, t)} <output data-value-for="${options.setting}">${output}</output></span>
       <input id="${options.id}" class="range-control" type="range" min="${options.min}" max="${options.max}" step="${options.step}" data-setting="${options.setting}" value="${String(state[options.setting])}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}">
+      <button class="range-stepper-btn" data-action="${options.setting}-down" data-i18n-label="decreaseValue" aria-label="${t("decreaseValue")}">−</button>
+      <button class="range-stepper-btn" data-action="${options.setting}-up" data-i18n-label="increaseValue" aria-label="${t("increaseValue")}">+</button>
     </label>`;
 }
 
@@ -412,6 +414,19 @@ export function buildPanelMarkup(
                   ${toggleRow(state, t, { labelKey: "markHeadings", setting: "headingHighlight", ariaKey: "markHeadings" })}
                   ${toggleRow(state, t, { labelKey: "grayscale", setting: "grayscale", ariaKey: "enableGrayscale" })}
                   ${toggleRow(state, t, { labelKey: "readingMagnifier", setting: "readingMagnifier", ariaKey: "enableReadingMagnifier" })}
+
+                  ${selectRow(state, t, {
+                    id: "widget-position",
+                    labelKey: "widgetPosition",
+                    setting: "widgetPosition",
+                    ariaKey: "widgetPosition",
+                    options: [
+                      { value: "bottom-left", labelKey: "positionBottomLeft" },
+                      { value: "bottom-right", labelKey: "positionBottomRight" },
+                      { value: "top-left", labelKey: "positionTopLeft" },
+                      { value: "top-right", labelKey: "positionTopRight" },
+                    ],
+                  })}
 
                   <div class="section-label" data-i18n="readAloud">${t("readAloud")}</div>
                   <div class="action-row">

@@ -183,5 +183,12 @@
   "readingTimeApprox": "ca. {minutes} min",
   "searchSettings": "Instellingen zoeken",
   "noSettingsFound": "Geen overeenkomende instellingen gevonden",
-  "speechStartHint": "Selecteer de tekst die je wilt horen en druk op ‘Voorlezen’."
+  "speechStartHint": "Selecteer de tekst die je wilt horen en druk op ‘Voorlezen’.",
+  "decreaseValue": "Waarde verlagen",
+  "increaseValue": "Waarde verhogen",
+  "widgetPosition": "Widgetpositie",
+  "positionBottomLeft": "Onder links",
+  "positionBottomRight": "Onder rechts",
+  "positionTopLeft": "Boven links",
+  "positionTopRight": "Boven rechts"
 }

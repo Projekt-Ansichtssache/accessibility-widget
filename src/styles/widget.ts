@@ -243,8 +243,8 @@ export function widgetCSS(): string {
         color: #9b1c1c;
       }
       .icon-btn {
-        width: 34px;
-        height: 34px;
+        width: 44px;
+        height: 44px;
         border: none;
         background: transparent;
         border-radius: 8px;
@@ -357,6 +357,7 @@ export function widgetCSS(): string {
       }
       .tab {
         flex: 1;
+        min-height: 44px;
         padding: 8px 6px;
         border: none;
         background: transparent;
@@ -366,6 +367,9 @@ export function widgetCSS(): string {
         color: #555;
         cursor: pointer;
         transition: background 0.15s, color 0.15s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .tab:hover {
         color: #1a1a2e;
@@ -473,6 +477,7 @@ export function widgetCSS(): string {
         gap: 6px;
       }
       .contrast-btn {
+        min-height: 44px;
         padding: 8px 4px;
         border: 2px solid #e8e8e8;
         background: #fafbfc;
@@ -482,6 +487,9 @@ export function widgetCSS(): string {
         cursor: pointer;
         transition: border-color 0.15s, background 0.15s;
         color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .contrast-btn:hover {
         border-color: #005fcc;
@@ -503,8 +511,8 @@ export function widgetCSS(): string {
         gap: 8px;
       }
       .stepper-btn {
-        width: 38px;
-        height: 38px;
+        width: 44px;
+        height: 44px;
         border: 2px solid #ddd;
         background: #fafbfc;
         border-radius: 8px;
@@ -527,15 +535,49 @@ export function widgetCSS(): string {
       }
       .stepper-btn.reset {
         margin-left: auto;
+        width: 44px;
+        height: 44px;
         font-size: 16px;
         color: #888;
         border-color: transparent;
         background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .stepper-btn.reset:hover {
         color: #d33;
         border-color: transparent;
         background: #fff0f0;
+      }
+      .range-stepper-btn {
+        width: 44px;
+        height: 44px;
+        border: 2px solid #ddd;
+        background: #fafbfc;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        transition: border-color 0.15s, background 0.15s;
+      }
+      .range-stepper-btn:hover {
+        border-color: #005fcc;
+        background: #f0f7ff;
+      }
+      .range-stepper-btn:focus-visible {
+        outline: 3px solid #ff6600;
+        outline-offset: 2px;
+      }
+      .range-stepper-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        border-color: #ddd;
+        background: #f0f0f0;
       }
       .stepper-value {
         min-width: 60px;
@@ -552,6 +594,7 @@ export function widgetCSS(): string {
       }
       .align-btn {
         flex: 1;
+        min-height: 44px;
         padding: 8px 6px;
         border: 2px solid #e8e8e8;
         background: #fafbfc;
@@ -561,6 +604,9 @@ export function widgetCSS(): string {
         cursor: pointer;
         transition: border-color 0.15s, background 0.15s;
         color: #333;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .align-btn:hover {
         border-color: #005fcc;
@@ -602,14 +648,17 @@ export function widgetCSS(): string {
       }
       .toggle {
         width: 48px;
-        height: 26px;
+        height: 44px;
         border: none;
-        border-radius: 13px;
+        border-radius: 22px;
         background: #ccc;
         position: relative;
         cursor: pointer;
         transition: background 0.2s;
         flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
       .toggle.on {
         background: #005fcc;
@@ -620,8 +669,8 @@ export function widgetCSS(): string {
       }
       .toggle-thumb {
         position: absolute;
-        top: 3px;
-        left: 3px;
+        top: 12px;
+        left: 4px;
         width: 20px;
         height: 20px;
         background: #fff;
@@ -631,7 +680,7 @@ export function widgetCSS(): string {
         pointer-events: none;
       }
       .toggle.on .toggle-thumb {
-        transform: translateX(22px);
+        transform: translateX(20px);
       }
 
       .range-row,
@@ -661,7 +710,7 @@ export function widgetCSS(): string {
       }
       .select-row select,
       .timer-settings input {
-        min-height: 42px;
+        min-height: 44px;
         max-width: 62%;
         padding: 6px 8px;
         border: 1px solid #767676;
@@ -794,7 +843,7 @@ export function widgetCSS(): string {
         font-size: 14px;
       }
       .calm-notice button {
-        min-height: 40px;
+        min-height: 44px;
         border: 0;
         background: transparent;
         color: #004b9b;

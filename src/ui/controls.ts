@@ -7,7 +7,7 @@ import {
 } from "../core/state";
 import { isLocaleCode } from "../i18n";
 import { PROFILE_PRESETS } from "../presets/accessibility";
-import type { Language, ProfileId, WidgetContext } from "../types";
+import type { Language, ProfileId, WidgetContext, WidgetState } from "../types";
 
 export interface ControlsHooks {
   applyChange(): void;
@@ -334,6 +334,31 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           setSetting(key, Math.max(current - limits.step, limits.min));
         else return;
 
+        hooks.applyChange();
+      });
+    });
+
+  shadow
+    .querySelectorAll<HTMLButtonElement>(".range-stepper-btn")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const [rawKey, action] = (button.dataset.action ?? "").split("-");
+        if (!rawKey || !action) return;
+        const input = shadow.querySelector<HTMLInputElement>(
+          `input.range-control[data-setting="${rawKey}"]`,
+        );
+        if (!input) return;
+        const min = Number(input.min) || 0;
+        const max = Number(input.max) || 100;
+        const step = Number(input.step) || 1;
+        const current = Number(getState()[rawKey as keyof WidgetState]) || 0;
+        if (action === "up") {
+          setValidatedSetting(rawKey, Math.min(max, current + step));
+        } else if (action === "down") {
+          setValidatedSetting(rawKey, Math.max(min, current - step));
+        } else {
+          return;
+        }
         hooks.applyChange();
       });
     });

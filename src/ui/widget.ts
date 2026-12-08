@@ -223,6 +223,30 @@ export function createWidget(
                 : `${String(getState()[key])}%`;
           });
       });
+    shadow
+      .querySelectorAll<HTMLInputElement>("input.range-control")
+      .forEach((input) => {
+        const key = input.dataset.setting;
+        if (!key) return;
+        const current =
+          Number(getState()[key as keyof ReturnType<typeof getState>]) || 0;
+        const min = Number(input.min) || 0;
+        const max = Number(input.max) || 100;
+        shadow
+          .querySelectorAll<HTMLButtonElement>(
+            `.range-stepper-btn[data-action="${key}-down"]`,
+          )
+          .forEach((button) => {
+            button.disabled = current <= min;
+          });
+        shadow
+          .querySelectorAll<HTMLButtonElement>(
+            `.range-stepper-btn[data-action="${key}-up"]`,
+          )
+          .forEach((button) => {
+            button.disabled = current >= max;
+          });
+      });
 
     readingTime.sync();
     pomodoro.sync();
@@ -353,7 +377,12 @@ export function createWidget(
     closePanel,
   );
   document.addEventListener("click", (event) => {
-    if (panelOpen && !event.composedPath().includes(wrapper)) closePanel();
+    if (
+      panelOpen &&
+      getState().closeOnOutsideClick &&
+      !event.composedPath().includes(wrapper)
+    )
+      closePanel();
   });
   shadow.addEventListener("keydown", (event: Event) => {
     if (event instanceof KeyboardEvent && event.key === "Escape" && panelOpen)

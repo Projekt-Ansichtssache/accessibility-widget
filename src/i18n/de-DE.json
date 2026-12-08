@@ -183,5 +183,12 @@
   "readingTimeApprox": "ca. {minutes} Min.",
   "searchSettings": "Einstellungen suchen",
   "noSettingsFound": "Keine passenden Einstellungen gefunden",
-  "speechStartHint": "Markiere die gewünschte Textstelle, um sie vorzulesen."
+  "speechStartHint": "Markiere die gewünschte Textstelle, um sie vorzulesen.",
+  "decreaseValue": "Wert verringern",
+  "increaseValue": "Wert erhöhen",
+  "widgetPosition": "Widget-Position",
+  "positionBottomLeft": "Unten links",
+  "positionBottomRight": "Unten rechts",
+  "positionTopLeft": "Oben links",
+  "positionTopRight": "Oben rechts"
 }

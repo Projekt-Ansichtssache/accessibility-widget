@@ -183,5 +183,12 @@
   "readingTimeApprox": "aprox. {minutes} min",
   "searchSettings": "Buscar ajustes",
   "noSettingsFound": "No se encontraron ajustes",
-  "speechStartHint": "Selecciona el texto que quieres escuchar y pulsa «Leer en voz alta»."
+  "speechStartHint": "Selecciona el texto que quieres escuchar y pulsa «Leer en voz alta».",
+  "decreaseValue": "Disminuir valor",
+  "increaseValue": "Aumentar valor",
+  "widgetPosition": "Posición del widget",
+  "positionBottomLeft": "Abajo a la izquierda",
+  "positionBottomRight": "Abajo a la derecha",
+  "positionTopLeft": "Arriba a la izquierda",
+  "positionTopRight": "Arriba a la derecha"
 }

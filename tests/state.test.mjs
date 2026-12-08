@@ -214,3 +214,106 @@ test("keyboardNavigation defaults for legacy data and persists explicit values",
   loadState();
   assert.equal(getState().keyboardNavigation, false);
 });
+
+test("widgetPosition defaults for legacy data and persists explicit values", () => {
+  storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+  resetState();
+  loadState();
+  assert.equal(getState().widgetPosition, "bottom-left");
+
+  assert.equal(
+    normalizeState({ widgetPosition: "top-right" }).widgetPosition,
+    "top-right",
+  );
+  assert.equal(
+    normalizeState({ widgetPosition: "invalid" }).widgetPosition,
+    "bottom-left",
+  );
+
+  setSetting("widgetPosition", "bottom-right");
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().widgetPosition, "bottom-right");
+});
+
+test("motor boolean fields default false and persist explicit values", () => {
+  for (const key of [
+    "largeCursor",
+    "strongFocusRing",
+    "targetSpacing",
+    "doubleClickProtection",
+    "dwellClick",
+    "closeOnOutsideClick",
+  ]) {
+    storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+    resetState();
+    loadState();
+    assert.equal(getState()[key], key === "closeOnOutsideClick");
+
+    assert.equal(normalizeState({ [key]: true })[key], true);
+    assert.equal(normalizeState({ [key]: false })[key], false);
+
+    setSetting(key, true);
+    saveState();
+    resetState();
+    loadState();
+    assert.equal(getState()[key], true);
+
+    setSetting(key, false);
+    saveState();
+    resetState();
+    loadState();
+    assert.equal(getState()[key], false);
+  }
+});
+
+test("dwellTime defaults to 1200 and clamps to valid range", () => {
+  storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
+  resetState();
+  loadState();
+  assert.equal(getState().dwellTime, 1200);
+
+  assert.equal(normalizeState({ dwellTime: 500 }).dwellTime, 500);
+  assert.equal(normalizeState({ dwellTime: 3000 }).dwellTime, 3000);
+  assert.equal(normalizeState({ dwellTime: 100 }).dwellTime, 500);
+  assert.equal(normalizeState({ dwellTime: 9999 }).dwellTime, 3000);
+  assert.equal(normalizeState({ dwellTime: "abc" }).dwellTime, 1200);
+
+  setSetting("dwellTime", 2000);
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().dwellTime, 2000);
+});
+
+test("motor preset applies motor-specific values when assigned", () => {
+  // Presets are applied by controls.ts via Object.assign(state, preset)
+  // after resetting previous profile keys. Simulate that here.
+  const state = { ...normalizeState({ profile: null }) };
+  Object.assign(state, PROFILE_PRESETS.motor);
+  assert.equal(state.strongFocusRing, true);
+  assert.equal(state.targetSpacing, true);
+  assert.equal(state.reduceDistractions, true);
+  assert.equal(state.closeOnOutsideClick, false);
+  assert.equal(state.lineHeight, 130);
+  assert.equal(state.profile, null); // preset does not set profile
+
+  // Deactivating motor resets preset keys to defaults (same as controls.ts)
+  const motorDefaults = {
+    strongFocusRing: false,
+    targetSpacing: false,
+    reduceDistractions: false,
+    closeOnOutsideClick: true,
+    lineHeight: 100,
+  };
+  const deactivated = { ...state };
+  const keys = Object.keys(PROFILE_PRESETS.motor);
+  keys.forEach((key) => {
+    Object.assign(deactivated, { [key]: motorDefaults[key] });
+  });
+  assert.equal(deactivated.strongFocusRing, false);
+  assert.equal(deactivated.targetSpacing, false);
+  assert.equal(deactivated.closeOnOutsideClick, true);
+  assert.equal(deactivated.lineHeight, 100);
+});

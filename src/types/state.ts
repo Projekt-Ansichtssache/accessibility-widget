@@ -13,6 +13,8 @@ export type ReadingFont = "system" | "atkinson" | "lexend" | "opendyslexic";
 export type ColorTheme =
   "normal" | "soft" | "sepia" | "dark" | "cream" | "lightblue";
 export type RulerMovement = "snap" | "pointer";
+export type WidgetPosition =
+  "bottom-left" | "bottom-right" | "top-left" | "top-right";
 
 /** Persisted widget preferences. Keys intentionally match the legacy storage format. */
 export interface WidgetState {
@@ -57,6 +59,15 @@ export interface WidgetState {
   reducedSaturation: boolean;
   calmNotifications: boolean;
   rulerHeight: number;
+  // Motor accessibility additions
+  widgetPosition: WidgetPosition;
+  closeOnOutsideClick: boolean;
+  largeCursor: boolean;
+  strongFocusRing: boolean;
+  targetSpacing: boolean;
+  doubleClickProtection: boolean;
+  dwellClick: boolean;
+  dwellTime: number;
 }
 
 export type NumericStateKey = {

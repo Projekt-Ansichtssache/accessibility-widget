@@ -183,5 +183,12 @@
   "readingTimeApprox": "approx. {minutes} min",
   "searchSettings": "Search settings",
   "noSettingsFound": "No matching settings found",
-  "speechStartHint": "Select the text you want read aloud, then press Read aloud."
+  "speechStartHint": "Select the text you want read aloud, then press Read aloud.",
+  "decreaseValue": "Decrease value",
+  "increaseValue": "Increase value",
+  "widgetPosition": "Widget position",
+  "positionBottomLeft": "Bottom left",
+  "positionBottomRight": "Bottom right",
+  "positionTopLeft": "Top left",
+  "positionTopRight": "Top right"
 }

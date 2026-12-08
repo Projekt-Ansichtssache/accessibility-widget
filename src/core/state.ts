@@ -171,6 +171,31 @@ export function normalizeState(raw: unknown): WidgetState {
       DEFAULTS.calmNotifications,
     ),
     rulerHeight: numberValue(source.rulerHeight, DEFAULTS.rulerHeight),
+    // Motor accessibility additions
+    widgetPosition: oneOf(
+      source.widgetPosition,
+      ["bottom-left", "bottom-right", "top-left", "top-right"],
+      DEFAULTS.widgetPosition,
+    ),
+    closeOnOutsideClick: booleanValue(
+      source.closeOnOutsideClick,
+      DEFAULTS.closeOnOutsideClick,
+    ),
+    largeCursor: booleanValue(source.largeCursor, DEFAULTS.largeCursor),
+    strongFocusRing: booleanValue(
+      source.strongFocusRing,
+      DEFAULTS.strongFocusRing,
+    ),
+    targetSpacing: booleanValue(source.targetSpacing, DEFAULTS.targetSpacing),
+    doubleClickProtection: booleanValue(
+      source.doubleClickProtection,
+      DEFAULTS.doubleClickProtection,
+    ),
+    dwellClick: booleanValue(source.dwellClick, DEFAULTS.dwellClick),
+    dwellTime: Math.min(
+      3000,
+      Math.max(500, numberValue(source.dwellTime, DEFAULTS.dwellTime)),
+    ),
   };
 }
 

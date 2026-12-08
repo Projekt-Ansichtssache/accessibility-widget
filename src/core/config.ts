@@ -48,6 +48,15 @@ export const DEFAULTS: Defaults = {
   reducedSaturation: false,
   calmNotifications: true,
   rulerHeight: 100,
+  // Motor accessibility additions
+  widgetPosition: "bottom-left",
+  closeOnOutsideClick: true,
+  largeCursor: false,
+  strongFocusRing: false,
+  targetSpacing: false,
+  doubleClickProtection: false,
+  dwellClick: false,
+  dwellTime: 1200,
 };
 
 export const STEPPERS: StepperSettings = {

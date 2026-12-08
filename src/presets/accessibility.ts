@@ -60,6 +60,13 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     reduceDistractions: true,
     calmNotifications: true,
   },
+  motor: {
+    strongFocusRing: true,
+    targetSpacing: true,
+    reduceDistractions: true,
+    closeOnOutsideClick: false,
+    lineHeight: 130,
+  },
 };
 
 /** Superseded dyslexia values still recognized when restoring older saved settings. */

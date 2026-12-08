@@ -183,5 +183,12 @@
   "readingTimeApprox": "env. {minutes} min",
   "searchSettings": "Rechercher dans les paramètres",
   "noSettingsFound": "Aucun paramètre correspondant",
-  "speechStartHint": "Sélectionnez le texte à lire, puis appuyez sur « Lire à voix haute »."
+  "speechStartHint": "Sélectionnez le texte à lire, puis appuyez sur « Lire à voix haute ».",
+  "decreaseValue": "Diminuer la valeur",
+  "increaseValue": "Augmenter la valeur",
+  "widgetPosition": "Position du widget",
+  "positionBottomLeft": "En bas à gauche",
+  "positionBottomRight": "En bas à droite",
+  "positionTopLeft": "En haut à gauche",
+  "positionTopRight": "En haut à droite"
 }
