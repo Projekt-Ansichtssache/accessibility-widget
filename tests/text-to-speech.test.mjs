@@ -78,12 +78,14 @@ function runSpeech({
     startOffset: selectionStart,
   };
   let spokenUtterance = null;
-  const voiceList = (voices ?? [
-    { name: "System English", voiceURI: "en", lang: "en-US" },
-    { name: "System French", voiceURI: "fr", lang: "fr-CA" },
-    { name: "System Spanish", voiceURI: "es", lang: "es-MX" },
-    { name: "System German", voiceURI: "de", lang: "de-DE" },
-  ]).map((voice) =>
+  const voiceList = (
+    voices ?? [
+      { name: "System English", voiceURI: "en", lang: "en-US" },
+      { name: "System French", voiceURI: "fr", lang: "fr-CA" },
+      { name: "System Spanish", voiceURI: "es", lang: "es-MX" },
+      { name: "System German", voiceURI: "de", lang: "de-DE" },
+    ]
+  ).map((voice) =>
     typeof voice === "string"
       ? {
           name: voice,

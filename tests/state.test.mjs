@@ -190,7 +190,10 @@ test("largeTargets defaults for legacy data and persists explicit values", () =>
 test("speech voice defaults to automatic and persists a selected local voice", () => {
   assert.equal(normalizeState({}).speechVoice, "auto");
   assert.equal(normalizeState({ speechVoice: 12 }).speechVoice, "auto");
-  assert.equal(normalizeState({ speechVoice: "system-voice-uri" }).speechVoice, "system-voice-uri");
+  assert.equal(
+    normalizeState({ speechVoice: "system-voice-uri" }).speechVoice,
+    "system-voice-uri",
+  );
 
   setSetting("speechVoice", "system-voice-uri");
   saveState();
