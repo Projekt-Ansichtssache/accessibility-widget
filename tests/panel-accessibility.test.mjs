@@ -171,6 +171,18 @@ test("simple view markup contains the requested core controls", () => {
   assert.match(markup, /data-speech="play"/);
   assert.match(markup, /id="speech-voice"[^>]*data-setting="speechVoice"/);
   assert.equal((markup.match(/id="speech-status"/g) ?? []).length, 1);
+  assert.ok(
+    markup.indexOf('id="simple-view-options"') <
+      markup.indexOf('id="reset-all"'),
+    "reset everything should follow the simple-view controls",
+  );
+});
+
+test("simple view displays reset everything", () => {
+  assert.doesNotMatch(
+    widgetCSS(),
+    /#a11y-panel\[data-simple-view="true"\]:not\(\.searching\)\s+#reset-all/,
+  );
 });
 
 test("range rows keep decrement and increment controls beside the slider", () => {
@@ -253,6 +265,29 @@ test("widget position synchronizes host, wrapper, and panel edges", () => {
   assert.equal(elements[2].style.top, "70px");
   assert.equal(elements[2].style.right, "0");
   assert.equal(elements[2].style.bottom, "");
+});
+
+test("custom widget positions stay inside the viewport and align the panel", () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { innerWidth: 1024, innerHeight: 768 };
+  const elements = ["host", "wrapper", "panel"].map(() => ({
+    style: {},
+    getBoundingClientRect() {
+      return { left: 0, top: 0, width: 56, height: 56 };
+    },
+  }));
+
+  try {
+    syncWidgetPosition(...elements, "bottom-left", 1, 1);
+    assert.equal(elements[0].style.left, "968px");
+    assert.equal(elements[0].style.top, "712px");
+    assert.equal(elements[1].style.right, "");
+    assert.equal(elements[2].style.bottom, "70px");
+    assert.equal(elements[2].style.right, "0");
+  } finally {
+    if (originalWindow) globalThis.window = originalWindow;
+    else delete globalThis.window;
+  }
 });
 
 test("view mode synchronization updates the panel and selected option", () => {

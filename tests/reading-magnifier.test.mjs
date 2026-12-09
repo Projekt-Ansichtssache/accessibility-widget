@@ -26,12 +26,18 @@ test("magnifier copies text styles without scanning every computed CSS property"
   const clone = {
     style,
     children: [],
+    textContent: "Original text",
     setAttribute() {},
   };
   const source = {
     children: [],
+    textContent: "Original text",
     cloneNode() {
-      return clone;
+      return {
+        ...clone,
+        textContent: this.textContent,
+        style: { ...style, setProperty: style.setProperty },
+      };
     },
     getBoundingClientRect() {
       return { left: 0, top: 0, width: 100, height: 24 };
@@ -45,9 +51,18 @@ test("magnifier copies text styles without scanning every computed CSS property"
   const container = {
     classList: { add() {}, remove() {}, toggle() {} },
     style: {},
+    getBoundingClientRect() {
+      return { width: 300, height: 160 };
+    },
+    setAttribute() {},
   };
   const viewport = { clientWidth: 300, clientHeight: 140 };
-  const content = { replaceChildren() {} };
+  const content = {
+    children: [],
+    replaceChildren(...children) {
+      this.children = children;
+    },
+  };
   const originalDocument = globalThis.document;
   const originalWindow = globalThis.window;
   const originalGetComputedStyle = globalThis.getComputedStyle;
@@ -91,6 +106,16 @@ test("magnifier copies text styles without scanning every computed CSS property"
     assert.ok(readProperties.includes("color"));
     assert.ok(readProperties.length < 30);
     assert.ok(!readProperties.includes("filter"));
+    assert.equal(content.children.length, 1);
+    assert.equal(container.style.left, "40px");
+    assert.equal(container.style.top, "30px");
+
+    source.textContent = "Updated text";
+    magnifier.update(990, 760);
+    assert.equal(content.children.length, 1);
+    assert.equal(content.children[0].textContent, "Updated text");
+    assert.equal(container.style.left, "670px");
+    assert.equal(container.style.top, "580px");
   } finally {
     globalThis.document = originalDocument;
     globalThis.window = originalWindow;

@@ -175,6 +175,7 @@ export function widgetCSS(): string {
       .trigger-btn {
         width: 56px;
         height: 56px;
+        touch-action: none;
         border-radius: 50%;
         border: none;
         background: #005fcc;
@@ -185,6 +186,13 @@ export function widgetCSS(): string {
         cursor: pointer;
         box-shadow: 0 4px 14px rgba(0,0,0,0.25);
         transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      }
+      .trigger-btn {
+        cursor: grab;
+      }
+      .trigger-btn.dragging {
+        cursor: grabbing;
+        transition: none;
       }
       .trigger-btn:hover {
         background: #004ba3;
@@ -422,8 +430,7 @@ export function widgetCSS(): string {
       #a11y-panel[data-simple-view="true"]:not(.searching) .widget-theme-row,
       #a11y-panel[data-simple-view="true"]:not(.searching) .tabs,
       #a11y-panel[data-simple-view="true"]:not(.searching) #tab-display,
-      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-reading,
-      #a11y-panel[data-simple-view="true"]:not(.searching) #reset-all {
+      #a11y-panel[data-simple-view="true"]:not(.searching) #tab-reading {
         display: none !important;
       }
       #a11y-panel[data-simple-view="true"]:not(.searching) #simple-profile-options {

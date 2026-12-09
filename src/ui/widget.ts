@@ -55,9 +55,38 @@ export function syncWidgetPosition(
   wrapper: HTMLElement,
   panel: HTMLElement,
   position: WidgetPosition,
+  x: number | null = null,
+  y: number | null = null,
 ): void {
-  const atTop = position.startsWith("top");
-  const atRight = position.endsWith("right");
+  let atTop = position.startsWith("top");
+  let atRight = position.endsWith("right");
+
+  if (x !== null && y !== null) {
+    const bounds = wrapper.getBoundingClientRect();
+    const left = Math.round(
+      Math.min(1, Math.max(0, x)) *
+        Math.max(0, window.innerWidth - bounds.width),
+    );
+    const top = Math.round(
+      Math.min(1, Math.max(0, y)) *
+        Math.max(0, window.innerHeight - bounds.height),
+    );
+    atTop = top + bounds.height / 2 >= window.innerHeight / 2;
+    atRight = left + bounds.width / 2 >= window.innerWidth / 2;
+
+    for (const element of [host, wrapper]) {
+      element.style.top = `${top}px`;
+      element.style.bottom = "";
+      element.style.left = `${left}px`;
+      element.style.right = "";
+    }
+
+    panel.style.top = atTop ? "" : "70px";
+    panel.style.bottom = atTop ? "70px" : "";
+    panel.style.left = atRight ? "" : "0";
+    panel.style.right = atRight ? "0" : "";
+    return;
+  }
 
   for (const element of [host, wrapper]) {
     element.style.top = atTop ? "20px" : "";
@@ -230,7 +259,14 @@ export function createWidget(
 
   function syncUI(): void {
     theme.update();
-    syncWidgetPosition(host, wrapper, panel, getState().widgetPosition);
+    syncWidgetPosition(
+      host,
+      wrapper,
+      panel,
+      getState().widgetPosition,
+      getState().widgetPositionX,
+      getState().widgetPositionY,
+    );
     host.toggleAttribute("data-large-cursor", getState().largeCursor);
     host.toggleAttribute("data-strong-focus-ring", getState().strongFocusRing);
     host.toggleAttribute("data-target-spacing", getState().targetSpacing);
@@ -438,9 +474,93 @@ export function createWidget(
     trigger.focus();
   }
 
-  trigger.addEventListener("click", () =>
-    panelOpen ? closePanel() : openPanel(),
-  );
+  let dragPointerId: number | null = null;
+  let dragStart: { x: number; y: number; left: number; top: number } | null =
+    null;
+  let dragged = false;
+  let suppressTriggerClick = false;
+
+  trigger.addEventListener("pointerdown", (event) => {
+    if (
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    )
+      return;
+    const bounds = wrapper.getBoundingClientRect();
+    dragPointerId = event.pointerId;
+    dragStart = {
+      x: event.clientX,
+      y: event.clientY,
+      left: bounds.left,
+      top: bounds.top,
+    };
+    dragged = false;
+  });
+
+  document.addEventListener("pointermove", (event) => {
+    if (event.pointerId !== dragPointerId || !dragStart) return;
+    const deltaX = event.clientX - dragStart.x;
+    const deltaY = event.clientY - dragStart.y;
+    if (!dragged && Math.hypot(deltaX, deltaY) < 6) return;
+
+    dragged = true;
+    trigger.classList.add("dragging");
+    const bounds = wrapper.getBoundingClientRect();
+    const maxLeft = Math.max(0, window.innerWidth - bounds.width);
+    const maxTop = Math.max(0, window.innerHeight - bounds.height);
+    const left = Math.min(maxLeft, Math.max(0, dragStart.left + deltaX));
+    const top = Math.min(maxTop, Math.max(0, dragStart.top + deltaY));
+    syncWidgetPosition(
+      host,
+      wrapper,
+      panel,
+      getState().widgetPosition,
+      maxLeft ? left / maxLeft : 0,
+      maxTop ? top / maxTop : 0,
+    );
+  });
+
+  function finishWidgetDrag(event: PointerEvent): void {
+    if (event.pointerId !== dragPointerId) return;
+    dragPointerId = null;
+    trigger.classList.remove("dragging");
+
+    if (dragged) {
+      const bounds = wrapper.getBoundingClientRect();
+      const maxLeft = Math.max(0, window.innerWidth - bounds.width);
+      const maxTop = Math.max(0, window.innerHeight - bounds.height);
+      setSetting(
+        "widgetPositionX",
+        maxLeft ? Math.min(1, Math.max(0, bounds.left / maxLeft)) : 0,
+      );
+      setSetting(
+        "widgetPositionY",
+        maxTop ? Math.min(1, Math.max(0, bounds.top / maxTop)) : 0,
+      );
+      ctx.save();
+      suppressTriggerClick = event.type === "pointerup";
+      if (suppressTriggerClick) {
+        window.setTimeout(() => {
+          suppressTriggerClick = false;
+        }, 0);
+      }
+    }
+
+    dragStart = null;
+    dragged = false;
+  }
+
+  document.addEventListener("pointerup", finishWidgetDrag);
+  document.addEventListener("pointercancel", finishWidgetDrag);
+
+  trigger.addEventListener("click", () => {
+    if (suppressTriggerClick) {
+      suppressTriggerClick = false;
+      return;
+    }
+    if (panelOpen) closePanel();
+    else openPanel();
+  });
   get<HTMLButtonElement>(shadow, "#a11y-close").addEventListener(
     "click",
     closePanel,
@@ -477,6 +597,7 @@ export function createWidget(
   });
 
   let pointerFrame = 0;
+  let lastPointer: { x: number; y: number } | null = null;
   let pendingPointer: {
     x: number;
     y: number;
@@ -484,6 +605,7 @@ export function createWidget(
   } | null = null;
 
   function handlePointerPosition(event: PointerEvent): void {
+    lastPointer = { x: event.clientX, y: event.clientY };
     pendingPointer = {
       x: event.clientX,
       y: event.clientY,
@@ -571,14 +693,22 @@ export function createWidget(
     () => {
       progress.update();
       ruler.update();
-      magnifier.sync();
+      if (lastPointer && getState().readingMagnifier) {
+        magnifier.update(lastPointer.x, lastPointer.y);
+      } else {
+        magnifier.sync();
+      }
     },
     { passive: true },
   );
   window.addEventListener("resize", () => {
     progress.update();
     ruler.update();
-    magnifier.sync();
+    if (lastPointer && getState().readingMagnifier) {
+      magnifier.update(lastPointer.x, lastPointer.y);
+    } else {
+      magnifier.sync();
+    }
   });
 
   onMotionPreferenceChange(() => {

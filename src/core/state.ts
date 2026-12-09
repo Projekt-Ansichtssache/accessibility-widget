@@ -50,6 +50,12 @@ function booleanValue(value: unknown, fallback: boolean): boolean {
   return typeof value === "boolean" ? value : fallback;
 }
 
+function nullablePosition(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.min(1, Math.max(0, value))
+    : null;
+}
+
 /** Convert untrusted stored JSON into a fully typed state without blind assertions. */
 export function normalizeState(raw: unknown): WidgetState {
   const source: Record<string, unknown> =
@@ -181,6 +187,8 @@ export function normalizeState(raw: unknown): WidgetState {
       ["bottom-left", "bottom-right", "top-left", "top-right"],
       DEFAULTS.widgetPosition,
     ),
+    widgetPositionX: nullablePosition(source.widgetPositionX),
+    widgetPositionY: nullablePosition(source.widgetPositionY),
     closeOnOutsideClick: booleanValue(
       source.closeOnOutsideClick,
       DEFAULTS.closeOnOutsideClick,

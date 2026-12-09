@@ -253,6 +253,21 @@ test("widgetPosition defaults for legacy data and persists explicit values", () 
   assert.equal(getState().widgetPosition, "bottom-right");
 });
 
+test("dragged widget coordinates are clamped and default to automatic placement", () => {
+  assert.equal(normalizeState({}).widgetPositionX, null);
+  assert.equal(normalizeState({}).widgetPositionY, null);
+  assert.equal(
+    normalizeState({ widgetPositionX: -0.5, widgetPositionY: 1.5 })
+      .widgetPositionX,
+    0,
+  );
+  assert.equal(
+    normalizeState({ widgetPositionX: -0.5, widgetPositionY: 1.5 })
+      .widgetPositionY,
+    1,
+  );
+});
+
 test("motor boolean fields default false and persist explicit values", () => {
   for (const key of [
     "largeCursor",

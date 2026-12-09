@@ -397,6 +397,11 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           setValidatedSetting(key, input.value);
         }
 
+        if (key === "widgetPosition") {
+          setSetting("widgetPositionX", null);
+          setSetting("widgetPositionY", null);
+        }
+
         if (
           key === "pomodoroMinutes" ||
           key === "pomodoroSeconds" ||

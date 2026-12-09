@@ -51,6 +51,8 @@ export const DEFAULTS: Defaults = {
   rulerHeight: 100,
   // Motor accessibility additions
   widgetPosition: "bottom-left",
+  widgetPositionX: null,
+  widgetPositionY: null,
   closeOnOutsideClick: true,
   largeCursor: false,
   strongFocusRing: false,

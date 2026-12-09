@@ -62,6 +62,8 @@ export interface WidgetState {
   rulerHeight: number;
   // Motor accessibility additions
   widgetPosition: WidgetPosition;
+  widgetPositionX: number | null;
+  widgetPositionY: number | null;
   closeOnOutsideClick: boolean;
   largeCursor: boolean;
   strongFocusRing: boolean;

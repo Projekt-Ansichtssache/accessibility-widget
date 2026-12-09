@@ -128,7 +128,7 @@ test("cognitive profile rules exclude the widget root", () => {
   );
   assert.match(cognitiveRules, /font-family: .* !important;/);
   assert.match(cognitiveRules, /line-height: .* !important;/);
-  assert.match(cognitiveRules, /letter-spacing: .* !important;/);
+  assert.doesNotMatch(cognitiveRules, /letter-spacing:/);
   assert.doesNotMatch(
     cognitiveRules,
     /body\.a11y-profile-kognitiv\s+#a11y-widget-root/,

@@ -6,7 +6,6 @@ const EXCLUDE = ":not(#a11y-widget-root)";
 export function buildGlobalCSS(state: WidgetState, t: Translator): string {
   const txtScale = state.textSize / 100;
   const lh = state.lineHeight / 100;
-  const ls = state.letterSpacing / 100;
   const wordSpacing = (state.wordSpacing / 100 - 1) * 0.25;
   const fontFamilies: Record<string, string> = {
     system: "Arial, Helvetica, sans-serif",
@@ -35,7 +34,6 @@ html.a11y-active {
 }
 html.a11y-active {
   line-height: ${lh} !important;
-  letter-spacing: ${(ls - 1) * 0.2}em !important;
 }
 
 body:is(
@@ -88,7 +86,6 @@ html.a11y-page-filter body > :not(#a11y-widget-root) {
 body.a11y-profile-dyslexie${EXCLUDE},
 body.a11y-profile-dyslexie ${EXCLUDE} {
   font-family: ${readingFontFamily} !important;
-  letter-spacing: ${(ls - 1) * 0.2}em !important;
   word-spacing: ${wordSpacing}em !important;
   line-height: ${lh} !important;
   text-align: left !important;
@@ -104,7 +101,6 @@ body.a11y-profile-kognitiv${EXCLUDE},
 body.a11y-profile-kognitiv${EXCLUDE} *:not(#a11y-widget-root) {
   font-family: ${readingFontFamily} !important;
   line-height: ${lh} !important;
-  letter-spacing: ${(ls - 1) * 0.2}em !important;
 }
 body.a11y-profile-kognitiv ${EXCLUDE} img {
   max-width: 100%;

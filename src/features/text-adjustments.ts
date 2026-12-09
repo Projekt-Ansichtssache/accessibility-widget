@@ -160,10 +160,10 @@ export function createGlobalStyles(
       } else {
         const spacing =
           original.letterSpacing +
-          (state.letterSpacing / 100 - 1) * 0.2 * original.fontSize;
+          (state.letterSpacing / 100 - 1) * 0.5 * original.fontSize;
         element.style.setProperty(
           "letter-spacing",
-          `${spacing}px`,
+          `${Number(spacing.toFixed(2))}px`,
           "important",
         );
       }

@@ -34,11 +34,17 @@ export function createReadingMagnifier(
 ) {
   let source: Element | null = null;
   let clone: HTMLElement | null = null;
+  let sourceText = "";
+  let sourceWidth = 0;
+  let sourceHeight = 0;
 
   function clear(): void {
     container.classList.remove("visible");
     source = null;
     clone = null;
+    sourceText = "";
+    sourceWidth = 0;
+    sourceHeight = 0;
     content.replaceChildren();
   }
 
@@ -73,9 +79,18 @@ export function createReadingMagnifier(
 
     const nextSource = target.closest(MAGNIFIER_SOURCE_SELECTOR) || target;
     const bounds = nextSource.getBoundingClientRect();
-    if (!bounds.width || !bounds.height) return;
+    if (!bounds.width || !bounds.height) {
+      clear();
+      return;
+    }
 
-    if (nextSource !== source) {
+    const text = nextSource.textContent ?? "";
+    if (
+      nextSource !== source ||
+      text !== sourceText ||
+      bounds.width !== sourceWidth ||
+      bounds.height !== sourceHeight
+    ) {
       source = nextSource;
       clone = source.cloneNode(true) as HTMLElement;
       copyComputedStyles(source, clone);
@@ -92,6 +107,9 @@ export function createReadingMagnifier(
       cloneStyle.setProperty("margin", "0", "important");
       cloneStyle.setProperty("transform-origin", "top left", "important");
       content.replaceChildren(clone);
+      sourceText = text;
+      sourceWidth = bounds.width;
+      sourceHeight = bounds.height;
     }
 
     const scale = 2;
@@ -109,19 +127,35 @@ export function createReadingMagnifier(
       "important",
     );
 
-    const lensLeft = Math.max(8, Math.min(window.innerWidth - 308, x + 24));
-    const lensTop = Math.max(8, Math.min(window.innerHeight - 168, y + 24));
+    const lensBounds = container.getBoundingClientRect();
+    const lensWidth = lensBounds.width || 300;
+    const lensHeight = lensBounds.height || 160;
+    const gap = 20;
+    const maxLeft = Math.max(8, window.innerWidth - lensWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - lensHeight - 8);
+    const preferredLeft =
+      x + gap + lensWidth <= window.innerWidth - 8
+        ? x + gap
+        : x - gap - lensWidth;
+    const preferredTop =
+      y + gap + lensHeight <= window.innerHeight - 8
+        ? y + gap
+        : y - gap - lensHeight;
+    const lensLeft = Math.max(8, Math.min(maxLeft, preferredLeft));
+    const lensTop = Math.max(8, Math.min(maxTop, preferredTop));
     container.style.left = `${lensLeft}px`;
     container.style.top = `${lensTop}px`;
     container.classList.add("visible");
   }
 
   function sync(): void {
-    container.classList.toggle(
-      "visible",
-      !!getState().readingMagnifier && !!clone,
-    );
-    container.setAttribute("aria-hidden", String(!getState().readingMagnifier));
+    if (!getState().readingMagnifier) {
+      clear();
+      container.setAttribute("aria-hidden", "true");
+      return;
+    }
+    container.classList.toggle("visible", !!clone);
+    container.setAttribute("aria-hidden", "false");
   }
 
   return { update, sync, clear };
