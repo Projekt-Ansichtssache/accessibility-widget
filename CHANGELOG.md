@@ -72,3 +72,35 @@ All notable changes to this project are documented here.
 ## Removed
 - Removed Crowdin translation references from the project. [a1ea488](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/a1ea488786873ea40e0abbaea397da7262461efa)
 <!-- ai-changelog:v1.3.0:end -->
+
+<!-- ai-changelog:v1.4.0:start -->
+## [1.4.0] - 2026-12-09
+
+## Added
+- * Added a "Simple view" option to the settings panel, which displays core controls for profiles, text size, line height, contrast, animation stopping, and reading aloud. [f7561ea](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/f7561eadd4e65c744ae2429b67a69e4f37b62c2b)
+- * Added keyboard navigation support for custom controls on web pages, providing a tab stop and activation via Enter and Spacebar for links and buttons that do not natively support keyboard interaction. [27df4d4](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/27df4d4de036020ac7064d3cf6f3170513f16b64)
+- * Added larger control sizes and spacing for motor skills accessibility. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Added options to configure widget position, close behavior, cursor size, focus ring strength, target spacing, double-click protection, and dwell click settings. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Added a WordPress plugin package with a disambiguated slug to avoid conflicts. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+-
+-## Improved
+- * Updated the WordPress plugin package name to `accessibility-widget-projekt-ansichtssache-wordpress.zip` for clarity. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+- * Enhanced the "Reduce distractions" setting to pause autoplaying videos and reduce page animations. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Improved the page outline feature to mark the current section and update the marker as the visitor scrolls. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated text-to-speech functionality to read the current paragraph when no text is selected. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated the "Motor skills" profile to include larger controls, target spacing, reduced distractions, and a setting to disable closing the widget when clicking outside. [27df4d4](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/27df4d4de036020ac7064d3cf6f3170513f16b64)
+- * Updated the "Epilepsy" profile to suppress page animations and pause autoplaying videos. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated the "Cognitive" profile to apply a reading font and adjust line height and letter spacing. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated the "Vision" profile to include a ruler for reading assistance. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated the styling for various controls, including buttons, tabs, and stepper buttons, to ensure a minimum height of 44px for better accessibility. [38825d3](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/38825d367548ba074d5eb08b13dae3ae7e6502fb)
+- * Updated the WordPress plugin build process to output the correct zip file name. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+-
+-## Fixed
+- * Fixed an issue where the WordPress plugin zip file name was not correctly disambiguated. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+-
+-## Removed
+- * No user-facing changes were removed. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+-
+-## Technical
+- * Updated the changelog for v1.3.0. [412f4c7](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/412f4c77bee6c8c95426c1d120c522258503f279)
+<!-- ai-changelog:v1.4.0:end -->
