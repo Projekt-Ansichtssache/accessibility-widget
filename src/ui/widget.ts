@@ -348,6 +348,7 @@ export function createWidget(
       host.lang = current;
       setDocumentLanguage(current);
       applyTranslations(shadow, current);
+      updateSpeechVoiceOptions();
       updateLanguageOptions(languageSelect, getState(), current, t);
       refreshDynamicText();
       ctx.save();

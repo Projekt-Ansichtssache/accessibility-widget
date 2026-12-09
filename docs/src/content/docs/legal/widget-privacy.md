@@ -24,7 +24,7 @@ Two alternative builds avoid those font-provider requests:
 
 Both alternatives use font files and license notices included with the project. They do not download fonts during the build.
 
-Speech uses browser-provided speech synthesis, and the timer sound uses Web Audio. The widget source does not send text to a remote speech service. Browser and operating-system behavior for these APIs is outside the widget's control.
+Speech uses only browser-provided voices marked as local/offline, and visitors can select an installed local voice. The widget does not use remote speech voices or send text to a speech service. If no matching local voice is available, speech does not start. The timer sound uses Web Audio. Browser and operating-system behavior for these APIs is outside the widget's control.
 
 ## Deployment considerations
 

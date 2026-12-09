@@ -285,6 +285,7 @@ test("does not use a remote voice when offline voices are unavailable", () => {
   assert.deepEqual(
     runSpeech({
       paragraph: makeElement("Current paragraph.", "en-US"),
+      selectedVoice: "online",
       voices: [
         {
           name: "Online Neural Voice",
