@@ -187,6 +187,19 @@ test("largeTargets defaults for legacy data and persists explicit values", () =>
   assert.equal(getState().largeTargets, false);
 });
 
+test("speech voice defaults to automatic and persists a selected local voice", () => {
+  assert.equal(normalizeState({}).speechVoice, "auto");
+  assert.equal(normalizeState({ speechVoice: 12 }).speechVoice, "auto");
+  assert.equal(normalizeState({ speechVoice: "system-voice-uri" }).speechVoice, "system-voice-uri");
+
+  setSetting("speechVoice", "system-voice-uri");
+  saveState();
+  resetState();
+  loadState();
+  assert.equal(getState().speechVoice, "system-voice-uri");
+  resetState();
+});
+
 test("keyboardNavigation defaults for legacy data and persists explicit values", () => {
   storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
   resetState();

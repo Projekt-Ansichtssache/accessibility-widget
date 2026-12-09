@@ -14,8 +14,6 @@ export function createReadingRuler(
   getState: () => WidgetState,
 ) {
   let bandHeight = 0;
-  let lastX = 0;
-  let lastY = 0;
   let lastTop = 0;
 
   function clearBand(): void {
@@ -119,8 +117,6 @@ export function createReadingRuler(
       line.isImage || state.rulerMovement === "snap"
         ? line.top + line.height / 2
         : y;
-    lastX = x;
-    lastY = centerY;
     const top = centerY - bandHeight / 2;
     const boundedTop = Math.max(0, Math.min(viewportHeight - bandHeight, top));
     lastTop = boundedTop;
@@ -150,11 +146,21 @@ export function createReadingRuler(
 
     event.preventDefault();
     const direction = event.key === "ArrowDown" ? 1 : -1;
-    const nextY = Math.max(
+    const nextTop = Math.max(
       0,
-      Math.min(window.innerHeight - 1, lastY + direction * bandHeight),
+      Math.min(
+        window.innerHeight - bandHeight,
+        lastTop + direction * bandHeight,
+      ),
     );
-    position(lastX, nextY);
+    lastTop = nextTop;
+    ruler.style.top = `${nextTop}px`;
+    ruler.classList.toggle(
+      "visible",
+      !!state.readingRuler || !!state.focusMode,
+    );
+    if (state.focusMode) focusMode.update(nextTop, bandHeight);
+    else focusMode.clear();
   }
 
   function update(): void {

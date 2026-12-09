@@ -6,6 +6,7 @@ import {
   resetState,
   saveState,
   setSaveStatusHandler,
+  setSetting,
 } from "../core/state";
 import { createBionicReading } from "../features/bionic-reading";
 import {
@@ -15,6 +16,8 @@ import {
 import { createDynamicContent } from "../features/dynamic-content";
 import { createFocusMode } from "../features/focus-mode";
 import { createKeyboardNavigation } from "../features/keyboard-navigation";
+import { createDwellClick } from "../features/dwell-click";
+import { createClickGuard } from "../features/click-guard";
 import { createPomodoro } from "../features/pomodoro";
 import { createReadingMagnifier } from "../features/reading-magnifier";
 import { createReadingProgress } from "../features/reading-progress";
@@ -28,6 +31,7 @@ import type {
   GlobalStyleController,
   MotionController,
   WidgetContext,
+  WidgetPosition,
 } from "../types";
 import {
   buildPanelMarkup,
@@ -44,6 +48,28 @@ function get<T extends Element>(root: ParentNode, selector: string): T {
   if (!element)
     throw new Error(`Accessibility widget element missing: ${selector}`);
   return element;
+}
+
+export function syncWidgetPosition(
+  host: HTMLElement,
+  wrapper: HTMLElement,
+  panel: HTMLElement,
+  position: WidgetPosition,
+): void {
+  const atTop = position.startsWith("top");
+  const atRight = position.endsWith("right");
+
+  for (const element of [host, wrapper]) {
+    element.style.top = atTop ? "20px" : "";
+    element.style.bottom = atTop ? "" : "20px";
+    element.style.left = atRight ? "" : "20px";
+    element.style.right = atRight ? "20px" : "";
+  }
+
+  panel.style.top = atTop ? "70px" : "";
+  panel.style.bottom = atTop ? "" : "70px";
+  panel.style.left = atRight ? "" : "0";
+  panel.style.right = atRight ? "0" : "";
 }
 
 /** Creates the shadow-DOM widget and connects all feature controllers. */
@@ -157,9 +183,42 @@ export function createWidget(
     t,
     dynamic.getCurrentParagraph,
   );
+  const speechVoiceSelect = get<HTMLSelectElement>(shadow, "#speech-voice");
+
+  function updateSpeechVoiceOptions(): void {
+    const selected = getState().speechVoice;
+    const options = [
+      new Option(t("speechVoiceAutomatic"), "auto"),
+      ...speech
+        .getVoices()
+        .filter((voice) => voice.localService && voice.voiceURI)
+        .sort(
+          (a, b) =>
+            a.lang.localeCompare(b.lang) || a.name.localeCompare(b.name),
+        )
+        .map(
+          (voice) =>
+            new Option(`${voice.name} (${voice.lang})`, voice.voiceURI),
+        ),
+    ];
+    speechVoiceSelect.replaceChildren(...options);
+    speechVoiceSelect.value = options.some(
+      (option) => option.value === selected,
+    )
+      ? selected
+      : "auto";
+  }
+
+  updateSpeechVoiceOptions();
+  window.speechSynthesis?.addEventListener(
+    "voiceschanged",
+    updateSpeechVoiceOptions,
+  );
   const tabs = setupTabs(shadow);
   const theme = setupWidgetTheme(host, getState);
   const keyboardNavigation = createKeyboardNavigation();
+  const dwellClick = createDwellClick(getState);
+  const clickGuard = createClickGuard(getState);
 
   function refreshDynamicText(): void {
     pomodoro.refreshText();
@@ -171,7 +230,14 @@ export function createWidget(
 
   function syncUI(): void {
     theme.update();
+    syncWidgetPosition(host, wrapper, panel, getState().widgetPosition);
+    host.toggleAttribute("data-large-cursor", getState().largeCursor);
+    host.toggleAttribute("data-strong-focus-ring", getState().strongFocusRing);
+    host.toggleAttribute("data-target-spacing", getState().targetSpacing);
+    host.toggleAttribute("data-large-targets", getState().largeTargets);
     keyboardNavigation.setEnabled(getState().keyboardNavigation);
+    dwellClick.setEnabled(getState().dwellClick);
+    clickGuard.setEnabled(getState().doubleClickProtection);
     updateLanguageOptions(languageSelect, getState(), language(), t);
     syncViewMode(shadow, getState().simpleView);
     syncProfileButtons(shadow, getState().profile);
@@ -220,7 +286,9 @@ export function createWidget(
             output.textContent =
               key === "speechRate"
                 ? `${Number(getState()[key]).toFixed(1)}×`
-                : `${String(getState()[key])}%`;
+                : key === "dwellTime"
+                  ? `${String(getState()[key])} ms`
+                  : `${String(getState()[key])}%`;
           });
       });
     shadow
@@ -465,6 +533,28 @@ export function createWidget(
     collapsible.toggle(paragraph);
   });
   document.addEventListener("keydown", (event) => {
+    if (
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      event.key.toLowerCase() === "a"
+    ) {
+      event.preventDefault();
+      if (panelOpen) closePanel();
+      else openPanel();
+      return;
+    }
+    if (
+      event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      event.key.toLowerCase() === "r"
+    ) {
+      event.preventDefault();
+      setSetting("readingRuler", !getState().readingRuler);
+      applyChange();
+      return;
+    }
     if (
       !(event.target instanceof Element) ||
       !event.target.matches("p.a11y-collapsible")

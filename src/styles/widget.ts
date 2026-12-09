@@ -9,6 +9,22 @@ export function widgetCSS(): string {
         color: #1a1a2e;
       }
 
+      :host([data-large-cursor]),
+      :host([data-large-cursor]) * {
+        cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M8 3v34l9-9 7 15 7-3-7-15h14z' fill='white' stroke='black' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 8 3, auto !important;
+      }
+      :host([data-strong-focus-ring]) :focus-visible {
+        outline: 4px solid #ff6600 !important;
+        outline-offset: 4px !important;
+      }
+      :host([data-target-spacing]) :is(button, input, select, textarea, [role="button"]) {
+        margin: 0.25em !important;
+      }
+      :host([data-large-targets]) :is(a, button, input, select, textarea, [role="button"], [role="link"], [onclick]) {
+        min-height: 44px !important;
+        min-width: 44px !important;
+      }
+
       *, *::before, *::after {
         box-sizing: border-box;
         margin: 0;
@@ -311,7 +327,7 @@ export function widgetCSS(): string {
         display: flex;
         align-items: center;
         gap: 8px;
-        height: 42px;
+        height: 44px;
         margin: 14px 0 12px;
         padding: 0 11px;
         border: 2px solid #d6dae1;
@@ -325,6 +341,7 @@ export function widgetCSS(): string {
       }
       .settings-search input {
         min-width: 0;
+        min-height: 44px;
         flex: 1;
         border: none;
         outline: none;
@@ -703,9 +720,16 @@ export function widgetCSS(): string {
         justify-content: space-between;
         width: 100%;
       }
+      .range-controls {
+        display: grid;
+        grid-template-columns: minmax(44px, 1fr) 44px 44px;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+      }
       .range-control {
         width: 100%;
-        min-height: 32px;
+        min-height: 44px;
         accent-color: #005fcc;
       }
       .select-row select,

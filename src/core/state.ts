@@ -136,6 +136,10 @@ export function normalizeState(raw: unknown): WidgetState {
       DEFAULTS.readingMagnifier,
     ),
     speechRate: numberValue(source.speechRate, DEFAULTS.speechRate),
+    speechVoice:
+      typeof source.speechVoice === "string" && source.speechVoice.length <= 512
+        ? source.speechVoice
+        : DEFAULTS.speechVoice,
     readingTime: booleanValue(source.readingTime, DEFAULTS.readingTime),
     pomodoroEnabled: booleanValue(
       source.pomodoroEnabled,

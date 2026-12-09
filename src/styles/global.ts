@@ -43,10 +43,38 @@ body:is(
     .a11y-profile-motor,
     .a11y-keyboard-navigation
   )
-  ${EXCLUDE}
-  :focus-visible {
+  ${EXCLUDE}:focus-visible {
   outline: 3px solid #005fcc !important;
   outline-offset: 3px !important;
+}
+
+${
+  state.strongFocusRing
+    ? `
+body ${EXCLUDE}:focus-visible {
+  outline: 4px solid #ff6600 !important;
+  outline-offset: 4px !important;
+}`
+    : ""
+}
+
+${
+  state.largeCursor
+    ? `
+body ${EXCLUDE},
+body ${EXCLUDE} * {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M8 3v34l9-9 7 15 7-3-7-15h14z' fill='white' stroke='black' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E") 8 3, auto !important;
+}`
+    : ""
+}
+
+${
+  state.targetSpacing
+    ? `
+body ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [onclick]) {
+  margin: 0.25em !important;
+}`
+    : ""
 }
 
 /* ── Profiles ──────────────────────────────────────────────── */
@@ -66,18 +94,10 @@ body.a11y-profile-dyslexie ${EXCLUDE} {
   text-align: left !important;
 }
 
-/* Motor */
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} a,
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} button,
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} input,
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} select,
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} textarea,
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} [role="button"],
-body:is(.a11y-profile-motor, .a11y-large-targets) ${EXCLUDE} [onclick] {
+/* Larger targets, without forcing oversized padding or text. */
+body.a11y-large-targets ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [onclick]) {
   min-height: 44px !important;
   min-width: 44px !important;
-  padding: 12px 18px !important;
-  font-size: 1.1em !important;
 }
 /* Cognitive */
 body.a11y-profile-kognitiv${EXCLUDE},

@@ -24,6 +24,7 @@ type SpeechStatusKey = Extract<
   | "speechRunning"
   | "speechPaused"
   | "speechStopped"
+  | "speechLocalVoiceUnavailable"
 >;
 
 interface SpeechSource {
@@ -31,6 +32,43 @@ interface SpeechSource {
   text: string;
   offset: number;
   languageElement: Element | null;
+}
+
+function preferredVoice(
+  voices: SpeechSynthesisVoice[],
+  language: string,
+  selectedVoice: string,
+): SpeechSynthesisVoice | undefined {
+  const selected = voices.find(
+    (voice) => voice.localService && voice.voiceURI === selectedVoice,
+  );
+  if (selected) return selected;
+
+  const normalizedLanguage = language.replace(/_/g, "-").toLowerCase();
+  const languagePrefix = normalizedLanguage.split("-")[0];
+  const candidates = voices
+    .map((voice) => {
+      if (!voice.localService) return { voice, score: 0 };
+      const voiceLanguage = voice.lang.replace(/_/g, "-").toLowerCase();
+      if (
+        voiceLanguage !== languagePrefix &&
+        !voiceLanguage.startsWith(`${languagePrefix}-`)
+      ) {
+        return { voice, score: 0 };
+      }
+
+      const name = `${voice.name} ${voice.voiceURI}`.toLowerCase();
+      let score = voiceLanguage === normalizedLanguage ? 11 : 1;
+      if (/natural|neural/.test(name)) score += 100;
+      if (/premium|enhanced/.test(name)) score += 70;
+      if (/google/.test(name)) score += 30;
+      if (/microsoft/.test(name)) score += 25;
+      return { voice, score };
+    })
+    .filter((candidate) => candidate.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  return candidates[0]?.voice;
 }
 
 function createTextRange(root: Node, start: number, end: number): Range | null {
@@ -220,6 +258,17 @@ export function createTextToSpeech(
     utterance.lang =
       source.languageElement?.getAttribute("lang")?.trim() ||
       detectLanguage(getState().language);
+    const voices = window.speechSynthesis.getVoices();
+    const voice = preferredVoice(
+      voices,
+      utterance.lang,
+      getState().speechVoice,
+    );
+    if (!voice) {
+      setStatus("speechLocalVoiceUnavailable");
+      return;
+    }
+    utterance.voice = voice;
     utterance.rate = getState().speechRate;
     utterance.onboundary = (event) => highlightSentence(event.charIndex || 0);
     utterance.onend = () => {
@@ -255,6 +304,7 @@ export function createTextToSpeech(
     start,
     pause,
     stop,
+    getVoices: () => window.speechSynthesis?.getVoices() ?? [],
     clearHighlight,
     syncHighlight,
     refreshText: () => {

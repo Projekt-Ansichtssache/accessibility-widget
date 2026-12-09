@@ -10,7 +10,9 @@ The installable WordPress integration is in [`integrations/wordpress`](integrati
 
 ## Features
 
-- **Profiles and display:** working presets for vision, dyslexia, ADHD, and cognitive settings; the interface also lists motor-skills and epilepsy profiles, which do not yet have preset settings. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
+- **Profiles and display:** presets for vision, dyslexia, ADHD, cognitive, and motor settings; the epilepsy profile reduces motion without a settings preset. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
+- **Motor assistance:** optional large cursor, strong focus ring, target spacing, double-click protection, and dwell click. Dwell click activates supported controls after the pointer remains over them for the configured 500–3000 ms interval (1200 ms by default); double-click protection suppresses a rapid second pointer click on the same target.
+- **Widget controls:** place the widget in any corner, optionally keep it open after outside clicks, use `Alt+A` to open or close it and `Alt+R` to toggle the reading ruler.
 - **Reading and focus:** reading ruler, focus mode, reading magnifier, reading progress, estimated reading time, page outline, paragraph and sentence highlighting, distraction reduction, Bionic Reading, collapsible long paragraphs, and a Pomodoro timer.
 - **Speech and motion:** read selected or page text aloud with speech-rate control; reduce animation and respect the system's reduced-motion preference.
 - **Persistence and language:** save settings per site, restore them on later visits, start in German, optionally detect the browser language, and fall back to English for missing translations.

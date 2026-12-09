@@ -35,6 +35,7 @@ export const DEFAULTS: Defaults = {
   readingProgress: false,
   readingMagnifier: false,
   speechRate: 1,
+  speechVoice: "auto",
   readingTime: false,
   pomodoroEnabled: false,
   pomodoroMinutes: 25,

@@ -11,6 +11,7 @@ export type {
   ReadingFont,
   WidgetState,
   WidgetTheme,
+  WidgetPosition,
 } from "./state";
 export type {
   Defaults,

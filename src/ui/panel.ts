@@ -147,15 +147,19 @@ function rangeRow(
   const output =
     options.setting === "speechRate"
       ? `${Number(state[options.setting]).toFixed(1)}×`
-      : `${String(state[options.setting])}%`;
+      : options.setting === "dwellTime"
+        ? `${String(state[options.setting])} ms`
+        : `${String(state[options.setting])}%`;
 
   return `
-    <label class="range-row" for="${options.id}">
-      <span>${text(options.labelKey, t)} <output data-value-for="${options.setting}">${output}</output></span>
-      <input id="${options.id}" class="range-control" type="range" min="${options.min}" max="${options.max}" step="${options.step}" data-setting="${options.setting}" value="${String(state[options.setting])}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}">
-      <button class="range-stepper-btn" data-action="${options.setting}-down" data-i18n-label="decreaseValue" aria-label="${t("decreaseValue")}">−</button>
-      <button class="range-stepper-btn" data-action="${options.setting}-up" data-i18n-label="increaseValue" aria-label="${t("increaseValue")}">+</button>
-    </label>`;
+    <div class="range-row">
+      <span><label for="${options.id}">${text(options.labelKey, t)}</label> <output data-value-for="${options.setting}">${output}</output></span>
+      <div class="range-controls">
+        <input id="${options.id}" class="range-control" type="range" min="${options.min}" max="${options.max}" step="${options.step}" data-setting="${options.setting}" value="${String(state[options.setting])}" data-i18n-label="${options.ariaKey}" aria-label="${t(options.ariaKey)}">
+        <button type="button" class="range-stepper-btn" data-action="${options.setting}-down" data-i18n-label="decreaseValue" aria-label="${t("decreaseValue")}">−</button>
+        <button type="button" class="range-stepper-btn" data-action="${options.setting}-up" data-i18n-label="increaseValue" aria-label="${t("increaseValue")}">+</button>
+      </div>
+    </div>`;
 }
 
 function toggleRow(
@@ -340,11 +344,11 @@ export function buildPanelMarkup(
                   <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="epilepsy">${t("epilepsy")}</span>
                 </button>
               </div>
-              ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "enableLargeTargets" })}
+              ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "largeTargets" })}
             </div>
 
             <div id="simple-view-options" class="simple-view-options">
-              ${rangeRow(state, t, { id: "simple-text-size", labelKey: "textSize", setting: "textSize", ariaKey: "fontSize", min: 60, max: 400, step: 10 })}
+              ${rangeRow(state, t, { id: "simple-text-size", labelKey: "textSize", setting: "textSize", ariaKey: "textSize", min: 60, max: 400, step: 10 })}
               ${rangeRow(state, t, { id: "simple-line-height", labelKey: "lineHeight", setting: "lineHeight", ariaKey: "lineHeight", min: 60, max: 220, step: 5 })}
               <div class="section-label" data-i18n="contrast">${t("contrast")}</div>
               <div class="contrast-grid">
@@ -353,11 +357,11 @@ export function buildPanelMarkup(
                 <button class="contrast-btn${state.contrast === "light" ? " active" : ""}" data-contrast="light" aria-pressed="${state.contrast === "light"}" data-i18n="light">${t("light")}</button>
                 <button class="contrast-btn${state.contrast === "high" ? " active" : ""}" data-contrast="high" aria-pressed="${state.contrast === "high"}" data-i18n="highContrast">${t("highContrast")}</button>
               </div>
-              ${toggleRow(state, t, { labelKey: "keyboardNavigation", setting: "keyboardNavigation", ariaKey: "enableKeyboardNavigation", descriptionKey: "keyboardNavigationDescription" })}
+              ${toggleRow(state, t, { labelKey: "keyboardNavigation", setting: "keyboardNavigation", ariaKey: "keyboardNavigation", descriptionKey: "keyboardNavigationDescription" })}
               ${toggleRow(state, t, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimations" })}
               <div class="section-label" data-i18n="readAloud">${t("readAloud")}</div>
               <div class="action-row">
-                <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloudSelection" aria-label="${t("readAloudSelection")}" data-i18n="readAloud">${t("readAloud")}</button>
+                <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloud" aria-label="${t("readAloud")}" data-i18n="readAloud">${t("readAloud")}</button>
                 <button class="action-btn" type="button" data-speech="pause" data-i18n-label="pauseReading" aria-label="${t("pauseReading")}" data-i18n="pause">${t("pause")}</button>
                 <button class="action-btn" type="button" data-speech="stop" data-i18n-label="stopReading" aria-label="${t("stopReading")}" data-i18n="stop">${t("stop")}</button>
               </div>
@@ -393,7 +397,7 @@ export function buildPanelMarkup(
                   <div class="section-label" data-i18n="reading">${t("reading")}</div>
                   ${rangeRow(state, t, { id: "general-text-size", labelKey: "fontSize", setting: "textSize", ariaKey: "fontSize", min: 60, max: 400, step: 10 })}
                   ${toggleRow(state, t, { labelKey: "readingProgress", setting: "readingProgress", ariaKey: "showReadingProgress" })}
-                  ${toggleRow(state, t, { labelKey: "showReadingTime", setting: "readingTime", ariaKey: "showEstimatedReadingTime" })}
+                  ${toggleRow(state, t, { labelKey: "showReadingTime", setting: "readingTime", ariaKey: "showReadingTime" })}
                   <div id="reading-time-row" class="info-row"><span data-i18n="estimatedReadingTime">${t("estimatedReadingTime")}</span><strong id="reading-time">${t("calculating")}</strong></div>
 
                   <div class="section-label" data-i18n="focusTools">${t("focusTools")}</div>
@@ -422,19 +426,28 @@ export function buildPanelMarkup(
                     ariaKey: "widgetPosition",
                     options: [
                       { value: "bottom-left", labelKey: "positionBottomLeft" },
-                      { value: "bottom-right", labelKey: "positionBottomRight" },
+                      {
+                        value: "bottom-right",
+                        labelKey: "positionBottomRight",
+                      },
                       { value: "top-left", labelKey: "positionTopLeft" },
                       { value: "top-right", labelKey: "positionTopRight" },
                     ],
                   })}
+                  ${toggleRow(state, t, {
+                    labelKey: "closePanelOnOutsideClick",
+                    setting: "closeOnOutsideClick",
+                    ariaKey: "closePanelOnOutsideClick",
+                  })}
 
                   <div class="section-label" data-i18n="readAloud">${t("readAloud")}</div>
                   <div class="action-row">
-                    <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloudSelection" aria-label="${t("readAloudSelection")}" data-i18n="readAloud">${t("readAloud")}</button>
+                    <button class="action-btn" type="button" data-speech="play" data-i18n-label="readAloud" aria-label="${t("readAloud")}" data-i18n="readAloud">${t("readAloud")}</button>
                     <button class="action-btn" type="button" data-speech="pause" data-i18n-label="pauseReading" aria-label="${t("pauseReading")}" data-i18n="pause">${t("pause")}</button>
                     <button class="action-btn" type="button" data-speech="stop" data-i18n-label="stopReading" aria-label="${t("stopReading")}" data-i18n="stop">${t("stop")}</button>
                   </div>
                   <p class="speech-hint" data-i18n="speechStartHint">${t("speechStartHint")}</p>
+                  ${selectRow(state, t, { id: "speech-voice", labelKey: "speechVoice", setting: "speechVoice", ariaKey: "speechVoice", options: [{ value: "auto", labelKey: "speechVoiceAutomatic" }] })}
                   ${rangeRow(state, t, { id: "speech-rate", labelKey: "speechRate", setting: "speechRate", ariaKey: "speechRate", min: 0.7, max: 1.5, step: 0.1 })}
                 </div>
               </details>
@@ -486,9 +499,9 @@ export function buildPanelMarkup(
                   ${rangeRow(state, t, { id: "kognitiv-letter-spacing", labelKey: "letterSpacing", setting: "letterSpacing", ariaKey: "letterSpacingCognitive", min: 100, max: 180, step: 5 })}
                   ${rangeRow(state, t, { id: "kognitiv-word-spacing", labelKey: "wordSpacing", setting: "wordSpacing", ariaKey: "wordSpacingCognitive", min: 80, max: 180, step: 5 })}
                   ${selectRow(state, t, { id: "kognitiv-text-align", labelKey: "textAlign", setting: "textAlign", ariaKey: "textAlignCognitive", options: ALIGN_OPTIONS })}
-                  ${toggleRow(state, t, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "limitTextWidthCognitive" })}
+                  ${toggleRow(state, t, { labelKey: "limitLongLines", setting: "constrainLineWidth", ariaKey: "limitLongLines" })}
                   ${toggleRow(state, t, { labelKey: "stopAnimations", setting: "reduceDistractions", ariaKey: "stopAnimationsCognitive" })}
-                  ${toggleRow(state, t, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "enableCalmNotices" })}
+                  ${toggleRow(state, t, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "calmNotices" })}
                 </div>
               </details>
 
@@ -507,9 +520,9 @@ export function buildPanelMarkup(
                   ${toggleRow(state, t, { labelKey: "bionicReading", setting: "bionicReading", ariaKey: "enableBionicReading" })}
                   ${selectRow(state, t, { id: "reading-font", labelKey: "readingFont", setting: "readingFont", ariaKey: "readingFont", options: ADHD_FONT_OPTIONS })}
                   ${rangeRow(state, t, { id: "word-spacing", labelKey: "wordSpacing", setting: "wordSpacing", ariaKey: "wordSpacing", min: 80, max: 180, step: 5 })}
-                  ${toggleRow(state, t, { labelKey: "limitWidth60", setting: "constrainLineWidth", ariaKey: "limitTextWidth" })}
+                  ${toggleRow(state, t, { labelKey: "limitWidth60", setting: "constrainLineWidth", ariaKey: "limitWidth60" })}
                   ${toggleRow(state, t, { labelKey: "highlightCurrentParagraph", setting: "highlightParagraph", ariaKey: "highlightCurrentParagraph" })}
-                  ${toggleRow(state, t, { labelKey: "highlightSentenceWhileReading", setting: "highlightSentence", ariaKey: "highlightSentence" })}
+                  ${toggleRow(state, t, { labelKey: "highlightSentenceWhileReading", setting: "highlightSentence", ariaKey: "highlightSentenceWhileReading" })}
 
                   <div class="section-label" data-i18n="readingTimeAndTimer">${t("readingTimeAndTimer")}</div>
                   ${toggleRow(state, t, { labelKey: "enableFocusTimer", setting: "pomodoroEnabled", ariaKey: "enableFocusTimer" })}
@@ -517,15 +530,15 @@ export function buildPanelMarkup(
                     <div class="timer-settings">
                       <label for="pomodoro-minutes" data-i18n="focusMinutes">${t("focusMinutes")}</label>
                       <div class="timer-duration-input">
-                        <input id="pomodoro-minutes" type="number" min="0" max="90" data-setting="pomodoroMinutes" value="${String(state.pomodoroMinutes).padStart(2, "0")}" data-i18n-label="focusDuration" aria-label="${t("focusDuration")}">
+                        <input id="pomodoro-minutes" type="number" min="0" max="90" data-setting="pomodoroMinutes" value="${String(state.pomodoroMinutes).padStart(2, "0")}" data-i18n-label="focusMinutes" aria-label="${t("focusMinutes")}">
                         <span class="timer-duration-separator" aria-hidden="true">:</span>
-                        <input id="pomodoro-seconds" type="number" min="0" max="59" step="1" data-setting="pomodoroSeconds" value="${String(state.pomodoroSeconds).padStart(2, "0")}" data-i18n-label="focusSecondsDuration" aria-label="${t("focusSecondsDuration")}">
+                        <input id="pomodoro-seconds" type="number" min="0" max="59" step="1" data-setting="pomodoroSeconds" value="${String(state.pomodoroSeconds).padStart(2, "0")}" data-i18n-label="focusSeconds" aria-label="${t("focusSeconds")}">
                       </div>
                       <label for="break-minutes" data-i18n="breakMinutes">${t("breakMinutes")}</label>
                       <div class="timer-duration-input">
-                        <input id="break-minutes" type="number" min="0" max="30" data-setting="breakMinutes" value="${String(state.breakMinutes).padStart(2, "0")}" data-i18n-label="breakDuration" aria-label="${t("breakDuration")}">
+                        <input id="break-minutes" type="number" min="0" max="30" data-setting="breakMinutes" value="${String(state.breakMinutes).padStart(2, "0")}" data-i18n-label="breakMinutes" aria-label="${t("breakMinutes")}">
                         <span class="timer-duration-separator" aria-hidden="true">:</span>
-                        <input id="break-seconds" type="number" min="0" max="59" step="1" data-setting="breakSeconds" value="${String(state.breakSeconds).padStart(2, "0")}" data-i18n-label="breakSecondsDuration" aria-label="${t("breakSecondsDuration")}">
+                        <input id="break-seconds" type="number" min="0" max="59" step="1" data-setting="breakSeconds" value="${String(state.breakSeconds).padStart(2, "0")}" data-i18n-label="breakSeconds" aria-label="${t("breakSeconds")}">
                       </div>
                     </div>
                     <div class="action-row">
@@ -538,7 +551,7 @@ export function buildPanelMarkup(
                       <span id="timer-notice-text"></span>
                       <button type="button" data-dismiss="timer-notice" data-i18n-label="closeNotice" aria-label="${t("closeNotice")}" data-i18n="close">${t("close")}</button>
                     </div>
-                    ${toggleRow(state, t, { labelKey: "timerTone", setting: "timerSound", ariaKey: "enableTimerTone" })}
+                    ${toggleRow(state, t, { labelKey: "timerTone", setting: "timerSound", ariaKey: "timerTone" })}
                   </div>
 
                   <div class="section-label" data-i18n="summaryStructure">${t("summaryStructure")}</div>
@@ -562,7 +575,19 @@ export function buildPanelMarkup(
                     ],
                   })}
                   ${toggleRow(state, t, { labelKey: "reduceSaturation", setting: "reducedSaturation", ariaKey: "reduceSaturation" })}
-                  ${toggleRow(state, t, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "enableCalmNotices" })}
+                  ${toggleRow(state, t, { labelKey: "calmNotices", setting: "calmNotifications", ariaKey: "calmNotices" })}
+                </div>
+              </details>
+
+              <details class="profile-disclosure" data-profile-settings="motor">
+                <summary data-i18n="motorSkills">${t("motorSkills")}</summary>
+                <div class="profile-settings-content reading-aids-grid">
+                  ${toggleRow(state, t, { labelKey: "largeCursor", setting: "largeCursor", ariaKey: "largeCursor" })}
+                  ${toggleRow(state, t, { labelKey: "strongFocusRing", setting: "strongFocusRing", ariaKey: "strongFocusRing" })}
+                  ${toggleRow(state, t, { labelKey: "targetSpacing", setting: "targetSpacing", ariaKey: "targetSpacing" })}
+                  ${toggleRow(state, t, { labelKey: "doubleClickProtection", setting: "doubleClickProtection", ariaKey: "doubleClickProtection" })}
+                  ${toggleRow(state, t, { labelKey: "dwellClick", setting: "dwellClick", ariaKey: "dwellClick" })}
+                  ${rangeRow(state, t, { id: "dwell-time", labelKey: "dwellTime", setting: "dwellTime", ariaKey: "dwellTime", min: 500, max: 3000, step: 100 })}
                 </div>
               </details>
             </div>

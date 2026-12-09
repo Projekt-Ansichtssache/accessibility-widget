@@ -231,8 +231,8 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
               });
             }
             state.profile = profile;
+            Object.assign(state, preset);
           }
-          Object.assign(state, preset);
         } else {
           const previous = state.profile
             ? PROFILE_PRESETS[state.profile]

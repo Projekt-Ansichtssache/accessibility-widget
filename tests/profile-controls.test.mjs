@@ -6,7 +6,13 @@ import { build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const bundled = await build({
-  entryPoints: [path.join(root, "src", "ui", "controls.ts")],
+  stdin: {
+    contents:
+      'export { setupControls } from "./src/ui/controls.ts"; export { getState, resetState } from "./src/core/state.ts";',
+    resolveDir: root,
+    sourcefile: "profile-controls-test.ts",
+    loader: "ts",
+  },
   bundle: true,
   format: "esm",
   platform: "neutral",
@@ -14,7 +20,7 @@ const bundled = await build({
   logLevel: "silent",
 });
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
-const { setupControls } = await import(moduleUrl);
+const { setupControls, getState, resetState } = await import(moduleUrl);
 
 test("profile changes report the localized name and resulting active state", () => {
   const listeners = new Map();
@@ -61,11 +67,12 @@ test("profile changes report the localized name and resulting active state", () 
 });
 
 test("clicking the active preset profile turns it off", () => {
+  resetState();
   const listeners = new Map();
   const profileButton = {
-    dataset: { profile: "kognitiv" },
+    dataset: { profile: "dyslexie" },
     querySelector: (selector) =>
-      selector === ".profile-name" ? { textContent: "Cognitive" } : null,
+      selector === ".profile-name" ? { textContent: "Dyslexia" } : null,
     addEventListener: (type, listener) => listeners.set(type, listener),
   };
   const changes = [];
@@ -93,9 +100,21 @@ test("clicking the active preset profile turns it off", () => {
   );
 
   listeners.get("click")();
+  assert.equal(getState().profile, "dyslexie");
+  assert.equal(getState().readingFont, "opendyslexic");
   listeners.get("click")();
 
   assert.deepEqual(changes, [true, "preset applied", false]);
+  assert.equal(getState().profile, null);
+  assert.equal(getState().readingFont, "system");
+  assert.equal(getState().textSize, 100);
+  assert.equal(getState().lineHeight, 100);
+  assert.equal(getState().letterSpacing, 100);
+  assert.equal(getState().wordSpacing, 100);
+  assert.equal(getState().textAlign, "standard");
+  assert.equal(getState().readingRuler, false);
+  assert.equal(getState().colorTheme, "normal");
+  resetState();
 });
 
 test("search announces no matches when the empty status becomes visible", () => {

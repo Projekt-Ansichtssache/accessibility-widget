@@ -46,6 +46,7 @@ export interface WidgetState {
   readingProgress: boolean;
   readingMagnifier: boolean;
   speechRate: number;
+  speechVoice: string;
   readingTime: boolean;
   pomodoroEnabled: boolean;
   pomodoroMinutes: number;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -19,11 +20,30 @@ async function bundleModule(entryPoint) {
   return import(moduleUrl);
 }
 
-const [{ buildPanelMarkup, syncProfileButtons, syncViewMode }, { DEFAULTS }] =
-  await Promise.all([
-    bundleModule("src/ui/panel.ts"),
-    bundleModule("src/core/config.ts"),
-  ]);
+const [
+  { buildPanelMarkup, syncProfileButtons, syncViewMode },
+  { DEFAULTS },
+  { widgetCSS },
+  { syncWidgetPosition },
+] = await Promise.all([
+  bundleModule("src/ui/panel.ts"),
+  bundleModule("src/core/config.ts"),
+  bundleModule("src/styles/widget.ts"),
+  bundleModule("src/ui/widget.ts"),
+]);
+const english = JSON.parse(
+  readFileSync(path.join(root, "src", "i18n", "en-US.json"), "utf8"),
+);
+
+function visibleText(markup) {
+  return markup
+    .replace(/<svg[\s\S]*?<\/svg>/g, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/\p{Extended_Pictographic}/gu, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 test("profile tab is removed while profile settings remain in reading aids", () => {
   const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
@@ -49,6 +69,60 @@ test("profile buttons expose their initial pressed state", () => {
     /data-profile="kognitiv" aria-pressed="true" data-i18n-label="cognitive" aria-label="cognitive"/,
   );
   assert.match(markup, /data-profile="vision" aria-pressed="false"/);
+});
+
+test("motor profile exposes cursor, focus ring, and target spacing settings", () => {
+  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
+  const motorSettings = markup.slice(
+    markup.indexOf('data-profile-settings="motor"'),
+    markup.indexOf(
+      "</details>",
+      markup.indexOf('data-profile-settings="motor"'),
+    ),
+  );
+
+  assert.match(motorSettings, /data-toggle="largeCursor"/);
+  assert.match(motorSettings, /data-toggle="strongFocusRing"/);
+  assert.match(motorSettings, /data-toggle="targetSpacing"/);
+  assert.match(motorSettings, /data-toggle="doubleClickProtection"/);
+  assert.match(motorSettings, /data-toggle="dwellClick"/);
+  assert.match(motorSettings, /id="dwell-time"[^>]*data-setting="dwellTime"/);
+});
+
+test("accessible names contain visible labels", () => {
+  const markup = buildPanelMarkup(
+    DEFAULTS,
+    (key) => english[key] ?? key,
+    "en-US",
+  );
+  const toggleRows = markup.matchAll(
+    /<div class="toggle-row[^"]*">([\s\S]*?)<\/div>/g,
+  );
+
+  for (const [, row] of toggleRows) {
+    const label = row.match(
+      /<span class="toggle-label"><span data-i18n="[^"]+">([^<]+)<\/span>/,
+    )?.[1];
+    const name = row.match(
+      /<button class="toggle"[^>]*aria-label="([^"]+)"/,
+    )?.[1];
+    assert.ok(label && name, "toggle should have visible and accessible names");
+    assert.ok(
+      name.toLocaleLowerCase().includes(label.toLocaleLowerCase()),
+      `"${name}" does not contain visible label "${label}"`,
+    );
+  }
+
+  for (const [, ariaLabel, content] of markup.matchAll(
+    /<button\b[^>]*aria-label="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g,
+  )) {
+    const label = visibleText(content);
+    if (!ariaLabel || !label) continue;
+    assert.ok(
+      ariaLabel.toLocaleLowerCase().includes(label.toLocaleLowerCase()),
+      `"${ariaLabel}" does not contain visible label "${label}"`,
+    );
+  }
 });
 
 test("profile synchronization updates visual and accessible states", () => {
@@ -95,7 +169,90 @@ test("simple view markup contains the requested core controls", () => {
   assert.match(markup, /data-toggle="keyboardNavigation"/);
   assert.match(markup, /aria-describedby="keyboardNavigation-description"/);
   assert.match(markup, /data-speech="play"/);
+  assert.match(markup, /id="speech-voice"[^>]*data-setting="speechVoice"/);
   assert.equal((markup.match(/id="speech-status"/g) ?? []).length, 1);
+});
+
+test("range rows keep decrement and increment controls beside the slider", () => {
+  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
+
+  assert.match(
+    markup,
+    /<div class="range-controls">[\s\S]*<input[^>]*class="range-control"[^>]*>[\s\S]*<button type="button"[^>]*data-action="textSize-down"[^>]*aria-label="decreaseValue"[\s\S]*<button type="button"[^>]*data-action="textSize-up"[^>]*aria-label="increaseValue"/,
+  );
+  assert.doesNotMatch(markup, /<label class="range-row"/);
+  assert.equal(
+    (markup.match(/class="range-stepper-btn"/g) ?? []).length,
+    (markup.match(/class="range-control"/g) ?? []).length * 2,
+  );
+});
+
+test("widget controls and range targets meet 44px sizing", () => {
+  const css = widgetCSS();
+
+  assert.match(css, /\.settings-search\s*\{[^}]*height:\s*44px/s);
+  assert.match(css, /\.range-control\s*\{[^}]*min-height:\s*44px/s);
+  assert.match(
+    css,
+    /\.range-stepper-btn\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/s,
+  );
+  assert.match(css, /\.stepper-btn\s*\{[^}]*width:\s*44px[^}]*height:\s*44px/s);
+  assert.match(css, /\.view-mode-btn\s*\{[^}]*min-height:\s*44px/s);
+});
+
+test("motor settings also affect controls inside the widget shadow root", () => {
+  const css = widgetCSS();
+
+  assert.match(css, /:host\(\[data-large-cursor\]\) \*/);
+  assert.match(
+    css,
+    /:host\(\[data-strong-focus-ring\]\) :focus-visible\s*\{\s*outline: 4px solid #ff6600 !important;/,
+  );
+  assert.match(
+    css,
+    /:host\(\[data-target-spacing\]\) :is\(button, input, select, textarea, \[role="button"\]\)/,
+  );
+});
+
+test("larger controls mode applies 44px targets to widget controls", () => {
+  const css = widgetCSS();
+  assert.match(
+    css,
+    /:host\(\[data-large-targets\]\) :is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)\s*\{\s*min-height: 44px !important;\s*min-width: 44px !important;/,
+  );
+});
+
+test("outside click and widget position controls are present", () => {
+  const markup = buildPanelMarkup(
+    { ...DEFAULTS, closeOnOutsideClick: false, widgetPosition: "top-right" },
+    (key) => key,
+    "en-US",
+  );
+
+  assert.match(
+    markup,
+    /id="widget-position"[^>]*data-setting="widgetPosition"/,
+  );
+  assert.match(markup, /<option value="top-right"[^>]* selected/);
+  assert.match(
+    markup,
+    /<button class="toggle" role="switch" aria-checked="false" data-toggle="closeOnOutsideClick"/,
+  );
+});
+
+test("widget position synchronizes host, wrapper, and panel edges", () => {
+  const elements = ["host", "wrapper", "panel"].map(() => ({
+    style: {},
+  }));
+  syncWidgetPosition(...elements, "top-right");
+
+  assert.equal(elements[0].style.top, "20px");
+  assert.equal(elements[0].style.right, "20px");
+  assert.equal(elements[0].style.bottom, "");
+  assert.equal(elements[1].style.left, "");
+  assert.equal(elements[2].style.top, "70px");
+  assert.equal(elements[2].style.right, "0");
+  assert.equal(elements[2].style.bottom, "");
 });
 
 test("view mode synchronization updates the panel and selected option", () => {

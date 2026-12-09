@@ -135,29 +135,55 @@ test("cognitive profile rules exclude the widget root", () => {
   );
 });
 
-test("larger controls are styled on the page but exclude the widget root", () => {
-  const css = buildGlobalCSS({ ...baseState }, (key) => key);
-  const motorRules = css.slice(
-    css.indexOf("/* Motor */"),
+test("larger controls meet target dimensions without oversized forced styling", () => {
+  const css = buildGlobalCSS(
+    { ...baseState, largeTargets: true },
+    (key) => key,
+  );
+  const targetRules = css.slice(
+    css.indexOf("/* Larger targets"),
     css.indexOf("/* Cognitive */"),
   );
 
   assert.match(
-    motorRules,
-    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\) :not\(#a11y-widget-root\) a,/,
+    targetRules,
+    /body\.a11y-large-targets :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[onclick\]\)/,
+  );
+  assert.match(targetRules, /min-height: 44px !important;/);
+  assert.match(targetRules, /min-width: 44px !important;/);
+  assert.doesNotMatch(targetRules, /padding:\s*12px 18px/);
+  assert.doesNotMatch(targetRules, /font-size:\s*1\.1em/);
+  assert.doesNotMatch(
+    targetRules,
+    /body\.a11y-large-targets\s+#a11y-widget-root/,
+  );
+});
+
+test("motor options emit large cursor, stronger focus, and target spacing CSS", () => {
+  const css = buildGlobalCSS(
+    {
+      ...baseState,
+      largeCursor: true,
+      strongFocusRing: true,
+      targetSpacing: true,
+    },
+    (key) => key,
+  );
+
+  assert.match(
+    css,
+    /cursor: url\("data:image\/svg\+xml,[^"]+"\) 8 3, auto !important;/,
   );
   assert.match(
-    motorRules,
-    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\) :not\(#a11y-widget-root\) \[role="button"\]/,
+    css,
+    /body :not\(#a11y-widget-root\):focus-visible\s*\{\s*outline: 4px solid #ff6600 !important;\s*outline-offset: 4px !important;/,
   );
-  assert.match(motorRules, /min-height: 44px !important;/);
-  assert.match(motorRules, /min-width: 44px !important;/);
-  assert.match(motorRules, /padding: 12px 18px !important;/);
-  assert.match(motorRules, /font-size: 1\.1em !important;/);
-  assert.doesNotMatch(
-    motorRules,
-    /body:is\(\.a11y-profile-motor, \.a11y-large-targets\)\s+#a11y-widget-root/,
+  assert.match(
+    css,
+    /body :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[onclick\]\)\s*\{\s*margin: 0\.25em !important;/,
   );
+  assert.doesNotMatch(css, /padding: 12px 18px !important;/);
+  assert.doesNotMatch(css, /font-size: 1\.1em !important;/);
 });
 
 test("text alignment excludes images and elements containing media", () => {

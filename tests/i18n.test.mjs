@@ -62,6 +62,17 @@ test("the English source dictionary is present", () => {
   assert.ok(sourceKeys.length > 100, "expected the full UI vocabulary");
 });
 
+test("range stepper labels are localized", () => {
+  assert.equal(sourceDictionary.decreaseValue, "− Decrease value");
+  assert.equal(sourceDictionary.increaseValue, "+ Increase value");
+
+  for (const locale of locales) {
+    if (Object.keys(dictionaries[locale]).length === 0) continue;
+    assert.match(dictionaries[locale].decreaseValue, /^− /);
+    assert.match(dictionaries[locale].increaseValue, /^\+ /);
+  }
+});
+
 test("non-empty locale catalogs share the English key set", () => {
   for (const locale of locales) {
     const dictionary = dictionaries[locale];
