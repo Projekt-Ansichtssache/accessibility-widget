@@ -147,10 +147,10 @@ test("larger controls meet target dimensions without oversized forced styling", 
 
   assert.match(
     targetRules,
-    /body\.a11y-large-targets :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[onclick\]\)/,
+    /body\.a11y-large-targets :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)/,
   );
-  assert.match(targetRules, /min-height: 44px !important;/);
-  assert.match(targetRules, /min-width: 44px !important;/);
+  assert.match(targetRules, /min-height: 48px !important;/);
+  assert.match(targetRules, /min-width: 48px !important;/);
   assert.doesNotMatch(targetRules, /padding:\s*12px 18px/);
   assert.doesNotMatch(targetRules, /font-size:\s*1\.1em/);
   assert.doesNotMatch(

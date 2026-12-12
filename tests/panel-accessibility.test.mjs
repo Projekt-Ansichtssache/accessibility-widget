@@ -226,11 +226,11 @@ test("motor settings also affect controls inside the widget shadow root", () => 
   );
 });
 
-test("larger controls mode applies 44px targets to widget controls", () => {
+test("larger controls mode applies 48px targets to widget controls", () => {
   const css = widgetCSS();
   assert.match(
     css,
-    /:host\(\[data-large-targets\]\) :is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)\s*\{\s*min-height: 44px !important;\s*min-width: 44px !important;/,
+    /:host\(\[data-large-targets\]\) :is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)\s*\{\s*min-height: 48px !important;\s*min-width: 48px !important;/,
   );
 });
 

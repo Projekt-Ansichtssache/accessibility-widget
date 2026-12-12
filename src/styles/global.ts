@@ -91,10 +91,10 @@ body.a11y-profile-dyslexie ${EXCLUDE} {
   text-align: left !important;
 }
 
-/* Larger targets, without forcing oversized padding or text. */
-body.a11y-large-targets ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [onclick]) {
-  min-height: 44px !important;
-  min-width: 44px !important;
+/* Larger targets – make every interactive element clearly bigger. */
+body.a11y-large-targets ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [role="link"], [onclick]) {
+  min-height: 48px !important;
+  min-width: 48px !important;
 }
 /* Cognitive */
 body.a11y-profile-kognitiv${EXCLUDE},

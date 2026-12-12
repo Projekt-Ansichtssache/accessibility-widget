@@ -21,8 +21,8 @@ export function widgetCSS(): string {
         margin: 0.25em !important;
       }
       :host([data-large-targets]) :is(a, button, input, select, textarea, [role="button"], [role="link"], [onclick]) {
-        min-height: 44px !important;
-        min-width: 44px !important;
+        min-height: 48px !important;
+        min-width: 48px !important;
       }
 
       *, *::before, *::after {
@@ -455,7 +455,7 @@ export function widgetCSS(): string {
       /* ── Profile Grid ───────────────────────────────────────── */
       .profile-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
+        grid-template-columns: 1fr 1fr;
         gap: 8px;
       }
       .profile-btn {
