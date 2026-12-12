@@ -242,6 +242,19 @@ export function migrateState(current: WidgetState): boolean {
       migrated = true;
     }
   }
+  if (current.profile === "epilepsie") {
+    const epilepsyPreset = PROFILE_PRESETS.epilepsie;
+    const presetKeys = Object.keys(epilepsyPreset ?? {});
+    const allDefaults = presetKeys.every(
+      (key) =>
+        current[key as keyof WidgetState] ===
+        DEFAULTS[key as keyof typeof DEFAULTS],
+    );
+    if (allDefaults) {
+      Object.assign(current, epilepsyPreset);
+      migrated = true;
+    }
+  }
 
   return migrated;
 }

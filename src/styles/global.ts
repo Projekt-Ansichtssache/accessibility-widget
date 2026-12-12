@@ -108,13 +108,15 @@ body.a11y-profile-kognitiv ${EXCLUDE} img {
 }
 
 /* Epilepsy – kill animations */
+/* animation: none stops animations completely (no animationend fires).
+ * transition-duration stays at 0.001s so transitionend handlers still run.
+ */
 body.a11y-profile-epilepsie > :not(#a11y-widget-root),
 body.a11y-profile-epilepsie > :not(#a11y-widget-root) *,
 body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::before,
-body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::after {
-  animation-duration: 0.001s !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::after,
+body.a11y-profile-epilepsie > :not(#a11y-widget-root) *::marker {
+  animation: none !important;
   transition-duration: 0.001s !important;
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
@@ -123,16 +125,27 @@ body.a11y-profile-epilepsie > :not(#a11y-widget-root) video,
 body.a11y-profile-epilepsie > :not(#a11y-widget-root) iframe {
   animation: none !important;
 }
+/* Neutralize parallax and scrolling effects under epilepsy profile */
+body.a11y-profile-epilepsie ${EXCLUDE} :is([data-parallax], [class*="parallax"]) {
+  background-attachment: scroll !important;
+  transform: none !important;
+}
+/* Stop marquee/blink under epilepsy profile */
+body.a11y-profile-epilepsie ${EXCLUDE} marquee,
+body.a11y-profile-epilepsie ${EXCLUDE} blink {
+  animation: none !important;
+  scroll-behavior: auto !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   body > :not(#a11y-widget-root),
   body > :not(#a11y-widget-root) *,
   body > :not(#a11y-widget-root) *::before,
-  body > :not(#a11y-widget-root) *::after {
-    animation-duration: 0.001s !important;
-    animation-delay: 0s !important;
-    animation-iteration-count: 1 !important;
+  body > :not(#a11y-widget-root) *::after,
+  body > :not(#a11y-widget-root) *::marker {
+    animation: none !important;
     transition-duration: 0.001s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
 }

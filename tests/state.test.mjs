@@ -26,6 +26,14 @@ const presetsBundle = await build({
   write: false,
   logLevel: "silent",
 });
+const defaultsBundle = await build({
+  entryPoints: [path.join(root, "src", "core", "config.ts")],
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  write: false,
+  logLevel: "silent",
+});
 const moduleUrl = (output) =>
   `data:text/javascript;base64,${Buffer.from(output.contents).toString("base64")}`;
 const {
@@ -40,6 +48,7 @@ const {
 const { PROFILE_PRESETS } = await import(
   moduleUrl(presetsBundle.outputFiles[0])
 );
+const { DEFAULTS } = await import(moduleUrl(defaultsBundle.outputFiles[0]));
 
 test("stored values are normalised with legacy defaults", () => {
   const state = normalizeState({
@@ -347,4 +356,74 @@ test("motor preset applies motor-specific values when assigned", () => {
   assert.equal(deactivated.targetSpacing, false);
   assert.equal(deactivated.closeOnOutsideClick, true);
   assert.equal(deactivated.lineHeight, 100);
+});
+
+test("epilepsy preset contains expected values", () => {
+  assert.equal(PROFILE_PRESETS.epilepsie.reduceDistractions, true);
+  assert.equal(PROFILE_PRESETS.epilepsie.hideDistractions, true);
+  assert.equal(PROFILE_PRESETS.epilepsie.reducedSaturation, true);
+  assert.equal(PROFILE_PRESETS.epilepsie.calmNotifications, true);
+});
+
+test("epilepsy preset migration applies defaults for legacy state", () => {
+  const state = normalizeState({
+    profile: "epilepsie",
+    reduceDistractions: false,
+    hideDistractions: false,
+    reducedSaturation: false,
+    calmNotifications: true,
+  });
+  assert.equal(migrateState(state), true);
+  assert.equal(state.reduceDistractions, true);
+  assert.equal(state.hideDistractions, true);
+  assert.equal(state.reducedSaturation, true);
+  assert.equal(state.calmNotifications, true);
+});
+
+test("epilepsy preset migration does not override manual changes", () => {
+  const state = normalizeState({
+    profile: "epilepsie",
+    reduceDistractions: true,
+    hideDistractions: false,
+    reducedSaturation: false,
+    calmNotifications: true,
+  });
+  assert.equal(migrateState(state), false);
+  assert.equal(state.reduceDistractions, true);
+  assert.equal(state.hideDistractions, false);
+  assert.equal(state.reducedSaturation, false);
+});
+
+test("epilepsy preset shares reduceDistractions with adhs on profile switch", () => {
+  const state = { ...normalizeState({ profile: "adhs" }) };
+  Object.assign(state, PROFILE_PRESETS.adhs);
+
+  const previous = state.profile
+    ? PROFILE_PRESETS[state.profile]
+    : undefined;
+  const preset = PROFILE_PRESETS.epilepsie;
+
+  if (previous) {
+    const newKeys = new Set(Object.keys(preset));
+    Object.keys(previous).forEach((key) => {
+      if (!newKeys.has(key)) {
+        Object.assign(state, { [key]: DEFAULTS[key] });
+      }
+    });
+  }
+  state.profile = "epilepsie";
+  Object.assign(state, preset);
+
+  // reduceDistractions is shared by adhs and epilepsie, should remain true
+  assert.equal(state.reduceDistractions, true);
+  // hideDistractions is only in epilepsie preset, should become true
+  assert.equal(state.hideDistractions, true);
+  // reducedSaturation is only in epilepsie preset, should become true
+  assert.equal(state.reducedSaturation, true);
+  // calmNotifications is shared default true, should remain true
+  assert.equal(state.calmNotifications, true);
+  // focusMode is only in adhs preset, should reset to default false
+  assert.equal(state.focusMode, false);
+  // readingRuler is only in adhs preset, should reset to default false
+  assert.equal(state.readingRuler, false);
 });

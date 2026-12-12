@@ -197,3 +197,48 @@ test("text alignment excludes images and elements containing media", () => {
     /body\.a11y-align-center :not\(#a11y-widget-root\) \*:not\(img\).*:not\(:has\(img, picture, svg, video, canvas, iframe, object, embed\)\)/,
   );
 });
+
+test("epilepsy profile stops animations with animation: none", () => {
+  const css = buildGlobalCSS({ ...baseState, profile: "epilepsie" }, (key) => key);
+  const epilepsyRules = css.slice(
+    css.indexOf("/* Epilepsy – kill animations */"),
+    css.indexOf("/* ── Contrast modes"),
+  );
+
+  assert.match(epilepsyRules, /animation:\s*none\s*!important;/);
+  assert.match(epilepsyRules, /transition-duration:\s*0\.001s\s*!important;/);
+  assert.match(epilepsyRules, /\*::marker/);
+  assert.doesNotMatch(epilepsyRules, /animation-duration:/);
+  assert.doesNotMatch(epilepsyRules, /animation-iteration-count:/);
+});
+
+test("epilepsy profile neutralizes parallax and marquee/blink", () => {
+  const css = buildGlobalCSS({ ...baseState, profile: "epilepsie" }, (key) => key);
+  const epilepsyRules = css.slice(
+    css.indexOf("/* Epilepsy – kill animations */"),
+    css.indexOf("/* ── Contrast modes"),
+  );
+
+  assert.match(
+    epilepsyRules,
+    /body\.a11y-profile-epilepsie\s+:not\(#a11y-widget-root\)\s+:is\(\[data-parallax\],\s*\[class\*="parallax"\]\)/,
+  );
+  assert.match(epilepsyRules, /background-attachment:\s*scroll\s*!important;/);
+  assert.match(epilepsyRules, /transform:\s*none\s*!important;/);
+  assert.match(epilepsyRules, /marquee/);
+  assert.match(epilepsyRules, /blink/);
+  assert.match(epilepsyRules, /animation:\s*none\s*!important;/);
+});
+
+test("prefers-reduced-motion uses animation: none", () => {
+  const css = buildGlobalCSS(baseState, (key) => key);
+  const mediaRules = css.slice(
+    css.indexOf("@media (prefers-reduced-motion: reduce)"),
+    css.indexOf("/* ── Contrast modes"),
+  );
+
+  assert.match(mediaRules, /animation:\s*none\s*!important;/);
+  assert.match(mediaRules, /transition-duration:\s*0\.001s\s*!important;/);
+  assert.match(mediaRules, /\*::marker/);
+  assert.doesNotMatch(mediaRules, /animation-duration:/);
+});

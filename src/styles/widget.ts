@@ -43,11 +43,14 @@ export function widgetCSS(): string {
 
       :host([data-reduced-motion]) *,
       :host([data-reduced-motion]) *::before,
-      :host([data-reduced-motion]) *::after {
-        animation-duration: 0.001ms !important;
-        animation-delay: 0ms !important;
-        animation-iteration-count: 1 !important;
+      :host([data-reduced-motion]) *::after,
+      :host([data-reduced-motion]) *::marker {
+        /* animation: none stops widget-internal animations completely under
+         * reduced motion; transitions keep 0.001ms so transitionend still fires.
+         */
+        animation: none !important;
         transition-duration: 0.001ms !important;
+        transition-delay: 0ms !important;
         scroll-behavior: auto !important;
       }
 

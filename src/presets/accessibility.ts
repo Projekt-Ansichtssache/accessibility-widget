@@ -67,6 +67,12 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     closeOnOutsideClick: false,
     lineHeight: 130,
   },
+  epilepsie: {
+    reduceDistractions: true,
+    hideDistractions: true,
+    reducedSaturation: true,
+    calmNotifications: true,
+  },
 };
 
 /** Superseded dyslexia values still recognized when restoring older saved settings. */

@@ -224,10 +224,13 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
               ? PROFILE_PRESETS[state.profile]
               : undefined;
             if (previous) {
+              const newKeys = new Set(Object.keys(preset));
               Object.keys(previous).forEach((key) => {
-                Object.assign(state, {
-                  [key]: DEFAULTS[key as keyof typeof DEFAULTS],
-                });
+                if (!newKeys.has(key)) {
+                  Object.assign(state, {
+                    [key]: DEFAULTS[key as keyof typeof DEFAULTS],
+                  });
+                }
               });
             }
             state.profile = profile;
