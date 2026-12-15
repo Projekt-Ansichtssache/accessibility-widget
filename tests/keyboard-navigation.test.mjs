@@ -63,12 +63,8 @@ class MockElement {
 
   closest(selector) {
     if (selector !== "#a11y-widget-root") return null;
-    let element = this;
-    while (element) {
-      if (element.id === "a11y-widget-root") return element;
-      element = element.parentElement;
-    }
-    return null;
+    if (this.id === "a11y-widget-root") return this;
+    return this.parentElement?.closest(selector) ?? null;
   }
 
   contains(element) {
