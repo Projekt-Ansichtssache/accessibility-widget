@@ -43,7 +43,7 @@
   "dwellTime": "Durée de survol",
   "keyboardNavigation": "Améliorer l’accès au clavier",
   "enableKeyboardNavigation": "Activer le clavier pour les commandes identifiées de la page",
-  "keyboardNavigationDescription": "Ajoute un arrêt de tabulation et l’activation avec Entrée aux liens personnalisés identifiés, et avec Entrée/Espace aux boutons personnalisés sans arrêt de tabulation. Tous les contrôles du site ne peuvent pas être rendus accessibles au clavier.",
+  "keyboardNavigationDescription": "Ajoute la navigation au clavier aux liens et boutons personnalisés détectés (Tabulation, Entrée/Espace). Certains contrôles du site peuvent rester inaccessibles.",
   "cognitive": "Cognitif",
   "enableCognitiveProfile": "Activer le profil cognitif",
   "epilepsy": "Épilepsie",

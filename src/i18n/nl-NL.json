@@ -43,7 +43,7 @@
   "dwellTime": "Stilhoudduur",
   "keyboardNavigation": "Toetsenbordbediening verbeteren",
   "enableKeyboardNavigation": "Toetsenbordbediening voor herkende elementen inschakelen",
-  "keyboardNavigationDescription": "Voegt een tabstop en activering met Enter toe aan herkende aangepaste links, en met Enter/Spatie aan herkende knoppen zonder tabstop. Niet alle bedieningselementen op een website kunnen hiermee toetsenbordtoegankelijk worden gemaakt.",
+  "keyboardNavigationDescription": "Voegt toetsenbordbediening toe aan herkende aangepaste links en knoppen (Tab, Enter/Spatie). Sommige bedieningselementen blijven mogelijk ontoegankelijk.",
   "cognitive": "Cognitief",
   "enableCognitiveProfile": "Cognitief profiel inschakelen",
   "epilepsy": "Epilepsie",

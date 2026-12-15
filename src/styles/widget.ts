@@ -3,6 +3,7 @@ export function widgetCSS(): string {
   return `
       :host {
         all: initial;
+        --panel-neutral-text: #000;
         font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         font-size: 16px;
         line-height: 1.4;
@@ -669,9 +670,10 @@ export function widgetCSS(): string {
         max-width: 34rem;
         margin-top: 4px;
         color: #555;
-        font-size: 13px;
+        font-size: 15px;
         font-weight: 400;
         line-height: 1.4;
+        hyphens: auto;
       }
       .toggle {
         width: 48px;
@@ -761,7 +763,8 @@ export function widgetCSS(): string {
       .speech-hint {
         margin: 0 0 10px;
         color: #555;
-        font-size: 13px;
+        font-size: 15px;
+        line-height: 1.4;
       }
       .action-btn,
       .reset-all-btn {
@@ -941,7 +944,7 @@ export function widgetCSS(): string {
         padding-bottom: 6px;
         border-bottom: 1px solid #d5dee8;
         color: #526173;
-        font-size: 12px;
+        font-size: 14px;
       }
       .reading-aids-grid > .toggle-row,
       .reading-aids-grid > .select-row {
@@ -990,9 +993,13 @@ export function widgetCSS(): string {
       }
       .link-highlight-description {
         color: #526173;
-        font-size: 12px;
+        font-size: 14px;
         font-weight: 400;
-        line-height: 1.35;
+        line-height: 1.4;
+      }
+      .link-highlight-setting .toggle-label,
+      .link-highlight-description {
+        font-size: 16px;
       }
       .reading-aids-grid > .section-label,
       .reading-aids-grid > .range-row,
@@ -1029,6 +1036,7 @@ export function widgetCSS(): string {
       }
 
       :host([data-dark-theme]) {
+        --panel-neutral-text: #fff;
         color: #f1f5f9;
         color-scheme: dark;
       }
@@ -1196,6 +1204,45 @@ export function widgetCSS(): string {
       }
       :host([data-dark-theme]) .link-highlight-description {
         color: #bdbdbd;
+      }
+
+      .panel :is(
+        .icon-btn,
+        .panel-title,
+        .view-mode-btn:not(.active),
+        .settings-search,
+        .settings-search input,
+        .settings-search-empty,
+        .tab:not(.active),
+        .section-label,
+        .profile-name,
+        .contrast-btn:not(.active),
+        .stepper-btn,
+        .stepper-value,
+        .align-btn:not(.active),
+        .toggle-label,
+        .toggle-description,
+        .range-row,
+        .select-row,
+        .info-row,
+        .speech-hint,
+        .timer-settings label,
+        .inline-status,
+        .calm-notice,
+        .profile-disclosure summary,
+        .link-highlight-description
+      ) {
+        color: var(--panel-neutral-text);
+      }
+      .panel .settings-search input::placeholder {
+        color: var(--panel-neutral-text);
+      }
+      :host([data-dark-theme]) .panel .settings-search input::placeholder,
+      :host([data-dark-theme]) .panel .action-btn,
+      :host([data-dark-theme]) .panel .reset-all-btn,
+      :host([data-dark-theme]) .panel .calm-notice button,
+      :host([data-dark-theme]) .panel .page-outline a:not(.current) {
+        color: var(--panel-neutral-text);
       }
 
       @media (max-width: 420px) {

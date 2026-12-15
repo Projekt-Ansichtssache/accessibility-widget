@@ -153,53 +153,46 @@ body.a11y-profile-epilepsie ${EXCLUDE} blink {
 /* ── Contrast modes ────────────────────────────────────────── */
 html.a11y-contrast-dark body {
   background-color: #000 !important;
-  color: #fff !important;
+  color: var(--a11y-high-contrast-color, #fff) !important;
+  transition: none !important;
 }
 html.a11y-contrast-dark body > :not(#a11y-widget-root),
 html.a11y-contrast-dark body > :not(#a11y-widget-root) * {
-  background-color: #000 !important;
-  background-image: none !important;
-  color: #fff !important;
-  border-color: #777 !important;
-  filter: none !important;
+  color: var(--a11y-high-contrast-color, #fff) !important;
+  border-color: var(--a11y-high-contrast-color, #fff) !important;
+  transition: none !important;
 }
 html.a11y-contrast-dark body > :not(#a11y-widget-root) a {
-  color: #8ab4f8 !important;
+  color: var(--a11y-high-contrast-link-color, #8ab4f8) !important;
 }
 
 html.a11y-contrast-light body {
   background-color: #fff !important;
-  color: #000 !important;
+  color: var(--a11y-high-contrast-color, #000) !important;
+  transition: none !important;
 }
 html.a11y-contrast-light body > :not(#a11y-widget-root),
 html.a11y-contrast-light body > :not(#a11y-widget-root) * {
-  background-color: #fff !important;
-  background-image: none !important;
-  color: #000 !important;
-  border-color: #333 !important;
-  filter: none !important;
+  color: var(--a11y-high-contrast-color, #000) !important;
+  border-color: var(--a11y-high-contrast-color, #000) !important;
+  transition: none !important;
 }
 html.a11y-contrast-light body > :not(#a11y-widget-root) a {
-  color: #005fcc !important;
+  color: var(--a11y-high-contrast-link-color, #005fcc) !important;
 }
 
-html.a11y-contrast-high {
-  background-color: #000 !important;
-}
 html.a11y-contrast-high body {
-  background-color: #000 !important;
-  color: #ff0 !important;
+  color: var(--a11y-high-contrast-color, #ff0) !important;
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root),
 html.a11y-contrast-high body > :not(#a11y-widget-root) * {
-  background-color: transparent !important;
-  color: #ff0 !important;
-  border-color: #ff0 !important;
+  color: var(--a11y-high-contrast-color, #ff0) !important;
+  border-color: var(--a11y-high-contrast-color, #ff0) !important;
   box-shadow: none !important;
   filter: none !important;
 }
 html.a11y-contrast-high body ${EXCLUDE} a {
-  color: #0ff !important;
+  color: var(--a11y-high-contrast-color, #0ff) !important;
   font-weight: 700 !important;
   text-decoration: underline !important;
   text-decoration-thickness: 3px !important;
@@ -207,11 +200,11 @@ html.a11y-contrast-high body ${EXCLUDE} a {
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root):focus-visible,
 html.a11y-contrast-high body > :not(#a11y-widget-root) :focus-visible {
-  outline: 4px solid #ff0 !important;
+  outline: 4px solid var(--a11y-high-contrast-color, #ff0) !important;
   outline-offset: 3px !important;
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root) ::placeholder {
-  color: #ff0 !important;
+  color: var(--a11y-high-contrast-color, #ff0) !important;
   opacity: 1 !important;
 }
 html.a11y-contrast-high body > :not(#a11y-widget-root) ::selection {
@@ -244,9 +237,17 @@ html.a11y-link-highlight body${EXCLUDE} a * {
   padding-bottom: 0 !important;
   border-radius: 0 !important;
 }
+html.a11y-link-highlight.a11y-contrast-dark body${EXCLUDE} a,
+html.a11y-link-highlight.a11y-contrast-dark body${EXCLUDE} a * {
+  color: var(--a11y-high-contrast-link-color, #8ab4f8) !important;
+}
+html.a11y-link-highlight.a11y-contrast-light body${EXCLUDE} a,
+html.a11y-link-highlight.a11y-contrast-light body${EXCLUDE} a * {
+  color: var(--a11y-high-contrast-link-color, #005fcc) !important;
+}
 html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a,
 html.a11y-link-highlight.a11y-contrast-high body${EXCLUDE} a * {
-  color: #ffeb3b !important;
+  color: var(--a11y-high-contrast-link-color, #ffeb3b) !important;
 }
 
 /* ── Heading highlight ─────────────────────────────────────── */

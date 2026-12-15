@@ -13,6 +13,19 @@ const bundled = await build({
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
 const { buildGlobalCSS } = await import(moduleUrl);
 
+const contrastFeatureBundle = await build({
+  entryPoints: ["src/features/contrast.ts"],
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  write: false,
+  logLevel: "silent",
+});
+const contrastFeatureUrl = `data:text/javascript;base64,${Buffer.from(contrastFeatureBundle.outputFiles[0].contents).toString("base64")}`;
+const { createContrastAdjustments, getHighContrastPalette } = await import(
+  contrastFeatureUrl
+);
+
 const baseState = {
   contrast: "normal",
   textSize: 100,
@@ -26,15 +39,27 @@ const baseState = {
   reducedSaturation: false,
 };
 
-test("dark and light contrast override page colors, backgrounds, and borders", () => {
+test("dark and light contrast preserve page backgrounds and adapt text colors", () => {
   const dark = buildGlobalCSS({ ...baseState, contrast: "dark" }, (key) => key);
   assert.match(
     dark,
     /html\.a11y-contrast-dark body > :not\(#a11y-widget-root\) \*/,
   );
   assert.match(dark, /background-color: #000 !important;/);
-  assert.match(dark, /color: #fff !important;/);
-  assert.match(dark, /border-color: #777 !important;/);
+  assert.match(
+    dark,
+    /color: var\(--a11y-high-contrast-color, #fff\) !important;/,
+  );
+  assert.match(
+    dark,
+    /border-color: var\(--a11y-high-contrast-color, #fff\) !important;/,
+  );
+  assert.doesNotMatch(dark, /background-image: none !important;/);
+  assert.doesNotMatch(
+    dark,
+    /background-color: #000 !important;[\s\S]*?background-image: none/,
+  );
+  assert.match(dark, /transition: none !important;/);
 
   const light = buildGlobalCSS(
     { ...baseState, contrast: "light" },
@@ -45,34 +70,512 @@ test("dark and light contrast override page colors, backgrounds, and borders", (
     /html\.a11y-contrast-light body > :not\(#a11y-widget-root\) \*/,
   );
   assert.match(light, /background-color: #fff !important;/);
-  assert.match(light, /color: #000 !important;/);
-  assert.match(light, /border-color: #333 !important;/);
+  assert.match(
+    light,
+    /color: var\(--a11y-high-contrast-color, #000\) !important;/,
+  );
+  assert.match(
+    light,
+    /border-color: var\(--a11y-high-contrast-color, #000\) !important;/,
+  );
+  assert.doesNotMatch(light, /background-image: none !important;/);
+  assert.doesNotMatch(
+    light,
+    /background-color: #fff !important;[\s\S]*?background-image: none/,
+  );
+  assert.match(light, /transition: none !important;/);
 });
 
 test("high contrast uses black and yellow with prominent links and focus", () => {
   const css = buildGlobalCSS({ ...baseState, contrast: "high" }, (key) => key);
   const highContrastRules = css.slice(
-    css.indexOf("html.a11y-contrast-high {"),
+    css.indexOf("html.a11y-contrast-high body {"),
     css.indexOf("/* ── Text alignment"),
   );
   assert.match(
     css,
     /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \*/,
   );
-  assert.match(css, /background-color: #000 !important;/);
   assert.match(css, /color: #ff0 !important;/);
   assert.match(
     highContrastRules,
-    /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \* \{\s*background-color: transparent !important;/,
+    /html\.a11y-contrast-high body > :not\(#a11y-widget-root\) \* \{\s*color: var\(--a11y-high-contrast-color, #ff0\) !important;/,
   );
+  assert.doesNotMatch(
+    highContrastRules.replace(/::selection\s*\{[^}]*\}/, ""),
+    /background-color:/,
+  );
+  assert.doesNotMatch(highContrastRules, /background-image:/);
   assert.match(
     css,
     /html\.a11y-contrast-high body :not\(#a11y-widget-root\) a/,
   );
-  assert.match(css, /color: #0ff !important;/);
-  assert.match(css, /outline: 4px solid #ff0 !important;/);
-  assert.doesNotMatch(highContrastRules, /background-image:\s*none/);
+  assert.match(
+    highContrastRules,
+    /color: var\(--a11y-high-contrast-color, #ff0\) !important;/,
+  );
+  assert.match(
+    highContrastRules,
+    /color: var\(--a11y-high-contrast-color, #0ff\) !important;/,
+  );
+  assert.match(
+    css,
+    /color: var\(--a11y-high-contrast-link-color, #ffeb3b\) !important;/,
+  );
+  assert.doesNotMatch(highContrastRules, /-webkit-text-stroke:/);
+  assert.doesNotMatch(highContrastRules, /text-shadow:/);
+  assert.match(
+    highContrastRules,
+    /outline: 4px solid var\(--a11y-high-contrast-color, #ff0\) !important;/,
+  );
   assert.doesNotMatch(css, /@media \(prefers-color-scheme: light\)/);
+});
+
+test("highlighted links adapt their color to dark and light contrast modes", () => {
+  const css = buildGlobalCSS(
+    { ...baseState, contrast: "normal", linkHighlight: true },
+    (key) => key,
+  );
+  assert.match(
+    css,
+    /html\.a11y-link-highlight\.a11y-contrast-dark body:not\(#a11y-widget-root\) a,[\s\S]*?color: var\(--a11y-high-contrast-link-color, #8ab4f8\) !important;/,
+  );
+  assert.match(
+    css,
+    /html\.a11y-link-highlight\.a11y-contrast-light body:not\(#a11y-widget-root\) a,[\s\S]*?color: var\(--a11y-high-contrast-link-color, #005fcc\) !important;/,
+  );
+});
+
+test("high-contrast highlighted links adapt to their background", () => {
+  const originalDocument = globalThis.document;
+  const originalGetComputedStyle = globalThis.getComputedStyle;
+  const classes = new Set(["a11y-contrast-high"]);
+  const root = {
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+  };
+  const styles = new Map([
+    ["--a11y-high-contrast-link-color", { value: "#123456", priority: "" }],
+  ]);
+  const link = {
+    isConnected: true,
+    parentElement: null,
+    tagName: "A",
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 }),
+    style: {
+      getPropertyValue: (property) => styles.get(property)?.value ?? "",
+      getPropertyPriority: (property) => styles.get(property)?.priority ?? "",
+      setProperty: (property, value, priority) =>
+        styles.set(property, { value, priority }),
+      removeProperty: (property) => styles.delete(property),
+    },
+  };
+  globalThis.document = {
+    documentElement: root,
+    elementsFromPoint: () => [],
+    querySelectorAll: () => [link],
+  };
+  let backgroundColor = "rgb(255, 255, 255)";
+  globalThis.getComputedStyle = () => {
+    assert.equal(classes.has("a11y-contrast-high"), false);
+    return { backgroundColor, backgroundImage: "none", fontSize: "16px" };
+  };
+
+  try {
+    let state = { contrast: "high", linkHighlight: true };
+    const adjustments = createContrastAdjustments(() => state);
+    adjustments.apply();
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
+    assert.equal(
+      styles.get("--a11y-high-contrast-link-color").value,
+      "#005fcc",
+    );
+
+    backgroundColor = "rgb(0, 0, 0)";
+    adjustments.apply();
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#ffffff");
+    assert.equal(
+      styles.get("--a11y-high-contrast-link-color").value,
+      "#ffeb3b",
+    );
+
+    state = { contrast: "normal", linkHighlight: true };
+    classes.delete("a11y-contrast-high");
+    adjustments.apply();
+    assert.equal(
+      styles.get("--a11y-high-contrast-link-color").value,
+      "#123456",
+    );
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.getComputedStyle = originalGetComputedStyle;
+  }
+});
+
+test("high-contrast text always chooses black or white for at least 4.5:1 contrast", () => {
+  const backgrounds = [
+    [255, 0, 0],
+    [128, 128, 128],
+    [0, 0, 255],
+    [255, 255, 255],
+    [0, 0, 0],
+    ...Array.from({ length: 256 }, (_, value) => [value, value, value]),
+  ];
+
+  backgrounds.forEach((background) => {
+    const palette = getHighContrastPalette(background);
+    const foregroundRgb =
+      palette.foreground === "#000000" ? [0, 0, 0] : [255, 255, 255];
+    const luminance = (color) =>
+      color
+        .map((channel) => {
+          const value = channel / 255;
+          return value <= 0.04045
+            ? value / 12.92
+            : ((value + 0.055) / 1.055) ** 2.4;
+        })
+        .reduce(
+          (sum, channel, index) =>
+            sum + channel * [0.2126, 0.7152, 0.0722][index],
+          0,
+        );
+    const values = [luminance(background), luminance(foregroundRgb)].sort(
+      (a, b) => b - a,
+    );
+
+    assert.ok(["#000000", "#ffffff"].includes(palette.foreground));
+    assert.equal(
+      palette.outline,
+      palette.foreground === "#000000" ? "#ffffff" : "#000000",
+    );
+    assert.ok((values[0] + 0.05) / (values[1] + 0.05) >= 4.5);
+  });
+});
+
+test("contrast adjustment samples original backgrounds and restores inline styles", () => {
+  const originalDocument = globalThis.document;
+  const originalGetComputedStyle = globalThis.getComputedStyle;
+  const classes = new Set(["a11y-contrast-high"]);
+  const root = {
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+  };
+  const styles = new Map([
+    ["border-color", { value: "rebeccapurple", priority: "" }],
+    ["--a11y-high-contrast-color", { value: "#123456", priority: "" }],
+    ["--a11y-high-contrast-outline-color", { value: "#654321", priority: "" }],
+    ["-webkit-text-stroke", { value: "1px red", priority: "" }],
+    ["text-shadow", { value: "1px 2px red", priority: "" }],
+  ]);
+  const element = {
+    isConnected: true,
+    parentElement: null,
+    getBoundingClientRect: () => ({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+      right: 100,
+      bottom: 100,
+    }),
+    style: {
+      getPropertyValue: (property) => styles.get(property)?.value ?? "",
+      getPropertyPriority: (property) => styles.get(property)?.priority ?? "",
+      setProperty: (property, value, priority) =>
+        styles.set(property, { value, priority }),
+      removeProperty: (property) => styles.delete(property),
+    },
+  };
+  globalThis.document = {
+    documentElement: root,
+    elementsFromPoint: () => [],
+    querySelectorAll: () => [element],
+  };
+  let fontSize = "12px";
+  globalThis.getComputedStyle = () => {
+    assert.equal(classes.has("a11y-contrast-high"), false);
+    return {
+      backgroundColor: "rgb(255, 0, 0)",
+      backgroundImage: "none",
+      fontSize,
+    };
+  };
+
+  try {
+    let state = { contrast: "high" };
+    const adjustments = createContrastAdjustments(() => state);
+    adjustments.apply();
+    const appliedColor = styles.get("--a11y-high-contrast-color").value;
+    const palette = getHighContrastPalette([255, 0, 0]);
+    assert.equal(appliedColor, palette.foreground);
+    assert.equal(styles.get("border-color").value, palette.foreground);
+    assert.equal(styles.get("-webkit-text-stroke").value, "0 transparent");
+    assert.equal(styles.get("text-shadow").value, "none");
+    assert.equal(classes.has("a11y-contrast-high"), true);
+
+    state = { contrast: "dark" };
+    classes.delete("a11y-contrast-high");
+    classes.add("a11y-contrast-dark");
+    adjustments.apply();
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
+    assert.equal(styles.get("border-color").value, "#000000");
+    assert.equal(styles.get("-webkit-text-stroke").value, "1px red");
+
+    state = { contrast: "light" };
+    classes.delete("a11y-contrast-dark");
+    classes.add("a11y-contrast-light");
+    adjustments.apply();
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
+    assert.equal(styles.get("-webkit-text-stroke").value, "1px red");
+
+    fontSize = "16px";
+    state = { contrast: "high" };
+    classes.delete("a11y-contrast-light");
+    classes.add("a11y-contrast-high");
+    adjustments.apply();
+    assert.equal(
+      styles.get("--a11y-high-contrast-color").value,
+      palette.foreground,
+    );
+    assert.equal(styles.get("-webkit-text-stroke").value, "0 transparent");
+    assert.equal(styles.get("text-shadow").value, "none");
+
+    state = { contrast: "normal" };
+    classes.delete("a11y-contrast-high");
+    adjustments.apply();
+    assert.equal(styles.get("border-color").value, "rebeccapurple");
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#123456");
+    assert.equal(
+      styles.get("--a11y-high-contrast-outline-color").value,
+      "#654321",
+    );
+    assert.equal(styles.get("-webkit-text-stroke").value, "1px red");
+    assert.equal(styles.get("text-shadow").value, "1px 2px red");
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.getComputedStyle = originalGetComputedStyle;
+  }
+});
+
+test("contrast sampling uses a consistent color from readable background images", () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalGetComputedStyle = globalThis.getComputedStyle;
+  const classes = new Set(["a11y-contrast-high"]);
+  const image = {
+    currentSrc: "https://example.test/background.png",
+    src: "https://example.test/background.png",
+    complete: true,
+    naturalWidth: 100,
+    naturalHeight: 100,
+  };
+  let sampledImage = false;
+  const imageCanvasContext = {
+    drawImage: (candidate) => {
+      sampledImage = true;
+      assert.equal(candidate, image);
+    },
+    getImageData: () => ({ data: [0, 255, 0, 255] }),
+  };
+  const root = {
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+  };
+  const styles = new Map();
+  const element = {
+    isConnected: true,
+    parentElement: null,
+    getBoundingClientRect: () => ({
+      left: 0,
+      top: 0,
+      width: 100,
+      height: 100,
+      right: 100,
+      bottom: 100,
+    }),
+    style: {
+      getPropertyValue: (property) => styles.get(property)?.value ?? "",
+      getPropertyPriority: (property) => styles.get(property)?.priority ?? "",
+      setProperty: (property, value, priority) =>
+        styles.set(property, { value, priority }),
+      removeProperty: (property) => styles.delete(property),
+    },
+  };
+  globalThis.document = {
+    baseURI: "https://example.test/",
+    documentElement: root,
+    images: [image],
+    createElement: (name) => {
+      assert.equal(name, "canvas");
+      return {
+        set width(value) {},
+        set height(value) {},
+        getContext: () => imageCanvasContext,
+      };
+    },
+    elementsFromPoint: () => [],
+    querySelectorAll: () => [element],
+  };
+  globalThis.window = { location: { origin: "https://example.test" } };
+  globalThis.getComputedStyle = () => ({
+    backgroundColor: "rgba(0, 0, 0, 0)",
+    backgroundImage: 'url("https://example.test/background.png")',
+    fontSize: "24px",
+  });
+
+  try {
+    const adjustments = createContrastAdjustments(() => ({ contrast: "high" }));
+    adjustments.apply();
+    assert.equal(sampledImage, true);
+    const palette = getHighContrastPalette([0, 255, 0]);
+    assert.equal(
+      styles.get("--a11y-high-contrast-color").value,
+      palette.foreground,
+    );
+    assert.equal(
+      styles.get("--a11y-high-contrast-outline-color").value,
+      palette.outline,
+    );
+    assert.equal(
+      styles.get("-webkit-text-stroke").value,
+      "1px var(--a11y-high-contrast-outline-color, #000)",
+    );
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    globalThis.getComputedStyle = originalGetComputedStyle;
+  }
+});
+
+test("contrast sampling uses one image-wide color for text over a background image", () => {
+  const originalDocument = globalThis.document;
+  const originalWindow = globalThis.window;
+  const originalGetComputedStyle = globalThis.getComputedStyle;
+  const classes = new Set(["a11y-contrast-high"]);
+  const image = {
+    currentSrc: "https://example.test/hero.png",
+    src: "https://example.test/hero.png",
+    complete: true,
+    naturalWidth: 100,
+    naturalHeight: 100,
+  };
+  let sampledImage = false;
+  let sampledPoint;
+  const imageContext = {
+    drawImage: (candidate, x, y) => {
+      sampledImage = true;
+      assert.equal(candidate, image);
+      sampledPoint = [x, y];
+    },
+    getImageData: () => ({ data: [255, 255, 255, 255] }),
+  };
+  const root = {
+    classList: {
+      contains: (name) => classes.has(name),
+      add: (name) => classes.add(name),
+      remove: (name) => classes.delete(name),
+    },
+  };
+  const styleMap = () => {
+    const values = new Map();
+    return {
+      getPropertyValue: (property) => values.get(property)?.value ?? "",
+      getPropertyPriority: (property) => values.get(property)?.priority ?? "",
+      setProperty: (property, value, priority) =>
+        values.set(property, { value, priority }),
+      removeProperty: (property) => values.delete(property),
+    };
+  };
+  const stage = {
+    parentElement: null,
+    contains: (node) => node === text || node === background,
+  };
+  const text = {
+    isConnected: true,
+    parentElement: stage,
+    contains: () => false,
+    style: styleMap(),
+    getBoundingClientRect: () => ({
+      left: 10,
+      top: 10,
+      width: 100,
+      height: 24,
+      right: 110,
+      bottom: 34,
+    }),
+  };
+  const background = {
+    parentElement: stage,
+    contains: () => false,
+    style: styleMap(),
+    getBoundingClientRect: () => ({
+      left: 10,
+      top: 10,
+      width: 100,
+      height: 24,
+      right: 110,
+      bottom: 34,
+    }),
+  };
+  stage.children = [background, text];
+  globalThis.document = {
+    baseURI: "https://example.test/",
+    documentElement: root,
+    images: [image],
+    createElement: () => ({ getContext: () => imageContext }),
+    elementsFromPoint: () => [],
+    querySelectorAll: () => [text],
+  };
+  globalThis.window = { location: { origin: "https://example.test" } };
+  globalThis.getComputedStyle = (element) => {
+    if (element === text || element === stage) {
+      return {
+        backgroundColor: "rgba(0, 0, 0, 0)",
+        backgroundImage: "none",
+        fontSize: "12px",
+      };
+    }
+    return {
+      backgroundColor: "rgba(0, 0, 0, 0)",
+      backgroundImage: 'url("https://example.test/hero.png")',
+      backgroundSize: "cover",
+      backgroundPosition: "50% 50%",
+      backgroundRepeat: "no-repeat",
+      fontSize: "12px",
+    };
+  };
+
+  try {
+    createContrastAdjustments(() => ({ contrast: "high" })).apply();
+    assert.equal(sampledImage, true);
+    assert.deepEqual(sampledPoint, [0, 0]);
+    assert.equal(
+      text.style.getPropertyValue("--a11y-high-contrast-color"),
+      "#000000",
+    );
+    assert.equal(
+      text.style.getPropertyValue("--a11y-high-contrast-outline-color"),
+      "#ffffff",
+    );
+    assert.equal(
+      text.style.getPropertyValue("-webkit-text-stroke"),
+      "0 transparent",
+    );
+    assert.equal(text.style.getPropertyValue("text-shadow"), "none");
+  } finally {
+    globalThis.document = originalDocument;
+    globalThis.window = originalWindow;
+    globalThis.getComputedStyle = originalGetComputedStyle;
+  }
 });
 
 test("reading background themes do not paint over whole content sections", () => {

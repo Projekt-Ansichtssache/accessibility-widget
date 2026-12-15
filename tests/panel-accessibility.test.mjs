@@ -212,6 +212,30 @@ test("widget controls and range targets meet 44px sizing", () => {
   assert.match(css, /\.view-mode-btn\s*\{[^}]*min-height:\s*44px/s);
 });
 
+test("helper text and reading section labels stay readable", () => {
+  const css = widgetCSS();
+
+  assert.match(css, /\.toggle-description\s*\{[^}]*font-size:\s*15px/s);
+  assert.match(css, /\.speech-hint\s*\{[^}]*font-size:\s*15px/s);
+  assert.match(
+    css,
+    /\.reading-aids-grid > \.section-label\s*\{[^}]*font-size:\s*14px/s,
+  );
+  assert.match(
+    css,
+    /\.link-highlight-setting \.toggle-label,\s*\.link-highlight-description\s*\{[^}]*font-size:\s*16px/s,
+  );
+  assert.match(
+    css,
+    /\.panel :is\([\s\S]*\.toggle-description[\s\S]*\)\s*\{\s*color:\s*var\(--panel-neutral-text\);/,
+  );
+  assert.match(css, /:host\s*\{\s*all:\s*initial;\s*--panel-neutral-text:\s*#000;/);
+  assert.match(
+    css,
+    /:host\(\[data-dark-theme\]\)\s*\{\s*--panel-neutral-text:\s*#fff;/,
+  );
+});
+
 test("motor settings also affect controls inside the widget shadow root", () => {
   const css = widgetCSS();
 

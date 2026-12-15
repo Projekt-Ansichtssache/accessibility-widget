@@ -43,7 +43,7 @@
   "dwellTime": "Verweilzeit",
   "keyboardNavigation": "Tastaturbedienung ergänzen",
   "enableKeyboardNavigation": "Tastaturbedienung für markierte Seitenelemente ergänzen",
-  "keyboardNavigationDescription": "Ergänzt einen Tab-Stopp und die Enter-Taste für markierte eigene Links sowie Enter- und Leertaste für markierte eigene Schaltflächen ohne Tab-Stopp. Nicht alle Website-Steuerungen können erkannt werden.",
+  "keyboardNavigationDescription": "Ergänzt Tastaturbedienung für erkannte eigene Links und Schaltflächen (Tab, Enter/Leertaste). Nicht alle Website-Elemente werden erkannt.",
   "cognitive": "Kognitiv",
   "enableCognitiveProfile": "Profil Kognitiv aktivieren",
   "epilepsy": "Epilepsie",

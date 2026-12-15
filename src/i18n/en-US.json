@@ -43,7 +43,7 @@
   "dwellTime": "Dwell time",
   "keyboardNavigation": "Improve keyboard access",
   "enableKeyboardNavigation": "Enable keyboard support for marked page controls",
-  "keyboardNavigationDescription": "Adds a tab stop and Enter activation to marked custom links, and Enter/Space activation to marked custom buttons that lack a tab stop. It cannot make every site control keyboard-accessible.",
+  "keyboardNavigationDescription": "Adds keyboard support to recognized custom links and buttons (Tab, Enter/Space). Some site controls may remain inaccessible.",
   "cognitive": "Cognitive",
   "enableCognitiveProfile": "Enable cognitive profile",
   "epilepsy": "Epilepsy",

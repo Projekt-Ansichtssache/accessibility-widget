@@ -43,7 +43,7 @@
   "dwellTime": "Tiempo de permanencia",
   "keyboardNavigation": "Mejorar el acceso con teclado",
   "enableKeyboardNavigation": "Activar el teclado para controles identificados de la página",
-  "keyboardNavigationDescription": "Añade una parada de tabulación y activación con Intro a enlaces personalizados identificados, y activación con Intro/Espacio a botones identificados que no tengan esa parada. No puede hacer accesibles con teclado todos los controles del sitio.",
+  "keyboardNavigationDescription": "Añade soporte de teclado a enlaces y botones personalizados reconocidos (Tabulador, Intro/Espacio). Algunos controles del sitio podrían seguir sin ser accesibles.",
   "cognitive": "Cognitivo",
   "enableCognitiveProfile": "Activar perfil cognitivo",
   "epilepsy": "Epilepsia",
