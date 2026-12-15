@@ -398,9 +398,7 @@ test("epilepsy preset shares reduceDistractions with adhs on profile switch", ()
   const state = { ...normalizeState({ profile: "adhs" }) };
   Object.assign(state, PROFILE_PRESETS.adhs);
 
-  const previous = state.profile
-    ? PROFILE_PRESETS[state.profile]
-    : undefined;
+  const previous = state.profile ? PROFILE_PRESETS[state.profile] : undefined;
   const preset = PROFILE_PRESETS.epilepsie;
 
   if (previous) {

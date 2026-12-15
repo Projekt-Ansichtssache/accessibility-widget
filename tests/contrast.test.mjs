@@ -199,7 +199,10 @@ test("text alignment excludes images and elements containing media", () => {
 });
 
 test("epilepsy profile stops animations with animation: none", () => {
-  const css = buildGlobalCSS({ ...baseState, profile: "epilepsie" }, (key) => key);
+  const css = buildGlobalCSS(
+    { ...baseState, profile: "epilepsie" },
+    (key) => key,
+  );
   const epilepsyRules = css.slice(
     css.indexOf("/* Epilepsy – kill animations */"),
     css.indexOf("/* ── Contrast modes"),
@@ -213,7 +216,10 @@ test("epilepsy profile stops animations with animation: none", () => {
 });
 
 test("epilepsy profile neutralizes parallax and marquee/blink", () => {
-  const css = buildGlobalCSS({ ...baseState, profile: "epilepsie" }, (key) => key);
+  const css = buildGlobalCSS(
+    { ...baseState, profile: "epilepsie" },
+    (key) => key,
+  );
   const epilepsyRules = css.slice(
     css.indexOf("/* Epilepsy – kill animations */"),
     css.indexOf("/* ── Contrast modes"),
