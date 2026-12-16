@@ -229,7 +229,10 @@ test("helper text and reading section labels stay readable", () => {
     css,
     /\.panel :is\([\s\S]*\.toggle-description[\s\S]*\)\s*\{\s*color:\s*var\(--panel-neutral-text\);/,
   );
-  assert.match(css, /:host\s*\{\s*all:\s*initial;\s*--panel-neutral-text:\s*#000;/);
+  assert.match(
+    css,
+    /:host\s*\{\s*all:\s*initial;\s*--panel-neutral-text:\s*#000;/,
+  );
   assert.match(
     css,
     /:host\(\[data-dark-theme\]\)\s*\{\s*--panel-neutral-text:\s*#fff;/,
@@ -285,19 +288,83 @@ test("outside click and widget position controls are present", () => {
   );
 });
 
-test("widget position synchronizes host, wrapper, and panel edges", () => {
+test("widget position keeps a full-viewport host and positions wrapper and panel", () => {
   const elements = ["host", "wrapper", "panel"].map(() => ({
     style: {},
   }));
   syncWidgetPosition(...elements, "top-right");
 
-  assert.equal(elements[0].style.top, "20px");
-  assert.equal(elements[0].style.right, "20px");
-  assert.equal(elements[0].style.bottom, "");
+  assert.equal(elements[0].style.top, "0");
+  assert.equal(elements[0].style.right, "0");
+  assert.equal(elements[0].style.bottom, "0");
+  assert.equal(elements[0].style.left, "0");
+  assert.equal(elements[1].style.top, "20px");
+  assert.equal(elements[1].style.right, "20px");
   assert.equal(elements[1].style.left, "");
   assert.equal(elements[2].style.top, "70px");
   assert.equal(elements[2].style.right, "0");
   assert.equal(elements[2].style.bottom, "");
+});
+
+test("widget panel opens toward the viewport center from every corner", () => {
+  const positions = [
+    { value: "top-left", top: "70px", bottom: "", left: "0", right: "" },
+    { value: "top-right", top: "70px", bottom: "", left: "", right: "0" },
+    { value: "bottom-left", top: "", bottom: "70px", left: "0", right: "" },
+    { value: "bottom-right", top: "", bottom: "70px", left: "", right: "0" },
+  ];
+
+  for (const expected of positions) {
+    const elements = ["host", "wrapper", "panel"].map(() => ({
+      style: {},
+    }));
+    syncWidgetPosition(...elements, expected.value);
+
+    for (const property of ["top", "bottom", "left", "right"]) {
+      assert.equal(elements[2].style[property], expected[property]);
+    }
+  }
+});
+
+test("widget panel opens toward the center from every dragged quadrant", () => {
+  const originalWindow = globalThis.window;
+  globalThis.window = { innerWidth: 1000, innerHeight: 800 };
+  const positions = [
+    { x: 0.1, y: 0.1, top: "70px", bottom: "", left: "0", right: "" },
+    { x: 0.9, y: 0.1, top: "70px", bottom: "", left: "", right: "0" },
+    { x: 0.1, y: 0.9, top: "", bottom: "70px", left: "0", right: "" },
+    { x: 0.9, y: 0.9, top: "", bottom: "70px", left: "", right: "0" },
+  ];
+
+  try {
+    for (const expected of positions) {
+      const elements = ["host", "wrapper", "panel"].map(() => ({
+        style: {},
+        getBoundingClientRect: () => ({
+          left: 0,
+          top: 0,
+          width: 56,
+          height: 56,
+        }),
+      }));
+      syncWidgetPosition(...elements, "bottom-left", expected.x, expected.y);
+
+      for (const property of ["top", "bottom", "left", "right"]) {
+        assert.equal(elements[2].style[property], expected[property]);
+      }
+    }
+  } finally {
+    if (originalWindow) globalThis.window = originalWindow;
+    else delete globalThis.window;
+  }
+});
+
+test("widget wrapper does not retain bottom-left CSS offsets", () => {
+  const wrapperStyles = widgetCSS().match(/\.wrapper\s*\{([^}]*)\}/)?.[1];
+  assert.ok(wrapperStyles);
+  assert.match(wrapperStyles, /position:\s*absolute;/);
+  assert.match(wrapperStyles, /pointer-events:\s*auto;/);
+  assert.doesNotMatch(wrapperStyles, /\b(?:top|right|bottom|left)\s*:/);
 });
 
 test("custom widget positions stay inside the viewport and align the panel", () => {
@@ -312,8 +379,17 @@ test("custom widget positions stay inside the viewport and align the panel", () 
 
   try {
     syncWidgetPosition(...elements, "bottom-left", 1, 1);
-    assert.equal(elements[0].style.left, "968px");
-    assert.equal(elements[0].style.top, "712px");
+    assert.deepEqual(
+      {
+        top: elements[0].style.top,
+        right: elements[0].style.right,
+        bottom: elements[0].style.bottom,
+        left: elements[0].style.left,
+      },
+      { top: "0", right: "0", bottom: "0", left: "0" },
+    );
+    assert.equal(elements[1].style.left, "968px");
+    assert.equal(elements[1].style.top, "712px");
     assert.equal(elements[1].style.right, "");
     assert.equal(elements[2].style.bottom, "70px");
     assert.equal(elements[2].style.right, "0");

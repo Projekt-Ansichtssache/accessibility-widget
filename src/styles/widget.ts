@@ -43,10 +43,9 @@ export function widgetCSS(): string {
       }
 
       .wrapper {
-        position: fixed;
-        bottom: 20px;
-        left: 20px;
+        position: absolute;
         z-index: 999999;
+        pointer-events: auto;
       }
 
       :host([data-reduced-motion]) *,
