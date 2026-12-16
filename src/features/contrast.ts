@@ -14,6 +14,8 @@ interface OriginalStyle {
   contrastOutlinePriority: string;
   textStroke: string;
   textStrokePriority: string;
+  paintOrder: string;
+  paintOrderPriority: string;
   textShadow: string;
   textShadowPriority: string;
 }
@@ -32,6 +34,29 @@ const CONTRAST_TARGETS = `body, body > :not(#${CONFIG.widgetId}), body > :not(#$
 const CONTRAST_COLOR_PROPERTY = "--a11y-high-contrast-color";
 const CONTRAST_LINK_COLOR_PROPERTY = "--a11y-high-contrast-link-color";
 const CONTRAST_OUTLINE_PROPERTY = "--a11y-high-contrast-outline-color";
+const TEXT_CONTAINER_TAGS = new Set([
+  "A",
+  "BUTTON",
+  "INPUT",
+  "TEXTAREA",
+  "SELECT",
+  "LABEL",
+  "OPTION",
+  "P",
+  "LI",
+  "H1",
+  "H2",
+  "H3",
+  "H4",
+  "H5",
+  "H6",
+  "SPAN",
+  "STRONG",
+  "EM",
+  "SMALL",
+  "TD",
+  "TH",
+]);
 
 function parseColor(value: string): ColorLayer | null {
   const hex = value.match(/^#([0-9a-f]{3,8})$/i)?.[1];
@@ -125,6 +150,9 @@ export function createContrastAdjustments(getState: () => WidgetState) {
   let canvas: HTMLCanvasElement | null = null;
   let context: CanvasRenderingContext2D | null = null;
   let imageSamplesForApply = new Map<string, ColorLayer | null>();
+  let watching = false;
+  let observer: MutationObserver | null = null;
+  let refreshTimer: number | null = null;
 
   function restoreElement(element: HTMLElement, original: OriginalStyle): void {
     if (original.borderColor) {
@@ -169,6 +197,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
 
     for (const [property, value, priority] of [
       ["-webkit-text-stroke", original.textStroke, original.textStrokePriority],
+      ["paint-order", original.paintOrder, original.paintOrderPriority],
       ["text-shadow", original.textShadow, original.textShadowPriority],
     ]) {
       if (value) element.style.setProperty(property, value, priority);
@@ -177,6 +206,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
   }
 
   function restore(): void {
+    stopWatching();
     originals.forEach((original, element) => {
       if (element.isConnected) restoreElement(element, original);
     });
@@ -431,74 +461,52 @@ export function createContrastAdjustments(getState: () => WidgetState) {
   }
 
   function getBackgroundColor(element: HTMLElement): BackgroundSample {
-    const backgrounds: Array<{ layer: ColorLayer; owner: Element }> = [];
-    const ancestors: Element[] = [];
+    const backgrounds: ColorLayer[] = [];
     let hasImage = false;
     const bounds = element.getBoundingClientRect();
     const point = {
       x: bounds.left + bounds.width / 2,
       y: bounds.top + bounds.height / 2,
     };
-    for (
-      let ancestor: Element | null = element;
-      ancestor;
-      ancestor = ancestor.parentElement
-    ) {
-      ancestors.push(ancestor);
-      const computed = getComputedStyle(ancestor);
-      if (isImageBackground(ancestor)) hasImage = true;
-      const image = sampleBackgroundImage(computed.backgroundImage, ancestor);
-      if (image) backgrounds.push({ layer: image, owner: ancestor });
 
-      const color = parseColor(computed.backgroundColor);
-      if (color && color.alpha > 0) {
-        backgrounds.push({ layer: color, owner: ancestor });
-        if (color.alpha >= 1) break;
+    let opaqueHitLayer = false;
+    if (bounds.width > 0 && bounds.height > 0) {
+      const hitCandidates = document.elementsFromPoint(point.x, point.y);
+      const elementIndex = hitCandidates.indexOf(element);
+      if (elementIndex >= 0) {
+        for (const candidate of hitCandidates.slice(elementIndex)) {
+          if (candidate.closest(`#${CONFIG.widgetId}`)) continue;
+          if (isImageBackground(candidate)) hasImage = true;
+          const layer = getElementBackgroundLayer(candidate, point);
+          if (layer) {
+            if (layer.alpha >= 1) {
+              backgrounds.push(layer);
+              opaqueHitLayer = true;
+              break;
+            }
+          }
+        }
       }
     }
 
-    if (bounds.width > 0 && bounds.height > 0) {
-      const backgroundElement =
-        document.elementsFromPoint(point.x, point.y).find((candidate) => {
-          if (
-            candidate === element ||
-            candidate.contains(element) ||
-            ancestors.includes(candidate)
-          ) {
-            return false;
-          }
-          return (
-            isImageBackground(candidate) ||
-            getElementBackgroundLayer(candidate, point) !== null
-          );
-        }) ?? findBackgroundSibling(element, ancestors, point.x, point.y);
-
-      if (backgroundElement) {
-        if (isImageBackground(backgroundElement)) hasImage = true;
-        const layer = getElementBackgroundLayer(backgroundElement);
+    if (!opaqueHitLayer) {
+      for (
+        let ancestor: Element | null = element;
+        ancestor;
+        ancestor = ancestor.parentElement
+      ) {
+        if (isImageBackground(ancestor)) hasImage = true;
+        const layer = getElementBackgroundLayer(ancestor, point);
         if (layer) {
-          let commonAncestor = backgroundElement.parentElement;
-          while (commonAncestor && !ancestors.includes(commonAncestor)) {
-            commonAncestor = commonAncestor.parentElement;
-          }
-          const insertionIndex = backgrounds.findIndex(
-            (background) =>
-              commonAncestor !== null &&
-              background.owner.contains(commonAncestor),
-          );
-          const entry = {
-            layer,
-            owner: backgroundElement,
-          };
-          if (insertionIndex >= 0) backgrounds.splice(insertionIndex, 0, entry);
-          else backgrounds.push(entry);
+          backgrounds.push(layer);
+          if (layer.alpha >= 1) break;
         }
       }
     }
 
     let background: RGBColor = [255, 255, 255];
     for (let index = backgrounds.length - 1; index >= 0; index -= 1) {
-      const { layer } = backgrounds[index];
+      const layer = backgrounds[index];
       background = background.map(
         (channel, channelIndex) =>
           layer.color[channelIndex] * layer.alpha + channel * (1 - layer.alpha),
@@ -507,56 +515,198 @@ export function createContrastAdjustments(getState: () => WidgetState) {
     return { color: background, hasImage };
   }
 
-  function findBackgroundSibling(
-    element: HTMLElement,
-    ancestors: Element[],
-    x: number,
-    y: number,
-  ): Element | null {
-    let branch: Element = element;
-    while (branch.parentElement) {
-      const parent = branch.parentElement;
-      const siblings = Array.from(parent.children).filter((candidate) => {
-        if (
-          candidate === branch ||
-          ancestors.includes(candidate) ||
-          candidate.contains(element)
-        ) {
-          return false;
-        }
-        const rect = candidate.getBoundingClientRect();
+  function processElement(element: HTMLElement): void {
+    const tagName = element.tagName?.toUpperCase();
+    const directText = Array.from(element.childNodes ?? []).some(
+      (node) =>
+        node.nodeType === 3 &&
+        typeof node.nodeValue === "string" &&
+        node.nodeValue.trim().length > 0,
+    );
+    if (
+      tagName &&
+      TEXT_CONTAINER_TAGS.has(tagName) === false &&
+      directText === false &&
+      isImageBackground(element) === false
+    ) {
+      return;
+    }
+
+    if (!originals.has(element)) {
+      originals.set(element, {
+        borderColor: element.style.getPropertyValue("border-color"),
+        borderPriority: element.style.getPropertyPriority("border-color"),
+        contrastColor: element.style.getPropertyValue(
+          CONTRAST_COLOR_PROPERTY,
+        ),
+        contrastPriority: element.style.getPropertyPriority(
+          CONTRAST_COLOR_PROPERTY,
+        ),
+        contrastLinkColor: element.style.getPropertyValue(
+          CONTRAST_LINK_COLOR_PROPERTY,
+        ),
+        contrastLinkPriority: element.style.getPropertyPriority(
+          CONTRAST_LINK_COLOR_PROPERTY,
+        ),
+        contrastOutline: element.style.getPropertyValue(
+          CONTRAST_OUTLINE_PROPERTY,
+        ),
+        contrastOutlinePriority: element.style.getPropertyPriority(
+          CONTRAST_OUTLINE_PROPERTY,
+        ),
+        textStroke: element.style.getPropertyValue("-webkit-text-stroke"),
+        textStrokePriority: element.style.getPropertyPriority(
+          "-webkit-text-stroke",
+        ),
+        paintOrder: element.style.getPropertyValue("paint-order"),
+        paintOrderPriority: element.style.getPropertyPriority("paint-order"),
+        textShadow: element.style.getPropertyValue("text-shadow"),
+        textShadowPriority: element.style.getPropertyPriority("text-shadow"),
+      });
+    }
+
+    const background = getBackgroundColor(element);
+    const palette = background.hasImage
+      ? { foreground: "#ffffff", outline: "#000000" }
+      : getHighContrastPalette(background.color);
+    element.style.setProperty(
+      CONTRAST_COLOR_PROPERTY,
+      palette.foreground,
+      "important",
+    );
+    if (element.tagName === "A") {
+      element.style.setProperty(
+        CONTRAST_LINK_COLOR_PROPERTY,
+        background.hasImage
+          ? "#ffffff"
+          : palette.foreground === "#000000"
+            ? "#005fcc"
+            : "#ffeb3b",
+        "important",
+      );
+    }
+    element.style.setProperty(
+      CONTRAST_OUTLINE_PROPERTY,
+      palette.outline,
+      "important",
+    );
+    if (background.hasImage) {
+      const fontSize = parseFloat(getComputedStyle(element).fontSize);
+      const baseStrokeWidth = Math.max(2, Math.round(fontSize / 10));
+      const strokeWidth =
+        fontSize >= 20 ? Math.max(2, baseStrokeWidth * 0.8) : baseStrokeWidth;
+      element.style.setProperty(
+        "-webkit-text-stroke",
+        `${strokeWidth}px var(--a11y-high-contrast-outline-color, #000)`,
+        "important",
+      );
+      element.style.setProperty("paint-order", "stroke fill", "important");
+      element.style.setProperty("text-shadow", "none", "important");
+    } else {
+      element.style.setProperty(
+        "-webkit-text-stroke",
+        "0 transparent",
+        "important",
+      );
+      element.style.setProperty("text-shadow", "none", "important");
+    }
+    element.style.setProperty("border-color", palette.foreground, "important");
+  }
+
+  function isNearViewport(element: HTMLElement): boolean {
+    const bounds = element.getBoundingClientRect();
+    if (bounds.width <= 0 || bounds.height <= 0) return false;
+    const buffer = 300;
+    return (
+      bounds.bottom >= -buffer &&
+      bounds.top <= window.innerHeight + buffer &&
+      bounds.right >= -buffer &&
+      bounds.left <= window.innerWidth + buffer
+    );
+  }
+
+  function refreshVisible(): void {
+    if (getState().contrast !== "high") return;
+
+    imageSamplesForApply = new Map();
+    const root = document.documentElement;
+    const highContrastWasActive = root.classList.contains("a11y-contrast-high");
+    if (highContrastWasActive) root.classList.remove("a11y-contrast-high");
+    try {
+      document
+        .querySelectorAll<HTMLElement>(CONTRAST_TARGETS)
+        .forEach((element) => {
+          if (isNearViewport(element)) processElement(element);
+        });
+    } finally {
+      if (highContrastWasActive) root.classList.add("a11y-contrast-high");
+    }
+  }
+
+  function scheduleRefresh(): void {
+    if (refreshTimer !== null) return;
+    refreshTimer = window.setTimeout(() => {
+      refreshTimer = null;
+      refreshVisible();
+    }, 150);
+  }
+
+  function startWatching(): void {
+    if (
+      watching ||
+      typeof window === "undefined" ||
+      typeof MutationObserver === "undefined" ||
+      !document.body
+    ) {
+      return;
+    }
+
+    watching = true;
+    window.addEventListener("scroll", scheduleRefresh, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("resize", scheduleRefresh);
+    window.addEventListener("load", scheduleRefresh, true);
+
+    observer = new MutationObserver((records) => {
+      const widgetRoot = document.getElementById(CONFIG.widgetId);
+      const isWithinWidget = (node: Node) =>
+        widgetRoot !== null && widgetRoot.contains(node);
+      const hasPageMutation = records.some((record) => {
+        if (isWithinWidget(record.target)) return false;
+        const changedNodes = [
+          ...Array.from(record.addedNodes),
+          ...Array.from(record.removedNodes),
+        ];
         return (
-          rect.width > 0 &&
-          rect.height > 0 &&
-          x >= rect.left &&
-          x <= rect.right &&
-          y >= rect.top &&
-          y <= rect.bottom
+          changedNodes.length === 0 || !changedNodes.every(isWithinWidget)
         );
       });
-      const background =
-        siblings.find(isImageBackground) ??
-        siblings.find((candidate) => {
-          const computed = getComputedStyle(candidate);
-          return (
-            sampleBackgroundImage(computed.backgroundImage, candidate, {
-              x,
-              y,
-            }) !== null
-          );
-        }) ??
-        siblings.find(
-          (candidate) =>
-            getElementBackgroundLayer(candidate, { x, y }) !== null,
-        );
-      if (background) return background;
-      branch = parent;
+      if (hasPageMutation) scheduleRefresh();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  }
+
+  function stopWatching(): void {
+    if (watching && typeof window !== "undefined") {
+      window.removeEventListener("scroll", scheduleRefresh, true);
+      window.removeEventListener("resize", scheduleRefresh);
+      window.removeEventListener("load", scheduleRefresh, true);
     }
-    return null;
+    watching = false;
+    observer?.disconnect();
+    observer = null;
+    if (refreshTimer !== null && typeof window !== "undefined") {
+      window.clearTimeout(refreshTimer);
+    }
+    refreshTimer = null;
   }
 
   function apply(): void {
     const contrastMode = getState().contrast;
+    if (contrastMode === "high") startWatching();
+    else stopWatching();
     if (!["dark", "light", "high"].includes(contrastMode)) {
       restore();
       return;
@@ -571,92 +721,16 @@ export function createContrastAdjustments(getState: () => WidgetState) {
       else originals.delete(element);
     });
 
+    if (contrastMode !== "high") {
+      restore();
+      return;
+    }
+
     imageSamplesForApply = new Map();
     try {
       document
         .querySelectorAll<HTMLElement>(CONTRAST_TARGETS)
-        .forEach((element) => {
-          if (!originals.has(element)) {
-            originals.set(element, {
-              borderColor: element.style.getPropertyValue("border-color"),
-              borderPriority: element.style.getPropertyPriority("border-color"),
-              contrastColor: element.style.getPropertyValue(
-                CONTRAST_COLOR_PROPERTY,
-              ),
-              contrastPriority: element.style.getPropertyPriority(
-                CONTRAST_COLOR_PROPERTY,
-              ),
-              contrastLinkColor: element.style.getPropertyValue(
-                CONTRAST_LINK_COLOR_PROPERTY,
-              ),
-              contrastLinkPriority: element.style.getPropertyPriority(
-                CONTRAST_LINK_COLOR_PROPERTY,
-              ),
-              contrastOutline: element.style.getPropertyValue(
-                CONTRAST_OUTLINE_PROPERTY,
-              ),
-              contrastOutlinePriority: element.style.getPropertyPriority(
-                CONTRAST_OUTLINE_PROPERTY,
-              ),
-              textStroke: element.style.getPropertyValue("-webkit-text-stroke"),
-              textStrokePriority: element.style.getPropertyPriority(
-                "-webkit-text-stroke",
-              ),
-              textShadow: element.style.getPropertyValue("text-shadow"),
-              textShadowPriority:
-                element.style.getPropertyPriority("text-shadow"),
-            });
-          }
-
-          const background = getBackgroundColor(element);
-          const palette = getHighContrastPalette(background.color);
-          element.style.setProperty(
-            CONTRAST_COLOR_PROPERTY,
-            palette.foreground,
-            "important",
-          );
-          if (element.tagName === "A") {
-            element.style.setProperty(
-              CONTRAST_LINK_COLOR_PROPERTY,
-              palette.foreground === "#000000" ? "#005fcc" : "#ffeb3b",
-              "important",
-            );
-          }
-          element.style.setProperty(
-            CONTRAST_OUTLINE_PROPERTY,
-            palette.outline,
-            "important",
-          );
-          if (contrastMode === "high") {
-            if (
-              background.hasImage &&
-              parseFloat(getComputedStyle(element).fontSize) >= 20
-            ) {
-              element.style.setProperty(
-                "-webkit-text-stroke",
-                "1px var(--a11y-high-contrast-outline-color, #000)",
-                "important",
-              );
-              element.style.setProperty(
-                "text-shadow",
-                "0 0 1px var(--a11y-high-contrast-outline-color, #000), 0 0 2px var(--a11y-high-contrast-outline-color, #000), 0 0 3px var(--a11y-high-contrast-outline-color, #000)",
-                "important",
-              );
-            } else {
-              element.style.setProperty(
-                "-webkit-text-stroke",
-                "0 transparent",
-                "important",
-              );
-              element.style.setProperty("text-shadow", "none", "important");
-            }
-          }
-          element.style.setProperty(
-            "border-color",
-            palette.foreground,
-            "important",
-          );
-        });
+        .forEach(processElement);
     } finally {
       if (highContrastWasActive) root.classList.add("a11y-contrast-high");
     }

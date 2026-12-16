@@ -151,6 +151,19 @@ test("settings survive a save and reload cycle", () => {
   assert.equal(getState().language, "en-US");
 });
 
+test("reset preserves language and simple-view preference", () => {
+  resetState();
+  setSetting("language", "de-DE");
+  setSetting("simpleView", true);
+
+  resetState();
+
+  assert.equal(getState().language, "de-DE");
+  assert.equal(getState().simpleView, true);
+  assert.equal(getState().textSize, 100);
+  assert.equal(getState().contrast, "normal");
+});
+
 test("simpleView defaults for legacy data and persists explicit values", () => {
   storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
   resetState();
@@ -240,7 +253,7 @@ test("keyboardNavigation defaults for legacy data and persists explicit values",
   assert.equal(getState().keyboardNavigation, false);
 });
 
-test("widgetPosition defaults for legacy data and persists explicit values", () => {
+test("widget position always resets to bottom-left when state loads", () => {
   storage.set("a11y-widget-state", JSON.stringify({ textSize: 125 }));
   resetState();
   loadState();
@@ -255,11 +268,15 @@ test("widgetPosition defaults for legacy data and persists explicit values", () 
     "bottom-left",
   );
 
-  setSetting("widgetPosition", "bottom-right");
+  setSetting("widgetPosition", "top-right");
+  setSetting("widgetPositionX", 0.8);
+  setSetting("widgetPositionY", 0.8);
   saveState();
   resetState();
   loadState();
-  assert.equal(getState().widgetPosition, "bottom-right");
+  assert.equal(getState().widgetPosition, "bottom-left");
+  assert.equal(getState().widgetPositionX, null);
+  assert.equal(getState().widgetPositionY, null);
 });
 
 test("dragged widget coordinates are clamped and default to automatic placement", () => {

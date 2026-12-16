@@ -300,7 +300,15 @@ export function loadState(): void {
   if (stored === null) return;
 
   state = normalizeState(stored);
-  if (migrateState(state)) writeStoredState(state);
+  const resetWidgetPosition =
+    state.widgetPosition !== DEFAULTS.widgetPosition ||
+    state.widgetPositionX !== null ||
+    state.widgetPositionY !== null;
+  state.widgetPosition = DEFAULTS.widgetPosition;
+  state.widgetPositionX = null;
+  state.widgetPositionY = null;
+
+  if (migrateState(state) || resetWidgetPosition) writeStoredState(state);
 }
 
 export function setSaveStatusHandler(
@@ -315,5 +323,9 @@ export function saveState(): void {
 }
 
 export function resetState(): void {
-  state = { ...DEFAULTS };
+  state = {
+    ...DEFAULTS,
+    language: state.language,
+    simpleView: state.simpleView,
+  };
 }
