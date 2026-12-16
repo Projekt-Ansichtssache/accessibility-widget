@@ -10,9 +10,9 @@ The interface lists six profile labels. The current source defines settings pres
 - **Dyslexia:** typography and spacing adjustments intended to make text easier to follow.
 - **ADHD:** focus and reading aids with reduced visual distractions.
 - **Cognitive:** typography, line width, reduced motion, and calmer timer notices.
-- **Motor skills:** enlarges clickable controls, including inline links and script-driven targets detected by their pointer cursor; adds target spacing and stronger focus indicators.
+- **Motor skills:** enlarges all clickable controls, including inline links and script-driven clickable elements, adds spacing and stronger focus indicators.
 
-The interface also lists **Epilepsy**. It applies CSS-based animation and transition reduction and pauses autoplaying videos, without a profile-specific settings preset.
+The interface also lists **Epilepsy**. Its preset enables reduced animations and paused autoplaying videos, hidden distractions, reduced color saturation, and calmer timer notices. Like all profiles, it adjusts presentation only; it does not prevent seizures or make content medically safe.
 
 The Motor skills profile includes controls for a large cursor, stronger focus ring, spacing around interactive targets, double-click protection, and dwell click. Its preset enables larger page targets, target spacing, the stronger focus ring, double-click protection, and reduced distractions; the large cursor and dwell click remain optional. Double-click protection opens links after a confirming second click within 1200 ms. Dwell click activates supported controls when a mouse or pen pointer stays over them for the configured interval (500–3000 ms, 1200 ms by default). Detection is limited to semantic controls and selected elements whose computed cursor is `pointer`; controls hidden in shadow roots, cross-origin frames, or script listeners without a visible pointer cursor cannot be identified this way.
 

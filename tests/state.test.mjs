@@ -42,6 +42,7 @@ const {
   loadState,
   saveState,
   setSetting,
+  setSaveStatusHandler,
   resetState,
   getState,
 } = await import(moduleUrl(bundled.outputFiles[0]));
@@ -447,4 +448,68 @@ test("epilepsy preset shares reduceDistractions with adhs on profile switch", ()
   assert.equal(state.focusMode, false);
   // readingRuler is only in adhs preset, should reset to default false
   assert.equal(state.readingRuler, false);
+});
+
+test("loadState keeps defaults when localStorage read throws", () => {
+  const originalLocalStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: () => {
+      throw new Error("storage read blocked");
+    },
+    setItem: () => {},
+  };
+
+  try {
+    resetState();
+    loadState();
+    assert.equal(getState().textSize, DEFAULTS.textSize);
+  } finally {
+    globalThis.localStorage = originalLocalStorage;
+  }
+});
+
+test("saveState reports failure when localStorage write throws", () => {
+  const originalLocalStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error("storage write blocked");
+    },
+  };
+
+  const results = [];
+  setSaveStatusHandler((success) => results.push(success));
+
+  try {
+    resetState();
+    setSetting("textSize", 145);
+    saveState();
+    assert.equal(results.length, 1);
+    assert.equal(results[0], false);
+  } finally {
+    globalThis.localStorage = originalLocalStorage;
+    setSaveStatusHandler(() => {});
+  }
+});
+
+test("saveState reports success when localStorage write succeeds", () => {
+  const originalLocalStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: () => null,
+    setItem: () => {},
+  };
+
+  const results = [];
+  setSaveStatusHandler((success) => results.push(success));
+
+  try {
+    resetState();
+    setSetting("textSize", 145);
+    saveState();
+    assert.equal(results.length, 1);
+    assert.equal(results[0], true);
+  } finally {
+    globalThis.localStorage = originalLocalStorage;
+    setSaveStatusHandler(() => {});
+  }
 });
