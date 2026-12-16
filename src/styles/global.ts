@@ -100,7 +100,9 @@ body.a11y-profile-dyslexie ${EXCLUDE} {
   text-align: left !important;
 }
 
-${state.largeTargets && state.profile !== "motor" ? `
+${
+  state.largeTargets && state.profile !== "motor"
+    ? `
 /* Larger targets – keep the standalone setting independent of Motor. */
 body.a11y-large-targets ${EXCLUDE}:is(${LARGE_CONTROL_TARGETS}):not(
     input[type="checkbox"]
@@ -117,7 +119,9 @@ body.a11y-large-targets ${EXCLUDE}:is(a[href], [role="link"]) {
   padding-inline: max(0.5em, 8px) !important;
   touch-action: manipulation !important;
 }
-` : ""}
+`
+    : ""
+}
 
 /* Motor – enlarge detected page targets without changing the widget shadow DOM. */
 body.a11y-profile-motor [data-a11y-target="block"]:not(#a11y-widget-root),
@@ -233,6 +237,10 @@ body.a11y-profile-epilepsie ${EXCLUDE} blink {
 }
 
 /* ── Contrast modes ────────────────────────────────────────── */
+html.a11y-contrast-dark {
+  background-color: #000 !important;
+  transition: none !important;
+}
 html.a11y-contrast-dark body {
   background-color: #000 !important;
   color: var(--a11y-high-contrast-color, #fff) !important;
@@ -248,6 +256,10 @@ html.a11y-contrast-dark body > :not(#a11y-widget-root) a {
   color: var(--a11y-high-contrast-link-color, #8ab4f8) !important;
 }
 
+html.a11y-contrast-light {
+  background-color: #fff !important;
+  transition: none !important;
+}
 html.a11y-contrast-light body {
   background-color: #fff !important;
   color: var(--a11y-high-contrast-color, #000) !important;
