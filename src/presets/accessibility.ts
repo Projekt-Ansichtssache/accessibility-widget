@@ -63,6 +63,8 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
   motor: {
     strongFocusRing: true,
     targetSpacing: true,
+    largeTargets: true,
+    doubleClickProtection: true,
     reduceDistractions: true,
     closeOnOutsideClick: false,
     lineHeight: 130,

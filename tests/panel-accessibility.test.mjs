@@ -252,9 +252,18 @@ test("motor settings also affect controls inside the widget shadow root", () => 
 
 test("larger controls mode applies 48px targets to widget controls", () => {
   const css = widgetCSS();
+  assert.ok(
+    css.includes(
+      ':host([data-large-targets]) :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, [role="button"], [onclick]):not(a[href]):not([role="link"])',
+    ),
+  );
   assert.match(
     css,
-    /:host\(\[data-large-targets\]\) :is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)\s*\{\s*min-height: 48px !important;\s*min-width: 48px !important;/,
+    /box-sizing: border-box !important;\s*min-block-size: 48px !important;\s*min-inline-size: 48px !important;\s*touch-action: manipulation !important;/,
+  );
+  assert.match(
+    css,
+    /:host\(\[data-large-targets\]\) :is\(a\[href\], \[role="link"\]\)\s*\{\s*padding-block: max\(0\.75em, 12px\) !important;/,
   );
 });
 

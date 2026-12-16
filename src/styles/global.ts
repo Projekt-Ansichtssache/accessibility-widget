@@ -1,6 +1,10 @@
 import type { Translator, WidgetState } from "../types";
 
 const EXCLUDE = ":not(#a11y-widget-root)";
+const INTERACTIVE_TARGETS =
+  'a[href], area[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
+const LARGE_CONTROL_TARGETS =
+  'button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, summary, [role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
 
 /** CSS injected into the host page; visually identical to the legacy stylesheet. */
 export function buildGlobalCSS(state: WidgetState, t: Translator): string {
@@ -46,6 +50,11 @@ body:is(
   outline-offset: 3px !important;
 }
 
+body ${EXCLUDE}[data-a11y-double-click-armed] {
+  outline: 3px solid #ff6600 !important;
+  outline-offset: 3px !important;
+}
+
 ${
   state.strongFocusRing
     ? `
@@ -69,7 +78,7 @@ body ${EXCLUDE} * {
 ${
   state.targetSpacing
     ? `
-body ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [onclick]) {
+body ${EXCLUDE}:is(${INTERACTIVE_TARGETS}) {
   margin: 0.25em !important;
 }`
     : ""
@@ -91,10 +100,83 @@ body.a11y-profile-dyslexie ${EXCLUDE} {
   text-align: left !important;
 }
 
-/* Larger targets – make every interactive element clearly bigger. */
-body.a11y-large-targets ${EXCLUDE}:is(a, button, input, select, textarea, [role="button"], [role="link"], [onclick]) {
+${state.largeTargets && state.profile !== "motor" ? `
+/* Larger targets – keep the standalone setting independent of Motor. */
+body.a11y-large-targets ${EXCLUDE}:is(${LARGE_CONTROL_TARGETS}):not(
+    input[type="checkbox"]
+  ):not(input[type="radio"]):not(input[type="hidden"]):not(a[href]):not(
+    [role="link"]
+  ) {
+  box-sizing: border-box !important;
+  min-block-size: 48px !important;
+  min-inline-size: 48px !important;
+  touch-action: manipulation !important;
+}
+body.a11y-large-targets ${EXCLUDE}:is(a[href], [role="link"]) {
+  padding-block: max(0.75em, 12px) !important;
+  padding-inline: max(0.5em, 8px) !important;
+  touch-action: manipulation !important;
+}
+` : ""}
+
+/* Motor – enlarge detected page targets without changing the widget shadow DOM. */
+body.a11y-profile-motor [data-a11y-target="block"]:not(#a11y-widget-root),
+body.a11y-profile-motor [data-a11y-target="inline-box"]:not(#a11y-widget-root) {
+  box-sizing: border-box !important;
   min-height: 48px !important;
   min-width: 48px !important;
+  padding: 12px 18px !important;
+  font-size: max(1.15em, 18px) !important;
+  line-height: 1.3 !important;
+  margin: 4px !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+  white-space: normal !important;
+}
+body.a11y-profile-motor [data-a11y-target="inline-box"]:not(#a11y-widget-root) {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+body.a11y-profile-motor [data-a11y-target="inline"]:not(#a11y-widget-root) {
+  display: inline !important;
+  padding: 0.3em 0.25em !important;
+  box-decoration-break: clone !important;
+  -webkit-box-decoration-break: clone !important;
+  font-size: 1.15em !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  text-decoration-thickness: 2px !important;
+  text-underline-offset: 3px !important;
+}
+body.a11y-profile-motor [data-a11y-target="check"]:not(#a11y-widget-root) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  margin: 8px !important;
+  cursor: pointer !important;
+  accent-color: #005fcc !important;
+}
+body.a11y-profile-motor :is(
+    label[data-a11y-target="block"],
+    label[data-a11y-target="inline"],
+    label[data-a11y-target="inline-box"]
+  )
+  :is(input[type="checkbox"], input[type="radio"]) {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  margin: 8px !important;
+  cursor: pointer !important;
+  accent-color: #005fcc !important;
+}
+body.a11y-profile-motor [data-a11y-target][data-a11y-icon-target="true"]:not(
+    #a11y-widget-root
+  ) {
+  min-width: 48px !important;
+  min-height: 48px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 /* Cognitive */
 body.a11y-profile-kognitiv${EXCLUDE},

@@ -16,6 +16,7 @@ import {
 import { createDynamicContent } from "../features/dynamic-content";
 import { createFocusMode } from "../features/focus-mode";
 import { createKeyboardNavigation } from "../features/keyboard-navigation";
+import { createMotorTargets } from "../features/motor-targets";
 import { createDwellClick } from "../features/dwell-click";
 import { createClickGuard } from "../features/click-guard";
 import { createPomodoro } from "../features/pomodoro";
@@ -192,6 +193,7 @@ export function createWidget(
     t,
   );
   const bionic = createBionicReading();
+  const motorTargets = createMotorTargets(getState);
   const collapsible = createCollapsibleParagraphs(getState);
   const outline = createPageOutline(
     get<HTMLElement>(shadow, "#page-outline"),
@@ -203,6 +205,7 @@ export function createWidget(
     motion,
     bionic,
     collapsible,
+    motorTargets,
     outline,
     readingTime,
   });

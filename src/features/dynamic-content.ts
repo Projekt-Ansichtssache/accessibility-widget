@@ -6,6 +6,7 @@ interface DynamicDependencies {
   motion: MotionController;
   bionic: { apply(root: Node): void; restore(): void };
   collapsible: { update(root?: Node): void };
+  motorTargets: { update(root?: Node): void; restore(): void };
   outline: { update(): void };
   readingTime: { schedule(): void };
 }
@@ -42,6 +43,7 @@ export function createDynamicContent({
   motion,
   bionic,
   collapsible,
+  motorTargets,
   outline,
   readingTime,
 }: DynamicDependencies) {
@@ -51,6 +53,8 @@ export function createDynamicContent({
   let observer: MutationObserver | null = null;
   let outlineFrame: number | null = null;
   let currentParagraph: Element | null = null;
+  let motorRefreshTimer: number | null = null;
+  let motorRefreshListenersActive = false;
 
   function cancelOutlineUpdate(): void {
     if (outlineFrame === null) return;
@@ -64,6 +68,32 @@ export function createDynamicContent({
       outlineFrame = null;
       if (getState().summaryMode) outline.update();
     });
+  }
+
+  function scheduleMotorRefresh(): void {
+    if (getState().profile !== "motor" || motorRefreshTimer !== null) return;
+    motorRefreshTimer = window.setTimeout(() => {
+      motorRefreshTimer = null;
+      if (getState().profile === "motor") motorTargets.update(document.body);
+    }, 150);
+  }
+
+  function startMotorRefreshListeners(): void {
+    if (motorRefreshListenersActive) return;
+    motorRefreshListenersActive = true;
+    window.addEventListener("scroll", scheduleMotorRefresh, { passive: true });
+    window.addEventListener("load", scheduleMotorRefresh, true);
+  }
+
+  function stopMotorRefreshListeners(): void {
+    if (motorRefreshTimer !== null) {
+      window.clearTimeout(motorRefreshTimer);
+      motorRefreshTimer = null;
+    }
+    if (!motorRefreshListenersActive) return;
+    motorRefreshListenersActive = false;
+    window.removeEventListener("scroll", scheduleMotorRefresh);
+    window.removeEventListener("load", scheduleMotorRefresh, true);
   }
 
   function updateParagraphHighlight(target: EventTarget | null): void {
@@ -88,6 +118,13 @@ export function createDynamicContent({
 
   function update(): void {
     const state = getState();
+    if (state.profile === "motor") {
+      startMotorRefreshListeners();
+      motorTargets.update(document.body);
+    } else {
+      stopMotorRefreshListeners();
+      motorTargets.restore();
+    }
 
     if (state.bionicReading && !bionicActive) {
       bionic.apply(document.body);
@@ -112,21 +149,30 @@ export function createDynamicContent({
       reduceMotion ||
       state.readingTime ||
       state.collapseLongParagraphs ||
-      state.summaryMode;
+      state.summaryMode ||
+      state.profile === "motor";
 
     if (shouldObserve && !observer) {
       observer = new MutationObserver((records) => {
-        records.forEach((record) =>
+        records.forEach((record) => {
+          if (getState().profile === "motor") {
+            record.removedNodes.forEach((node) => {
+              if (node.nodeType === Node.ELEMENT_NODE) {
+                motorTargets.update(node);
+              }
+            });
+          }
           record.addedNodes.forEach((node) => {
             if (node.nodeType !== Node.ELEMENT_NODE) return;
+            if (getState().profile === "motor") motorTargets.update(node);
             if (getState().bionicReading) bionic.apply(node);
             if (motion.shouldReduceMotion()) {
               motion.pauseWithin(node);
               motion.pauseAnimationsWithin(node);
             }
             if (getState().collapseLongParagraphs) collapsible.update(node);
-          }),
-        );
+          });
+        });
         if (getState().summaryMode && hasHeadingChanges(records))
           scheduleOutlineUpdate();
         readingTime.schedule();

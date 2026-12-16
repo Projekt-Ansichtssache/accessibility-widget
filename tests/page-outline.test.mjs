@@ -307,6 +307,7 @@ test("dynamic heading changes are coalesced and disabling the outline cleans up"
         },
         bionic: { apply() {}, restore() {} },
         collapsible: { update() {} },
+        motorTargets: { update() {}, restore() {} },
         outline: {
           update() {
             outlineUpdates += 1;

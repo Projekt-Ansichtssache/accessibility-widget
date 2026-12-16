@@ -86,6 +86,14 @@ test("dark and light contrast preserve page backgrounds and adapt text colors", 
   assert.match(light, /transition: none !important;/);
 });
 
+test("double-click armed links have a visible selection indicator", () => {
+  const css = buildGlobalCSS(baseState, (key) => key);
+  assert.match(
+    css,
+    /body :not\(#a11y-widget-root\)\[data-a11y-double-click-armed\]\s*\{\s*outline: 3px solid #ff6600 !important;\s*outline-offset: 3px !important;/,
+  );
+});
+
 test("high contrast uses black and yellow with prominent links and focus", () => {
   const css = buildGlobalCSS({ ...baseState, contrast: "high" }, (key) => key);
   const highContrastRules = css.slice(
@@ -966,7 +974,7 @@ test("cognitive profile rules exclude the widget root", () => {
   );
 });
 
-test("larger controls meet target dimensions without oversized forced styling", () => {
+test("motor and standalone target rules provide enlarged accessible targets", () => {
   const css = buildGlobalCSS(
     { ...baseState, largeTargets: true },
     (key) => key,
@@ -976,14 +984,24 @@ test("larger controls meet target dimensions without oversized forced styling", 
     css.indexOf("/* Cognitive */"),
   );
 
-  assert.match(
-    targetRules,
-    /body\.a11y-large-targets :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[role="link"\], \[onclick\]\)/,
+  assert.ok(
+    targetRules.includes(
+      'body.a11y-large-targets :not(#a11y-widget-root):is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, summary,',
+    ),
   );
-  assert.match(targetRules, /min-height: 48px !important;/);
-  assert.match(targetRules, /min-width: 48px !important;/);
-  assert.doesNotMatch(targetRules, /padding:\s*12px 18px/);
-  assert.doesNotMatch(targetRules, /font-size:\s*1\.1em/);
+  assert.match(targetRules, /\[role="checkbox"\]/);
+  assert.match(targetRules, /\[tabindex\]:not\(\[tabindex="-1"\]\)/);
+  assert.match(targetRules, /min-block-size: 48px !important;/);
+  assert.match(targetRules, /min-inline-size: 48px !important;/);
+  assert.match(targetRules, /touch-action: manipulation !important;/);
+  assert.match(targetRules, /padding-block: max\(0\.75em, 12px\) !important;/);
+  assert.match(targetRules, /padding-inline: max\(0\.5em, 8px\) !important;/);
+  assert.match(targetRules, /data-a11y-target="inline"/);
+  assert.match(targetRules, /box-decoration-break: clone !important;/);
+  assert.match(targetRules, /data-a11y-target="check"/);
+  assert.match(targetRules, /data-a11y-icon-target="true"/);
+  assert.match(targetRules, /padding: 12px 18px !important;/);
+  assert.match(targetRules, /font-size: max\(1\.15em, 18px\) !important;/);
   assert.doesNotMatch(
     targetRules,
     /body\.a11y-large-targets\s+#a11y-widget-root/,
@@ -1011,9 +1029,8 @@ test("motor options emit large cursor, stronger focus, and target spacing CSS", 
   );
   assert.match(
     css,
-    /body :not\(#a11y-widget-root\):is\(a, button, input, select, textarea, \[role="button"\], \[onclick\]\)\s*\{\s*margin: 0\.25em !important;/,
+    /body :not\(#a11y-widget-root\):is\(a\[href\], area\[href\], button,[\s\S]*?\[tabindex\]:not\(\[tabindex="-1"\]\)\)\s*\{\s*margin: 0\.25em !important;/,
   );
-  assert.doesNotMatch(css, /padding: 12px 18px !important;/);
   assert.doesNotMatch(css, /font-size: 1\.1em !important;/);
 });
 

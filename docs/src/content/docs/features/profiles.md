@@ -10,11 +10,11 @@ The interface lists six profile labels. The current source defines settings pres
 - **Dyslexia:** typography and spacing adjustments intended to make text easier to follow.
 - **ADHD:** focus and reading aids with reduced visual distractions.
 - **Cognitive:** typography, line width, reduced motion, and calmer timer notices.
-- **Motor skills:** target spacing, a stronger focus ring, reduced distractions, and a more forgiving panel interaction setup.
+- **Motor skills:** enlarges clickable controls, including inline links and script-driven targets detected by their pointer cursor; adds target spacing and stronger focus indicators.
 
 The interface also lists **Epilepsy**. It applies CSS-based animation and transition reduction and pauses autoplaying videos, without a profile-specific settings preset.
 
-The Motor skills profile includes optional controls for a large cursor, stronger focus ring, spacing around interactive targets, double-click protection, and dwell click. The preset enables target spacing and the stronger focus ring; the other motor controls remain opt-in. Double-click protection blocks a rapid second pointer click on the same control for 500 ms. Dwell click activates supported controls when a mouse or pen pointer stays over them for the configured interval (500–3000 ms, 1200 ms by default).
+The Motor skills profile includes controls for a large cursor, stronger focus ring, spacing around interactive targets, double-click protection, and dwell click. Its preset enables larger page targets, target spacing, the stronger focus ring, double-click protection, and reduced distractions; the large cursor and dwell click remain optional. Double-click protection opens links after a confirming second click within 1200 ms. Dwell click activates supported controls when a mouse or pen pointer stays over them for the configured interval (500–3000 ms, 1200 ms by default). Detection is limited to semantic controls and selected elements whose computed cursor is `pointer`; controls hidden in shadow roots, cross-origin frames, or script listeners without a visible pointer cursor cannot be identified this way.
 
 Larger page controls can be enabled separately in the Simple view without selecting the Motor skills profile. The widget can be positioned in any corner, and closing it on an outside click can be turned off. `Alt+A` opens or closes the widget; `Alt+R` toggles the reading ruler. The Simple view also offers an optional keyboard-access enhancement for clearly marked custom controls (`onclick`, `role="button"`, or `role="link"`) that do not already have a `tabindex`. It adds keyboard activation to those controls, but cannot detect or repair every custom widget on a site.
 

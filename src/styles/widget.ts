@@ -21,9 +21,16 @@ export function widgetCSS(): string {
       :host([data-target-spacing]) :is(button, input, select, textarea, [role="button"]) {
         margin: 0.25em !important;
       }
-      :host([data-large-targets]) :is(a, button, input, select, textarea, [role="button"], [role="link"], [onclick]) {
-        min-height: 48px !important;
-        min-width: 48px !important;
+      :host([data-large-targets]) :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, [role="button"], [onclick]):not(a[href]):not([role="link"]) {
+        box-sizing: border-box !important;
+        min-block-size: 48px !important;
+        min-inline-size: 48px !important;
+        touch-action: manipulation !important;
+      }
+      :host([data-large-targets]) :is(a[href], [role="link"]) {
+        padding-block: max(0.75em, 12px) !important;
+        padding-inline: max(0.5em, 8px) !important;
+        touch-action: manipulation !important;
       }
 
       *, *::before, *::after {

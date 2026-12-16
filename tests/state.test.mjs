@@ -351,6 +351,8 @@ test("motor preset applies motor-specific values when assigned", () => {
   Object.assign(state, PROFILE_PRESETS.motor);
   assert.equal(state.strongFocusRing, true);
   assert.equal(state.targetSpacing, true);
+  assert.equal(state.largeTargets, true);
+  assert.equal(state.doubleClickProtection, true);
   assert.equal(state.reduceDistractions, true);
   assert.equal(state.closeOnOutsideClick, false);
   assert.equal(state.lineHeight, 130);
@@ -360,6 +362,8 @@ test("motor preset applies motor-specific values when assigned", () => {
   const motorDefaults = {
     strongFocusRing: false,
     targetSpacing: false,
+    largeTargets: false,
+    doubleClickProtection: false,
     reduceDistractions: false,
     closeOnOutsideClick: true,
     lineHeight: 100,
@@ -371,6 +375,8 @@ test("motor preset applies motor-specific values when assigned", () => {
   });
   assert.equal(deactivated.strongFocusRing, false);
   assert.equal(deactivated.targetSpacing, false);
+  assert.equal(deactivated.largeTargets, false);
+  assert.equal(deactivated.doubleClickProtection, false);
   assert.equal(deactivated.closeOnOutsideClick, true);
   assert.equal(deactivated.lineHeight, 100);
 });
