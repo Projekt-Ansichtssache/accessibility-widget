@@ -104,3 +104,37 @@ All notable changes to this project are documented here.
 -## Technical
 - * Updated the changelog for v1.3.0. [412f4c7](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/412f4c77bee6c8c95426c1d120c522258503f279)
 <!-- ai-changelog:v1.4.0:end -->
+
+<!-- ai-changelog:v1.5.0:start -->
+## [1.5.0] - 2026-12-17
+
+## Added
+- Added dwell click and click guard features for improved accessibility. [524a9e6](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/524a9e61e5618d06015ac439b069e2864ae2245b)
+- Added motor targets feature and enhanced click guard for double-click protection. [0871c49](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/0871c490880cb71442a04ac3995238b1a472cd40)
+- Added options to configure widget positioning, close behavior, cursor size, focus ring strength, target spacing, double-click protection, and dwell click settings. [fad2f73](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/fad2f73c2e78601ac137df64f37350a18f6a0ae9)
+- Added a WordPress plugin package with a disambiguated slug. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+
+## Improved
+- Improved widget positioning and drag functionality; enhanced text adjustments and magnifier behavior. [fad2f73](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/fad2f73c2e78601ac137df64f37350a18f6a0ae9)
+- Enhanced contrast adjustments and state reset functionality. [97c503d](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/97c503d8a0ee6a759af2a3f5d72c15e61ccf77d0)
+- Adapted contrast colors to page backgrounds. [89fbe3d](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/89fbe3da070a9294d8a22cebfe754784e75f5718)
+- Improved dark and light contrast surfaces. [cd972f1](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/cd972f160b36bbd506fe0132fa74448549e38637)
+- Improved code readability in tests by formatting multiline expressions. [14c5a5f](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/14c5a5fef2f598105e228b1255138de02e708859)
+- Updated the WordPress plugin package name to `accessibility-widget-projekt-ansichtssache-wordpress.zip` for clarity. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+- Updated the WordPress plugin build process to output the correct zip file name. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+- Improved widget positioning across the viewport. [f6b29a4](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/f6b29a475aa441ab0d4e20cd40bedb9b61fd8630)
+- Improved dark and light contrast surfaces. [cd972f1](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/cd972f160b36bbd506fe0132fa74448549e38637)
+- Updated the changelog for v1.3.0. [412f4c7](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/412f4c77bee6c8c95426c1d120c522258503f279)
+
+## Fixed
+- Fixed an issue where the WordPress plugin zip file name was not correctly disambiguated. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+
+## Removed
+- No user-facing changes were removed. [e2b45f0](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/e2b45f049021d3b01df60cfe89e4a4a41f35e85f)
+
+## Technical
+- Updated package-lock.json. [a78963c](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/a78963c0448223ec38b1ab9c9134797400b9f247)
+- Updated package-lock.json. [708271d](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/708271d707924f5420c1e7917686572af584e172)
+- Applied automated quality fixes. [7c039e6](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/7c039e6984a4bee5b5701cb6b938895ab435e46c)
+- Simplified test mock and imports. [6cd396e](https://github.com/Projekt-Ansichtssache/accessibility-widget/commit/6cd396e87b6e66e5c3065afbb04976c1c8250773)
+<!-- ai-changelog:v1.5.0:end -->
