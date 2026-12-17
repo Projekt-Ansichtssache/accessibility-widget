@@ -43,6 +43,10 @@ test("dark and light contrast preserve page backgrounds and adapt text colors", 
   const dark = buildGlobalCSS({ ...baseState, contrast: "dark" }, (key) => key);
   assert.match(
     dark,
+    /html\.a11y-contrast-dark \{\s*background-color: #000 !important;/,
+  );
+  assert.match(
+    dark,
     /html\.a11y-contrast-dark body > :not\(#a11y-widget-root\) \*/,
   );
   assert.match(dark, /background-color: #000 !important;/);
@@ -64,6 +68,10 @@ test("dark and light contrast preserve page backgrounds and adapt text colors", 
   const light = buildGlobalCSS(
     { ...baseState, contrast: "light" },
     (key) => key,
+  );
+  assert.match(
+    light,
+    /html\.a11y-contrast-light \{\s*background-color: #fff !important;/,
   );
   assert.match(
     light,
@@ -325,10 +333,7 @@ test("elements-from-point ignores an overlapping dark hero sibling", () => {
 
   try {
     createContrastAdjustments(() => ({ contrast: "high" })).apply();
-    assert.equal(
-      styles.get("--a11y-high-contrast-color").value,
-      "#000000",
-    );
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
   } finally {
     globalThis.document = originalDocument;
     globalThis.getComputedStyle = originalGetComputedStyle;
@@ -389,10 +394,7 @@ test("repeated contrast toggles preserve a readable foreground", () => {
       classes.clear();
       classes.add("a11y-contrast-high");
       adjustments.apply();
-      assert.equal(
-        styles.get("--a11y-high-contrast-color").value,
-        "#000000",
-      );
+      assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
 
       state = {
         contrast: index % 2 === 0 ? "dark" : "light",
@@ -400,10 +402,7 @@ test("repeated contrast toggles preserve a readable foreground", () => {
       classes.clear();
       classes.add(`a11y-contrast-${state.contrast}`);
       adjustments.apply();
-      assert.equal(
-        styles.get("--a11y-high-contrast-color"),
-        undefined,
-      );
+      assert.equal(styles.get("--a11y-high-contrast-color"), undefined);
     }
   } finally {
     globalThis.document = originalDocument;
@@ -484,8 +483,7 @@ test("high contrast refreshes visible dynamic content and stops its watchers", (
       }),
       style: {
         getPropertyValue: (property) => styles.get(property)?.value ?? "",
-        getPropertyPriority: (property) =>
-          styles.get(property)?.priority ?? "",
+        getPropertyPriority: (property) => styles.get(property)?.priority ?? "",
         setProperty: (property, value, priority) =>
           styles.set(property, { value, priority }),
         removeProperty: (property) => styles.delete(property),
@@ -745,17 +743,14 @@ test("contrast sampling uses a consistent color from readable background images"
     const adjustments = createContrastAdjustments(() => ({ contrast: "high" }));
     adjustments.apply();
     assert.equal(sampledImage, true);
-    assert.equal(
-      styles.get("--a11y-high-contrast-color").value,
-      "#ffffff",
-    );
+    assert.equal(styles.get("--a11y-high-contrast-color").value, "#000000");
     assert.equal(
       styles.get("--a11y-high-contrast-link-color").value,
-      "#ffffff",
+      "#005fcc",
     );
     assert.equal(
       styles.get("--a11y-high-contrast-outline-color").value,
-      "#000000",
+      "#ffffff",
     );
     assert.equal(
       styles.get("-webkit-text-stroke").value,
@@ -895,11 +890,11 @@ test("contrast sampling uses one image-wide color for text over a background ima
     assert.deepEqual(sampledPoint, [50, 50]);
     assert.equal(
       text.style.getPropertyValue("--a11y-high-contrast-color"),
-      "#ffffff",
+      "#000000",
     );
     assert.equal(
       text.style.getPropertyValue("--a11y-high-contrast-outline-color"),
-      "#000000",
+      "#ffffff",
     );
     assert.equal(
       text.style.getPropertyValue("-webkit-text-stroke"),

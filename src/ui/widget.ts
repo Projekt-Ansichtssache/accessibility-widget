@@ -59,8 +59,12 @@ export function syncWidgetPosition(
   x: number | null = null,
   y: number | null = null,
 ): void {
-  let atTop = position.startsWith("top");
-  let atRight = position.endsWith("right");
+  let opensDown = position.startsWith("top");
+  let opensRight = position.endsWith("left");
+  host.style.top = "0";
+  host.style.right = "0";
+  host.style.bottom = "0";
+  host.style.left = "0";
 
   if (x !== null && y !== null) {
     const bounds = wrapper.getBoundingClientRect();
@@ -72,34 +76,24 @@ export function syncWidgetPosition(
       Math.min(1, Math.max(0, y)) *
         Math.max(0, window.innerHeight - bounds.height),
     );
-    atTop = top + bounds.height / 2 >= window.innerHeight / 2;
-    atRight = left + bounds.width / 2 >= window.innerWidth / 2;
+    opensDown = top + bounds.height / 2 < window.innerHeight / 2;
+    opensRight = left + bounds.width / 2 < window.innerWidth / 2;
 
-    for (const element of [host, wrapper]) {
-      element.style.top = `${top}px`;
-      element.style.bottom = "";
-      element.style.left = `${left}px`;
-      element.style.right = "";
-    }
-
-    panel.style.top = atTop ? "" : "70px";
-    panel.style.bottom = atTop ? "70px" : "";
-    panel.style.left = atRight ? "" : "0";
-    panel.style.right = atRight ? "0" : "";
-    return;
+    wrapper.style.top = `${top}px`;
+    wrapper.style.bottom = "";
+    wrapper.style.left = `${left}px`;
+    wrapper.style.right = "";
+  } else {
+    wrapper.style.top = opensDown ? "20px" : "";
+    wrapper.style.bottom = opensDown ? "" : "20px";
+    wrapper.style.left = opensRight ? "20px" : "";
+    wrapper.style.right = opensRight ? "" : "20px";
   }
 
-  for (const element of [host, wrapper]) {
-    element.style.top = atTop ? "20px" : "";
-    element.style.bottom = atTop ? "" : "20px";
-    element.style.left = atRight ? "" : "20px";
-    element.style.right = atRight ? "20px" : "";
-  }
-
-  panel.style.top = atTop ? "70px" : "";
-  panel.style.bottom = atTop ? "" : "70px";
-  panel.style.left = atRight ? "" : "0";
-  panel.style.right = atRight ? "0" : "";
+  panel.style.top = opensDown ? "70px" : "";
+  panel.style.bottom = opensDown ? "" : "70px";
+  panel.style.left = opensRight ? "0" : "";
+  panel.style.right = opensRight ? "" : "0";
 }
 
 /** Creates the shadow-DOM widget and connects all feature controllers. */
@@ -113,7 +107,8 @@ export function createWidget(
 
   const host = document.createElement("div");
   host.id = CONFIG.widgetId;
-  host.style.cssText = "position:fixed;bottom:20px;left:20px;z-index:999999;";
+  host.style.cssText =
+    "position:fixed;inset:0;z-index:999999;pointer-events:none;";
   host.toggleAttribute("data-reduced-motion", motion.shouldReduceMotion());
   document.body.appendChild(host);
 

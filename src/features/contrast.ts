@@ -139,6 +139,36 @@ function sampleGradient(backgroundImage: string): ColorLayer | null {
 
 /** Computes accessible complementary text and border colors for high contrast. */
 export function createContrastAdjustments(getState: () => WidgetState) {
+  const surfaces = new Map<HTMLElement, { value: string; priority: string }>();
+
+function restoreSurfaces(): void {
+  surfaces.forEach(({ value, priority }, element) => {
+    if (value) element.style.setProperty("background-color", value, priority);
+    else element.style.removeProperty("background-color");
+  });
+  surfaces.clear();
+}
+
+function adjustSurfaces(mode: "dark" | "light"): void {
+  const text: RGBColor = mode === "dark" ? [255, 255, 255] : [0, 0, 0];
+  const surface = mode === "dark" ? "#121212" : "#ffffff";
+
+  [
+    document.documentElement,
+    ...Array.from(document.querySelectorAll<HTMLElement>(CONTRAST_TARGETS)),
+  ].forEach((element) => {
+    if (surfaces.has(element)) return;
+    const layer = parseColor(getComputedStyle(element).backgroundColor);
+    if (!layer || layer.alpha <= 0.3) return;
+    if (contrastRatio(text, layer.color) >= 7) return;
+
+    surfaces.set(element, {
+      value: element.style.getPropertyValue("background-color"),
+      priority: element.style.getPropertyPriority("background-color"),
+    });
+    element.style.setProperty("background-color", surface, "important");
+  });
+}
   const originals = new Map<HTMLElement, OriginalStyle>();
   const sampledImages = new WeakMap<
     HTMLImageElement,
@@ -206,6 +236,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
   }
 
   function restore(): void {
+    restoreSurfaces();
     stopWatching();
     originals.forEach((original, element) => {
       if (element.isConnected) restoreElement(element, original);
@@ -536,9 +567,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
       originals.set(element, {
         borderColor: element.style.getPropertyValue("border-color"),
         borderPriority: element.style.getPropertyPriority("border-color"),
-        contrastColor: element.style.getPropertyValue(
-          CONTRAST_COLOR_PROPERTY,
-        ),
+        contrastColor: element.style.getPropertyValue(CONTRAST_COLOR_PROPERTY),
         contrastPriority: element.style.getPropertyPriority(
           CONTRAST_COLOR_PROPERTY,
         ),
@@ -566,9 +595,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
     }
 
     const background = getBackgroundColor(element);
-    const palette = background.hasImage
-      ? { foreground: "#ffffff", outline: "#000000" }
-      : getHighContrastPalette(background.color);
+    const palette = getHighContrastPalette(background.color);
     element.style.setProperty(
       CONTRAST_COLOR_PROPERTY,
       palette.foreground,
@@ -577,11 +604,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
     if (element.tagName === "A") {
       element.style.setProperty(
         CONTRAST_LINK_COLOR_PROPERTY,
-        background.hasImage
-          ? "#ffffff"
-          : palette.foreground === "#000000"
-            ? "#005fcc"
-            : "#ffeb3b",
+        palette.foreground === "#000000" ? "#005fcc" : "#ffeb3b",
         "important",
       );
     }
@@ -626,8 +649,12 @@ export function createContrastAdjustments(getState: () => WidgetState) {
   }
 
   function refreshVisible(): void {
-    if (getState().contrast !== "high") return;
-
+    const mode = getState().contrast;
+if (mode === "dark" || mode === "light") {
+  adjustSurfaces(mode);
+  return;
+}
+if (mode !== "high") return;
     imageSamplesForApply = new Map();
     const root = document.documentElement;
     const highContrastWasActive = root.classList.contains("a11y-contrast-high");
@@ -679,9 +706,7 @@ export function createContrastAdjustments(getState: () => WidgetState) {
           ...Array.from(record.addedNodes),
           ...Array.from(record.removedNodes),
         ];
-        return (
-          changedNodes.length === 0 || !changedNodes.every(isWithinWidget)
-        );
+        return changedNodes.length === 0 || !changedNodes.every(isWithinWidget);
       });
       if (hasPageMutation) scheduleRefresh();
     });
@@ -705,12 +730,19 @@ export function createContrastAdjustments(getState: () => WidgetState) {
 
   function apply(): void {
     const contrastMode = getState().contrast;
-    if (contrastMode === "high") startWatching();
-    else stopWatching();
-    if (!["dark", "light", "high"].includes(contrastMode)) {
+    if (contrastMode === "dark" || contrastMode === "light") {
+      restore();
+      adjustSurfaces(contrastMode);
+      startWatching(); // auch nachgeladene Inhalte erfassen
+      return;
+    }
+    if (contrastMode !== "high") {
       restore();
       return;
     }
+
+    restoreSurfaces(); // beim Wechsel von Dunkel/Hell zu Hoher Kontrast
+    startWatching();
 
     const root = document.documentElement;
     const highContrastWasActive = root.classList.contains("a11y-contrast-high");
@@ -720,11 +752,6 @@ export function createContrastAdjustments(getState: () => WidgetState) {
       if (element.isConnected) restoreElement(element, original);
       else originals.delete(element);
     });
-
-    if (contrastMode !== "high") {
-      restore();
-      return;
-    }
 
     imageSamplesForApply = new Map();
     try {
