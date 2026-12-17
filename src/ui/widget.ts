@@ -402,7 +402,7 @@ export function createWidget(
       shadow
         .querySelectorAll<HTMLDetailsElement>("[data-profile-settings]")
         .forEach((details) => {
-          details.open = details.dataset.profileSettings === "general";
+          details.open = false;
         });
       tabs.switchTab("btn-reading");
       applyTranslations(shadow, language());

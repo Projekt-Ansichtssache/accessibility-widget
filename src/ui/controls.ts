@@ -250,23 +250,16 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           state.profile = state.profile === profile ? null : profile;
         }
 
-        let scrollTarget: HTMLElement | null = null;
         shadow
           .querySelectorAll<HTMLElement>("[data-profile-settings]")
           .forEach((details) => {
-            details.toggleAttribute(
-              "open",
-              details.dataset.profileSettings === "general" ||
-                (state.profile === profile &&
-                  details.dataset.profileSettings === profile),
-            );
-            if (details.hasAttribute("open")) scrollTarget = details;
+            details.toggleAttribute("open", false);
           });
 
         hooks.applyChange();
         hooks.onProfileChange(profileName, state.profile === profile);
         if (preset && state.profile === profile)
-          hooks.onPresetApplied(scrollTarget);
+          hooks.onPresetApplied(null);
       });
     });
 

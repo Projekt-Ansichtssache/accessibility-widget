@@ -46,7 +46,7 @@
   "keyboardNavigationDescription": "Voegt toetsenbordbediening toe aan herkende aangepaste links en knoppen (Tab, Enter/Spatie). Sommige bedieningselementen blijven mogelijk ontoegankelijk.",
   "cognitive": "Cognitief",
   "enableCognitiveProfile": "Cognitief profiel inschakelen",
-  "reduceMotionProfile": "Beweging en visuele effecten verminderen",
+  "reduceMotionProfile": "Beweging verminderen",
   "profileEnabled": "Profiel geactiveerd: {profile}",
   "profileDisabled": "Profiel gedeactiveerd: {profile}",
   "contrast": "Contrast",

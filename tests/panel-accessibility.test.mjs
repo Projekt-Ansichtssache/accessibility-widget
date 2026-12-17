@@ -71,6 +71,7 @@ test("profile buttons expose their initial pressed state", () => {
   assert.match(markup, /data-profile="vision" aria-pressed="false"/);
   assert.match(markup, /data-profile="epilepsie"[^>]*reduceMotionProfile/);
   assert.doesNotMatch(markup, /aria-label="epilepsy"/);
+  assert.doesNotMatch(markup, /<details[^>]*\bopen\b/);
 });
 
 test("motor profile exposes cursor, focus ring, and target spacing settings", () => {

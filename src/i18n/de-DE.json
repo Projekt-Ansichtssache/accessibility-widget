@@ -46,7 +46,7 @@
   "keyboardNavigationDescription": "Ergänzt Tastaturbedienung für erkannte eigene Links und Schaltflächen (Tab, Enter/Leertaste). Nicht alle Website-Elemente werden erkannt.",
   "cognitive": "Kognitiv",
   "enableCognitiveProfile": "Profil Kognitiv aktivieren",
-  "reduceMotionProfile": "Bewegung und visuelle Effekte reduzieren",
+  "reduceMotionProfile": "Bewegung reduzieren",
   "profileEnabled": "Profil aktiviert: {profile}",
   "profileDisabled": "Profil deaktiviert: {profile}",
   "contrast": "Kontrast",

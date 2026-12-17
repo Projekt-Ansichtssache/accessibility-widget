@@ -46,7 +46,7 @@
   "keyboardNavigationDescription": "Añade soporte de teclado a enlaces y botones personalizados reconocidos (Tabulador, Intro/Espacio). Algunos controles del sitio podrían seguir sin ser accesibles.",
   "cognitive": "Cognitivo",
   "enableCognitiveProfile": "Activar perfil cognitivo",
-  "reduceMotionProfile": "Reducir movimiento y efectos visuales",
+  "reduceMotionProfile": "Reducir movimiento",
   "profileEnabled": "Perfil activado: {profile}",
   "profileDisabled": "Perfil desactivado: {profile}",
   "contrast": "Contraste",

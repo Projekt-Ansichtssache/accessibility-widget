@@ -391,7 +391,7 @@ export function buildPanelMarkup(
             </div>
 
             <div class="tab-panel" id="tab-reading" role="tabpanel" aria-labelledby="btn-reading">
-              <details class="profile-disclosure" data-profile-settings="general" open>
+              <details class="profile-disclosure" data-profile-settings="general">
                 <summary data-i18n="generalReadingAids">${t("generalReadingAids")}</summary>
                 <div class="profile-settings-content reading-aids-grid">
                   <div class="section-label" data-i18n="reading">${t("reading")}</div>

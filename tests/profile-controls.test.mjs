@@ -23,6 +23,13 @@ const { setupControls, getState, resetState } = await import(moduleUrl);
 
 test("profile changes report the localized name and resulting active state", () => {
   const listeners = new Map();
+  const details = ["general", "motor"].map((profileSettings) => ({
+    dataset: { profileSettings },
+    open: false,
+    toggleAttribute(name, enabled) {
+      if (name === "open") this.open = enabled;
+    },
+  }));
   const profileButton = {
     dataset: { profile: "motor" },
     querySelector: (selector) =>
@@ -32,7 +39,11 @@ test("profile changes report the localized name and resulting active state", () 
   const shadow = {
     querySelector: () => null,
     querySelectorAll: (selector) =>
-      selector === ".profile-btn" ? [profileButton] : [],
+      selector === ".profile-btn"
+        ? [profileButton]
+        : selector === "[data-profile-settings]"
+          ? details
+          : [],
   };
   const changes = [];
 
@@ -45,7 +56,7 @@ test("profile changes report the localized name and resulting active state", () 
       onReset() {},
       onProfileChange: (profileName, enabled) =>
         changes.push({ profileName, enabled }),
-      onPresetApplied() {},
+      onPresetApplied: (target) => changes.push(["preset applied", target]),
       onSpeech() {},
       onTimer() {},
       onTimerSettingChange() {},
@@ -55,11 +66,14 @@ test("profile changes report the localized name and resulting active state", () 
   );
 
   listeners.get("click")();
+  assert.deepEqual(details.map((item) => item.open), [false, false]);
   listeners.get("click")();
+  assert.deepEqual(details.map((item) => item.open), [false, false]);
 
   assert.deepEqual(changes, [
     "apply",
     { profileName: "Motor skills", enabled: true },
+    ["preset applied", null],
     "apply",
     { profileName: "Motor skills", enabled: false },
   ]);

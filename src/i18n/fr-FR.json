@@ -46,7 +46,7 @@
   "keyboardNavigationDescription": "Ajoute la navigation au clavier aux liens et boutons personnalisés détectés (Tabulation, Entrée/Espace). Certains contrôles du site peuvent rester inaccessibles.",
   "cognitive": "Cognitif",
   "enableCognitiveProfile": "Activer le profil cognitif",
-  "reduceMotionProfile": "Réduire les mouvements et effets visuels",
+  "reduceMotionProfile": "Réduire les mouvements",
   "profileEnabled": "Profil activé : {profile}",
   "profileDisabled": "Profil désactivé : {profile}",
   "contrast": "Contraste",
