@@ -10,7 +10,7 @@ The installable WordPress integration is in [`integrations/wordpress`](integrati
 
 ## Features
 
-- **Profiles and display:** presets for vision, dyslexia, ADHD, cognitive, motor, and epilepsy settings. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
+- **Profiles and display:** presets for vision, dyslexia, ADHD, cognitive, motor, and reduced motion and visual effects. The reduced-motion preset lowers animations and visual distractions; it does not detect seizure risks, prevent seizures, or make page content safe. Display controls include text size, line height, letter and word spacing, alignment, reading fonts, contrast, color themes, grayscale, and link or heading highlighting.
 - **Motor assistance:** optional large cursor, strong focus ring, target spacing, double-click protection, and dwell click. Dwell click activates supported controls after the pointer remains over them for the configured 500–3000 ms interval (1200 ms by default); double-click protection suppresses a rapid second pointer click on the same target.
 - **Widget controls:** place the widget in any corner or drag its trigger to a custom position, optionally keep it open after outside clicks, use `Alt+A` to open or close it and `Alt+R` to toggle the reading ruler.
 - **Reading and focus:** reading ruler, focus mode, reading magnifier, reading progress, estimated reading time, page outline, paragraph and sentence highlighting, distraction reduction, Bionic Reading, collapsible long paragraphs, and a Pomodoro timer.

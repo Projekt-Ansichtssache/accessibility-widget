@@ -11,7 +11,14 @@ import { createWidget } from "./ui/widget";
  * Standalone IIFE entry point. No exports and no runtime dependencies:
  * the built script only initialises itself on the host page.
  */
+const initializationKey = Symbol.for(
+  "projekt-ansichtssache.accessibility-widget.initialized",
+);
+
 function init(): void {
+  const initializedWindow = window as unknown as Record<symbol, unknown>;
+  if (initializedWindow[initializationKey]) return;
+
   loadState();
 
   const translator = (
@@ -38,6 +45,7 @@ function init(): void {
 
   globalStyles.apply();
   createWidget(globalStyles, motion);
+  initializedWindow[initializationKey] = true;
 }
 
 if (document.readyState === "loading") {

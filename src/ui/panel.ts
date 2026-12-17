@@ -340,8 +340,8 @@ export function buildPanelMarkup(
                 <button class="profile-btn" data-profile="kognitiv" aria-pressed="${state.profile === "kognitiv"}" data-i18n-label="cognitive" aria-label="${t("cognitive")}">
                   <span class="profile-icon">💡</span><span class="profile-name" data-i18n="cognitive">${t("cognitive")}</span>
                 </button>
-                <button class="profile-btn" data-profile="epilepsie" aria-pressed="${state.profile === "epilepsie"}" data-i18n-label="epilepsy" aria-label="${t("epilepsy")}">
-                  <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="epilepsy">${t("epilepsy")}</span>
+                <button class="profile-btn" data-profile="epilepsie" aria-pressed="${state.profile === "epilepsie"}" data-i18n-label="reduceMotionProfile" aria-label="${t("reduceMotionProfile")}">
+                  <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="reduceMotionProfile">${t("reduceMotionProfile")}</span>
                 </button>
               </div>
               ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "largeTargets" })}

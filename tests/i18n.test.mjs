@@ -73,6 +73,12 @@ test("range stepper labels are localized", () => {
   }
 });
 
+test("the motion preset is described by its effects rather than a medical condition", () => {
+  assert.match(sourceDictionary.reduceMotionProfile, /motion|visual effects/i);
+  assert.doesNotMatch(sourceDictionary.reduceMotionProfile, /epilepsy|seizure/i);
+  assert.match(dictionaries["de-DE"].reduceMotionProfile, /Bewegung/);
+});
+
 test("non-empty locale catalogs share the English key set", () => {
   for (const locale of locales) {
     const dictionary = dictionaries[locale];

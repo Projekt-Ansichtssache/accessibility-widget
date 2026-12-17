@@ -69,6 +69,8 @@ test("profile buttons expose their initial pressed state", () => {
     /data-profile="kognitiv" aria-pressed="true" data-i18n-label="cognitive" aria-label="cognitive"/,
   );
   assert.match(markup, /data-profile="vision" aria-pressed="false"/);
+  assert.match(markup, /data-profile="epilepsie"[^>]*reduceMotionProfile/);
+  assert.doesNotMatch(markup, /aria-label="epilepsy"/);
 });
 
 test("motor profile exposes cursor, focus ring, and target spacing settings", () => {
