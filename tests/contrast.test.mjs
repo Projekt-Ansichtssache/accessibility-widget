@@ -389,6 +389,12 @@ test("repeated contrast toggles preserve a readable foreground", () => {
       add: (name) => classes.add(name),
       remove: (name) => classes.delete(name),
     },
+    style: {
+      getPropertyValue: () => "",
+      getPropertyPriority: () => "",
+      setProperty() {},
+      removeProperty() {},
+    },
   };
   const styles = new Map();
   const element = {
@@ -607,6 +613,12 @@ test("contrast adjustment samples original backgrounds and restores inline style
       contains: (name) => classes.has(name),
       add: (name) => classes.add(name),
       remove: (name) => classes.delete(name),
+    },
+    style: {
+      getPropertyValue: () => "",
+      getPropertyPriority: () => "",
+      setProperty() {},
+      removeProperty() {},
     },
   };
   const styles = new Map([

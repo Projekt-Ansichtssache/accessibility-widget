@@ -85,16 +85,9 @@ class MockElement {
 
   closest(selector) {
     const selectors = selector.split(",").map((item) => item.trim());
-    let current = this;
-    while (current) {
-      if (
-        current.nodeType === 1 &&
-        selectors.some((item) => current.matches(item))
-      )
-        return current;
-      current = current.parentElement;
-    }
-    return null;
+    if (this.nodeType === 1 && selectors.some((item) => this.matches(item)))
+      return this;
+    return this.parentElement?.closest(selector) ?? null;
   }
 
   matches(selector) {

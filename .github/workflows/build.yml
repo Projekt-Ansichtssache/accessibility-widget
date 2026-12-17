@@ -68,6 +68,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Build
         run: npm run build
 
@@ -89,5 +92,9 @@ jobs:
           path: |
             dist/accessibility-widget.js
             dist/accessibility-widget.min.js
+            dist/accessibility-widget.embedded-fonts.min.js
+            dist/THIRD-PARTY-NOTICES.txt
+            dist/self-hosted/
             dist/accessibility-widget-chrome.zip
             dist/accessibility-widget-firefox.zip
+            dist/wordpress/accessibility-widget-projekt-ansichtssache-wordpress.zip

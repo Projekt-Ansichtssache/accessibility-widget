@@ -76,13 +76,9 @@ class MockElement {
   }
 
   closest(selector) {
-    let current = this;
-    while (current) {
-      if (selector === "#a11y-widget-root" && current.id === "a11y-widget-root")
-        return current;
-      current = current.parentElement;
-    }
-    return null;
+    if (selector === "#a11y-widget-root" && this.id === "a11y-widget-root")
+      return this;
+    return this.parentElement?.closest(selector) ?? null;
   }
 
   getBoundingClientRect() {
