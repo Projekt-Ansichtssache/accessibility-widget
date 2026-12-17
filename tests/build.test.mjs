@@ -44,7 +44,9 @@ test("both standalone IIFE bundles are produced", () => {
     );
     assert.ok(bundle.includes("a11y-widget-state"));
     assert.ok(bundle.includes("a11y-widget-root"));
-    assert.ok(bundle.includes("projekt-ansichtssache.accessibility-widget.initialized"));
+    assert.ok(
+      bundle.includes("projekt-ansichtssache.accessibility-widget.initialized"),
+    );
   }
   assert.ok(
     statSync(minifiedPath).size < statSync(readablePath).size,

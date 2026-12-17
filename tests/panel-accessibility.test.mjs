@@ -74,11 +74,15 @@ test("profile buttons expose their initial pressed state", () => {
 
 test("each profile button describes its own pre-rendered tooltip", () => {
   const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
-  const ids = [...markup.matchAll(/class="profile-btn"[^>]*aria-describedby="([^"]+)"/g)].map((match) => match[1]);
+  const ids = [
+    ...markup.matchAll(/class="profile-btn"[^>]*aria-describedby="([^"]+)"/g),
+  ].map((match) => match[1]);
   assert.equal(ids.length, 6);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) {
-    const tooltip = markup.match(new RegExp(`<[^>]+id="${id}"[^>]*role="tooltip"[^>]*>`));
+    const tooltip = markup.match(
+      new RegExp(`<[^>]+id="${id}"[^>]*role="tooltip"[^>]*>`),
+    );
     assert.ok(tooltip, `${id} must reference a tooltip element`);
     assert.doesNotMatch(tooltip[0], /tabindex|aria-live|aria-haspopup|title=/);
   }
@@ -87,9 +91,15 @@ test("each profile button describes its own pre-rendered tooltip", () => {
 
 test("profile tooltip styles support hover, focus visibility, themes, and wrapping", () => {
   const css = widgetCSS();
-  assert.match(css, /\.profile-btn\[data-tooltip-open="true"\] \.profile-tooltip/);
+  assert.match(
+    css,
+    /\.profile-btn\[data-tooltip-open="true"\] \.profile-tooltip/,
+  );
   assert.match(css, /\.profile-tooltip[^}]*overflow-wrap:\s*anywhere/s);
-  assert.match(css, /\.profile-tooltip[^}]*max-inline-size:\s*min\(280px, calc\(100vw - 48px\)\)/s);
+  assert.match(
+    css,
+    /\.profile-tooltip[^}]*max-inline-size:\s*min\(280px, calc\(100vw - 48px\)\)/s,
+  );
   assert.match(css, /:host\(\[data-dark-theme\]\) \.profile-tooltip/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
 });

@@ -121,13 +121,9 @@ test("high contrast and enlarged typography apply together to flowing text", () 
   }));
   let nodeIndex = -1;
   const originalGlobals = new Map(
-    [
-      "document",
-      "HTMLElement",
-      "NodeFilter",
-      "getComputedStyle",
-      "window",
-    ].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]),
+    ["document", "HTMLElement", "NodeFilter", "getComputedStyle", "window"].map(
+      (key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)],
+    ),
   );
   const classes = new Set();
   const classList = {

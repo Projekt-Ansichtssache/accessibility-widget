@@ -19,7 +19,8 @@ const bundled = await build({
   logLevel: "silent",
 });
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
-const { setupControls, setupProfileTooltips, getState, resetState } = await import(moduleUrl);
+const { setupControls, setupProfileTooltips, getState, resetState } =
+  await import(moduleUrl);
 
 test("profile tooltips persist across focus and pointer states, dismiss with Escape, and reopen", () => {
   const handlers = new Map();
@@ -30,18 +31,28 @@ test("profile tooltips persist across focus and pointer states, dismiss with Esc
   };
   const button = {
     dataset: { tooltipOpen: "false" },
-    querySelector: (selector) => selector === "[role='tooltip']" ? tooltip : null,
+    querySelector: (selector) =>
+      selector === "[role='tooltip']" ? tooltip : null,
     addEventListener: (type, listener) => handlers.set(type, listener),
   };
   setupProfileTooltips({ querySelectorAll: () => [button] });
-  const fire = (type, event = {}) => handlers.get(type)({
-    key: "", pointerType: "mouse", preventDefault() {}, stopPropagation() {}, ...event,
-  });
+  const fire = (type, event = {}) =>
+    handlers.get(type)({
+      key: "",
+      pointerType: "mouse",
+      preventDefault() {},
+      stopPropagation() {},
+      ...event,
+    });
 
   fire("pointerenter");
   assert.equal(button.dataset.tooltipOpen, "true");
   fire("pointerleave", { relatedTarget: tooltip });
-  assert.equal(button.dataset.tooltipOpen, "true", "moving onto tooltip keeps it open");
+  assert.equal(
+    button.dataset.tooltipOpen,
+    "true",
+    "moving onto tooltip keeps it open",
+  );
   tooltipHandlers.get("pointerenter")();
   assert.equal(button.dataset.tooltipOpen, "true");
   fire("pointerleave");
@@ -53,21 +64,41 @@ test("profile tooltips persist across focus and pointer states, dismiss with Esc
   let stopped = false;
   fire("keydown", {
     key: "Escape",
-    preventDefault() { prevented = true; },
-    stopPropagation() { stopped = true; },
+    preventDefault() {
+      prevented = true;
+    },
+    stopPropagation() {
+      stopped = true;
+    },
   });
   assert.equal(button.dataset.tooltipOpen, "false");
   assert.equal(prevented, true);
   assert.equal(stopped, true, "Escape does not bubble to close the panel");
-  assert.equal(button.dataset.tooltipOpen, "false", "focus remains but dismissal persists");
+  assert.equal(
+    button.dataset.tooltipOpen,
+    "false",
+    "focus remains but dismissal persists",
+  );
   fire("blur");
   fire("focus");
-  assert.equal(button.dataset.tooltipOpen, "true", "tooltip reopens after leaving and re-entering focus");
+  assert.equal(
+    button.dataset.tooltipOpen,
+    "true",
+    "tooltip reopens after leaving and re-entering focus",
+  );
   fire("blur");
   fire("pointerenter", { pointerType: "touch" });
-  assert.equal(button.dataset.tooltipOpen, "false", "touch pointer does not trigger a tooltip");
+  assert.equal(
+    button.dataset.tooltipOpen,
+    "false",
+    "touch pointer does not trigger a tooltip",
+  );
   fire("pointerenter");
-  assert.equal(button.dataset.tooltipOpen, "true", "tooltip reopens on a new hover");
+  assert.equal(
+    button.dataset.tooltipOpen,
+    "true",
+    "tooltip reopens on a new hover",
+  );
 });
 
 test("profile changes report the localized name and resulting active state", () => {
