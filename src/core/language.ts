@@ -110,14 +110,22 @@ export function normalizeLanguage(value: unknown): Language {
 }
 
 /**
- * Determine the active locale. A manual selection always wins. Browser
- * languages are checked for exact locale matches first; only then is a unique
- * language prefix used. Unknown languages fall back to `en-US`.
+ * Determine the active locale. A manual selection wins, followed by the
+ * embedding page's declared language and then the browser's preferred
+ * languages. Unknown languages fall back to `en-US`.
  */
 export function detectLanguage(language: Language): EffectiveLanguage {
   if (language !== "auto") {
     const manual = resolveLocale(language);
     if (manual) return manual;
+  }
+
+  if (typeof document !== "undefined") {
+    const pageLanguage = document.documentElement?.lang;
+    if (pageLanguage) {
+      const pageLocale = resolveLocale(pageLanguage);
+      if (pageLocale) return pageLocale;
+    }
   }
 
   const browserLanguages = getBrowserLanguages()

@@ -45,6 +45,10 @@ export function widgetCSS(): string {
       .wrapper {
         position: absolute;
         z-index: 999999;
+        pointer-events: none;
+      }
+      .trigger-btn,
+      .panel {
         pointer-events: auto;
       }
 
@@ -1038,6 +1042,13 @@ export function widgetCSS(): string {
           top: 120px;
           right: 12px;
           left: auto;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .panel {
+          width: min(380px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+          max-height: min(80dvh, calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
         }
       }
 

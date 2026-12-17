@@ -33,6 +33,10 @@ Copy the entire `self-hosted/` directory from the release. It contains the scrip
 <script src="/assets/self-hosted/accessibility-widget.min.js" defer></script>
 ```
 
+This variant serves the widget script and all optional reading fonts from your own site. It makes no requests to jsDelivr or external font providers when used with a same-origin path. Keep the complete directory structure, including all files under `fonts/` and `THIRD-PARTY-NOTICES.txt`.
+
+For CMS-specific instructions, see [Joomla](/getting-started/joomla/) and [TYPO3](/getting-started/typo3/). The [WordPress integration](https://github.com/Projekt-Ansichtssache/accessibility-widget/tree/main/integrations/wordpress) also uses the locally bundled variant by default.
+
 Serve the selected script over HTTPS with a JavaScript content type. Add the script and, for option 3, its font files to your normal deployment and cache invalidation process. Do not include more than one variant on a page.
 
 ## Other ways to obtain the bundle

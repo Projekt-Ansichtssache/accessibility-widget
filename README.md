@@ -19,6 +19,10 @@ The installable WordPress integration is in [`integrations/wordpress`](integrati
 
 Some options depend on browser support, including speech synthesis, Web Audio, `MutationObserver`, and CSS Custom Highlight. Optional reading fonts are fetched from their configured font providers when selected.
 
+## Accessibility responsibilities
+
+This frontend widget provides optional presentation and reading controls; it does not replace accessible site content or accessible components. It cannot reliably supply missing `alt` text for images or controls, add missing labels to forms, or repair inaccessible third-party widgets. Maintain these in the CMS content and templates (Joomla, WordPress, or TYPO3) and with the third-party provider. See the [integration limitations and troubleshooting guide](docs/src/content/docs/getting-started/introduction.md#what-it-can-and-cannot-do).
+
 ## Architecture
 
 `src/index.ts` is the browser entry point. The TypeScript source is organized into `core/` (configuration, state, storage, language, and events), `features/` (individual reading and display behaviors), `ui/` (widget panel and controls), `styles/`, `presets/`, `types/`, and `i18n/`.

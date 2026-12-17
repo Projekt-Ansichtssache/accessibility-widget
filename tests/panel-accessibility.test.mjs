@@ -22,7 +22,7 @@ async function bundleModule(entryPoint) {
 
 const [
   { buildPanelMarkup, syncProfileButtons, syncViewMode },
-  { DEFAULTS },
+  { CONFIG, DEFAULTS },
   { widgetCSS },
   { syncWidgetPosition },
 ] = await Promise.all([
@@ -34,6 +34,11 @@ const [
 const english = JSON.parse(
   readFileSync(path.join(root, "src", "i18n", "en-US.json"), "utf8"),
 );
+const widgetSource = readFileSync(
+  path.join(root, "src", "ui", "widget.ts"),
+  "utf8",
+);
+const tabsSource = readFileSync(path.join(root, "src", "ui", "tabs.ts"), "utf8");
 
 function visibleText(markup) {
   return markup
@@ -54,6 +59,37 @@ test("profile tab is removed while profile settings remain in reading aids", () 
   assert.doesNotMatch(markup, /id="btn-profiles"|id="tab-profiles"/);
   assert.match(markup, /id="simple-profile-options"/);
   assert.match(markup, /data-profile="kognitiv"/);
+});
+
+test("panel tabs use roving tabindex and expose one selected tab", () => {
+  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
+  const tabs = [...markup.matchAll(/<button class="[^"]*\btab\b[^"]*"[^>]*>/g)].map(
+    ([tag]) => tag,
+  );
+
+  assert.ok(tabs.length >= 2);
+  assert.equal(tabs.filter((tag) => /aria-selected="true"/.test(tag)).length, 1);
+  assert.equal(tabs.filter((tag) => /tabindex="0"/.test(tag)).length, 1);
+  assert.ok(tabs.every((tag) => /role="tab"/.test(tag)));
+  assert.match(tabsSource, /event\.key === "ArrowRight"/);
+  assert.match(tabsSource, /event\.key === "ArrowLeft"/);
+});
+
+test("closing the panel restores trigger focus and Shift+Tab cannot escape from dialog start", () => {
+  assert.match(widgetSource, /function closePanel\(\): void[\s\S]*?trigger\.focus\(\)/);
+  assert.match(widgetSource, /event\.key === "Escape" && panelOpen[\s\S]*?closePanel\(\)/);
+  assert.match(widgetSource, /event\.shiftKey[\s\S]*shadow\.activeElement === panel/);
+});
+
+test("panel controls retain visible focus indicators, including search input", () => {
+  const css = widgetCSS();
+  assert.match(css, /\.settings-search:focus-within\s*\{[^}]*outline:\s*3px/s);
+  assert.match(css, /\.settings-search input\s*\{[^}]*outline:\s*none/s);
+  assert.match(css, /\.tab:focus-visible\s*\{[^}]*outline:\s*3px solid #ff6600/s);
+  assert.match(css, /\.toggle:focus-visible\s*\{[^}]*outline:\s*3px solid #ff6600/s);
+  assert.match(css, /\.reset-all-btn:focus-visible/);
+  assert.match(css, /\.icon-btn:focus-visible/);
+  assert.match(css, /:host\(\[data-strong-focus-ring\]\) :focus-visible\s*\{\s*outline: 4px solid #ff6600 !important/s);
 });
 
 test("profile buttons expose their initial pressed state", () => {
@@ -366,8 +402,30 @@ test("widget wrapper does not retain bottom-left CSS offsets", () => {
   const wrapperStyles = widgetCSS().match(/\.wrapper\s*\{([^}]*)\}/)?.[1];
   assert.ok(wrapperStyles);
   assert.match(wrapperStyles, /position:\s*absolute;/);
-  assert.match(wrapperStyles, /pointer-events:\s*auto;/);
+  assert.match(wrapperStyles, /pointer-events:\s*none;/);
   assert.doesNotMatch(wrapperStyles, /\b(?:top|right|bottom|left)\s*:/);
+});
+
+test("placement defaults preserve the original corner spacing and expose layering", () => {
+  assert.equal(CONFIG.widgetPosition, "bottom-left");
+  assert.equal(CONFIG.offsetX, 20);
+  assert.equal(CONFIG.offsetY, 20);
+  assert.equal(CONFIG.zIndex, 999999);
+
+  const elements = ["host", "wrapper", "panel"].map(() => ({ style: {} }));
+  syncWidgetPosition(...elements, "top-right", null, null, 36, 44);
+  assert.equal(elements[1].style.top, "44px");
+  assert.equal(elements[1].style.right, "36px");
+});
+
+test("only the trigger and open panel receive pointer events; reading overlays pass through", () => {
+  const css = widgetCSS();
+  assert.match(css, /\.wrapper\s*\{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /\.trigger-btn,\s*\.panel\s*\{\s*pointer-events:\s*auto;/);
+  assert.match(css, /\.reading-ruler\s*\{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /\.reading-magnifier\s*\{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /\.focus-mask-overlay\s*\{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?env\(safe-area-inset-bottom/);
 });
 
 test("custom widget positions stay inside the viewport and align the panel", () => {

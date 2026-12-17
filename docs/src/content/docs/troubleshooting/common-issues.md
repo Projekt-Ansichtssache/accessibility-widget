@@ -26,6 +26,12 @@ The widget uses `localStorage` for the current origin. Storage may be disabled, 
 
 Speech, timer sound, sentence highlighting, and optional fonts depend on browser APIs or network requests. Check API support and the browser Console/Network panel. These features may vary by browser; there is no published browser-version compatibility matrix.
 
+## Missing alternative text, form labels, or accessible third-party controls
+
+The widget cannot reliably repair missing `alt` text for images or controls, missing labels on form fields, or inaccessible third-party widgets. Fix these in the Joomla, WordPress, or TYPO3 content, template, or form configuration; for embedded third-party services, check the provider's accessible embed or contact the provider. A visitor-side presentation widget cannot supply the context or semantics that the original content is missing.
+
+A read-only accessibility audit mode is not included. A useful audit needs clear rules for what counts as a missing accessible name, how dynamically added content is handled, and how findings are reported without suggesting that a warning is a complete compliance check. This remains a possible future feature; use a dedicated audit workflow and manual review for site maintenance.
+
 ## CSP blocks the widget or its styles
 
 Allow the script's origin in `script-src`. The widget injects style elements and inline style values; a strict `style-src` policy can block parts of its presentation. The widget does not expose a CSP nonce configuration option. Review CSP violations in the Console and adjust policy only as appropriate for your security requirements.

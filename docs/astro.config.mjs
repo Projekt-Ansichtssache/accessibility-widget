@@ -45,6 +45,8 @@ export default defineConfig({
             { slug: "getting-started/bundle-variants" },
             { slug: "getting-started/jsdelivr" },
             { slug: "getting-started/self-hosting" },
+            { slug: "getting-started/joomla" },
+            { slug: "getting-started/typo3" },
             { slug: "getting-started/npm" },
           ],
         },

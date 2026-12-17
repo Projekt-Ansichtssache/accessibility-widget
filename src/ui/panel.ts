@@ -319,7 +319,7 @@ export function buildPanelMarkup(
 
             <nav class="tabs" role="tablist" data-i18n-label="settingsCategories" aria-label="${t("settingsCategories")}">
               <button class="tab" role="tab" aria-selected="false" aria-controls="tab-display" id="btn-display" tabindex="-1" data-i18n="display">${t("display")}</button>
-              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-reading" id="btn-reading" data-i18n="readingAids">${t("readingAids")}</button>
+              <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-reading" id="btn-reading" tabindex="0" data-i18n="readingAids">${t("readingAids")}</button>
             </nav>
 
             <div class="tab-panel hidden" id="simple-profile-options">

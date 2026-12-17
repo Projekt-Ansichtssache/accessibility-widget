@@ -46,6 +46,11 @@ export function createMotorTargets(getState: () => WidgetState) {
   const pendingSet = new Set<Element>();
   let batchFrame: number | null = null;
 
+  function isEnabled(): boolean {
+    const state = getState();
+    return state.profile === "motor" || state.largeTargets;
+  }
+
   function restoreElement(element: Element): void {
     const original = originalMarkers.get(element);
     if (!original) return;
@@ -146,15 +151,12 @@ export function createMotorTargets(getState: () => WidgetState) {
     if (batchFrame !== null) return;
     batchFrame = window.requestAnimationFrame(() => {
       batchFrame = null;
-      if (getState().profile !== "motor") {
+      if (!isEnabled()) {
         restore();
         return;
       }
 
-      const end = Math.min(
-        pendingIndex + BATCH_SIZE,
-        pendingElements.length,
-      );
+      const end = Math.min(pendingIndex + BATCH_SIZE, pendingElements.length);
       while (pendingIndex < end) {
         const element = pendingElements[pendingIndex];
         pendingIndex += 1;
@@ -191,7 +193,7 @@ export function createMotorTargets(getState: () => WidgetState) {
   }
 
   function update(root: Node = document.body): void {
-    if (getState().profile !== "motor") {
+    if (!isEnabled()) {
       restore();
       return;
     }

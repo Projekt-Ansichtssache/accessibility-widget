@@ -4,6 +4,7 @@ import type { MotionController, WidgetState } from "../types";
 interface DynamicDependencies {
   getState(): WidgetState;
   motion: MotionController;
+  textAdjustments: { applyDynamic(root: Node): void };
   bionic: { apply(root: Node): void; restore(): void };
   collapsible: { update(root?: Node): void };
   motorTargets: { update(root?: Node): void; restore(): void };
@@ -15,11 +16,13 @@ const headingSelector = "h1, h2, h3, h4, h5, h6";
 const widgetSelector = `#${CONFIG.widgetId}`;
 
 function containsRelevantHeading(node: Node): boolean {
-  if (node.nodeType !== Node.ELEMENT_NODE) return false;
-  const element = node as Element;
+  const element = node instanceof Element ? node : (node as Text).parentElement;
+  if (!element) return false;
   if (element.closest(widgetSelector)) return false;
   return (
-    element.matches(headingSelector) || !!element.querySelector(headingSelector)
+    element.matches(headingSelector) ||
+    element.closest(headingSelector) !== null ||
+    !!element.querySelector(headingSelector)
   );
 }
 
@@ -31,9 +34,11 @@ function hasHeadingChanges(records: MutationRecord[]): boolean {
     ) {
       return false;
     }
-    return [...record.addedNodes, ...record.removedNodes].some(
-      containsRelevantHeading,
-    );
+    return [
+      ...(record.type === "characterData" ? [record.target] : []),
+      ...record.addedNodes,
+      ...record.removedNodes,
+    ].some(containsRelevantHeading);
   });
 }
 
@@ -41,6 +46,7 @@ function hasHeadingChanges(records: MutationRecord[]): boolean {
 export function createDynamicContent({
   getState,
   motion,
+  textAdjustments,
   bionic,
   collapsible,
   motorTargets,
@@ -51,6 +57,9 @@ export function createDynamicContent({
   let distractionsPaused = false;
   let summaryActive = false;
   let observer: MutationObserver | null = null;
+  let mutationFrame: number | null = null;
+  const pendingMutationNodes = new Set<Node>();
+  const pendingHeadingUpdate = { value: false };
   let outlineFrame: number | null = null;
   let currentParagraph: Element | null = null;
   let motorRefreshTimer: number | null = null;
@@ -70,11 +79,115 @@ export function createDynamicContent({
     });
   }
 
+  function isWithinWidget(node: Node): boolean {
+    const widget = document.getElementById(CONFIG.widgetId);
+    return widget !== null && (node === widget || widget.contains(node));
+  }
+
+  function isBionicContent(node: Node): boolean {
+    if (!(node instanceof Element)) return false;
+    return (
+      node.matches(".a11y-bionic-word") ||
+      node.closest(".a11y-bionic-word") !== null
+    );
+  }
+
+  function getPageElement(node: Node): Element | null {
+    if (isWithinWidget(node) || isBionicContent(node)) return null;
+    if (node.nodeType === Node.ELEMENT_NODE) return node as Element;
+    if (node.nodeType === Node.TEXT_NODE) {
+      const parent = node.parentElement;
+      if (parent && !isWithinWidget(parent) && !isBionicContent(parent))
+        return parent;
+    }
+    return null;
+  }
+
+  function processPendingMutations(): void {
+    mutationFrame = null;
+    const nodes = [...pendingMutationNodes];
+    pendingMutationNodes.clear();
+    const updateOutline = pendingHeadingUpdate.value;
+    pendingHeadingUpdate.value = false;
+
+    if (getState().summaryMode && updateOutline) scheduleOutlineUpdate();
+    if (!nodes.length) return;
+
+    nodes.forEach((node) => {
+      const element = getPageElement(node);
+      if (!element) return;
+      const current = getState();
+      if (current.profile === "motor" || current.largeTargets)
+        motorTargets.update(element);
+      if (
+        current.textSize !== 100 ||
+        current.lineHeight !== 100 ||
+        current.letterSpacing !== 100
+      ) {
+        textAdjustments.applyDynamic(element);
+      }
+      if (current.bionicReading) bionic.apply(element);
+      if (motion.shouldReduceMotion()) {
+        motion.pauseWithin(element);
+        motion.pauseAnimationsWithin(element);
+      }
+      if (current.collapseLongParagraphs) collapsible.update(element);
+    });
+    readingTime.schedule();
+  }
+
+  function scheduleMutationProcessing(records: MutationRecord[]): void {
+    records.forEach((record) => {
+      if (record.target instanceof Element && isWithinWidget(record.target))
+        return;
+
+      const addedNodes = Array.from(record.addedNodes);
+      const removedNodes = Array.from(record.removedNodes);
+      // Bionic Reading replaces a text node with its own wrapper. Ignore that
+      // generated record to avoid rescanning the same paragraph on every pass.
+      const isBionicReplacement =
+        addedNodes.length > 0 &&
+        addedNodes.every(isBionicContent) &&
+        removedNodes.every((node) => node.nodeType === Node.TEXT_NODE);
+      if (isBionicReplacement) return;
+
+      const changedNodes =
+        record.type === "characterData"
+          ? [record.target]
+          : [...addedNodes, ...removedNodes];
+      const pageNodes = changedNodes
+        .map(getPageElement)
+        .filter((node): node is Element => node !== null);
+      if (!pageNodes.length) return;
+
+      pageNodes.forEach((node) => pendingMutationNodes.add(node));
+      pendingHeadingUpdate.value ||= hasHeadingChanges([record]);
+    });
+
+    if (pendingMutationNodes.size && mutationFrame === null) {
+      mutationFrame = window.requestAnimationFrame(processPendingMutations);
+    }
+  }
+
+  function cancelMutationProcessing(): void {
+    if (mutationFrame !== null) window.cancelAnimationFrame(mutationFrame);
+    mutationFrame = null;
+    pendingMutationNodes.clear();
+    pendingHeadingUpdate.value = false;
+  }
+
   function scheduleMotorRefresh(): void {
-    if (getState().profile !== "motor" || motorRefreshTimer !== null) return;
+    const state = getState();
+    if (
+      (state.profile !== "motor" && !state.largeTargets) ||
+      motorRefreshTimer !== null
+    )
+      return;
     motorRefreshTimer = window.setTimeout(() => {
       motorRefreshTimer = null;
-      if (getState().profile === "motor") motorTargets.update(document.body);
+      const current = getState();
+      if (current.profile === "motor" || current.largeTargets)
+        motorTargets.update(document.body);
     }, 150);
   }
 
@@ -118,7 +231,9 @@ export function createDynamicContent({
 
   function update(): void {
     const state = getState();
-    if (state.profile === "motor") {
+    const shouldMarkMotorTargets =
+      state.profile === "motor" || state.largeTargets;
+    if (shouldMarkMotorTargets) {
       startMotorRefreshListeners();
       motorTargets.update(document.body);
     } else {
@@ -150,37 +265,19 @@ export function createDynamicContent({
       state.readingTime ||
       state.collapseLongParagraphs ||
       state.summaryMode ||
-      state.profile === "motor";
+      shouldMarkMotorTargets;
 
     if (shouldObserve && !observer) {
-      observer = new MutationObserver((records) => {
-        records.forEach((record) => {
-          if (getState().profile === "motor") {
-            record.removedNodes.forEach((node) => {
-              if (node.nodeType === Node.ELEMENT_NODE) {
-                motorTargets.update(node);
-              }
-            });
-          }
-          record.addedNodes.forEach((node) => {
-            if (node.nodeType !== Node.ELEMENT_NODE) return;
-            if (getState().profile === "motor") motorTargets.update(node);
-            if (getState().bionicReading) bionic.apply(node);
-            if (motion.shouldReduceMotion()) {
-              motion.pauseWithin(node);
-              motion.pauseAnimationsWithin(node);
-            }
-            if (getState().collapseLongParagraphs) collapsible.update(node);
-          });
-        });
-        if (getState().summaryMode && hasHeadingChanges(records))
-          scheduleOutlineUpdate();
-        readingTime.schedule();
+      observer = new MutationObserver(scheduleMutationProcessing);
+      observer.observe(document.body, {
+        childList: true,
+        characterData: true,
+        subtree: true,
       });
-      observer.observe(document.body, { childList: true, subtree: true });
     } else if (!shouldObserve && observer) {
       observer.disconnect();
       observer = null;
+      cancelMutationProcessing();
       cancelOutlineUpdate();
     }
 

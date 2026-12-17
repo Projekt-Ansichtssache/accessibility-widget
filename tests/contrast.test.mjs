@@ -147,6 +147,45 @@ test("high contrast uses black and yellow with prominent links and focus", () =>
   assert.doesNotMatch(css, /@media \(prefers-color-scheme: light\)/);
 });
 
+test("high contrast preserves enlarged text and the selected line height", () => {
+  const css = buildGlobalCSS(
+    {
+      ...baseState,
+      contrast: "high",
+      textSize: 150,
+      lineHeight: 150,
+      letterSpacing: 110,
+      wordSpacing: 120,
+    },
+    (key) => key,
+  );
+  const highContrastRules = css.slice(
+    css.indexOf("html.a11y-contrast-high body {"),
+    css.indexOf("html.a11y-page-filter body >"),
+  );
+
+  assert.match(css, /html\.a11y-active\s*\{\s*font-size: 150% !important;/);
+  assert.match(css, /html\.a11y-active\s*\{\s*line-height: 1\.5 !important;/);
+  assert.match(css, /body\.a11y-word-spacing[\s\S]*word-spacing:/);
+  assert.doesNotMatch(
+    highContrastRules,
+    /font-size|line-height|letter-spacing|word-spacing|transform:\s*scale/,
+  );
+
+  const defaultLineHeight = buildGlobalCSS(
+    { ...baseState, contrast: "high", textSize: 150 },
+    (key) => key,
+  );
+  assert.match(
+    defaultLineHeight,
+    /html\.a11y-active\s*\{\s*font-size: 150% !important;/,
+  );
+  assert.doesNotMatch(
+    defaultLineHeight,
+    /html\.a11y-active\s*\{\s*line-height:/,
+  );
+});
+
 test("highlighted links adapt their color to dark and light contrast modes", () => {
   const css = buildGlobalCSS(
     { ...baseState, contrast: "normal", linkHighlight: true },

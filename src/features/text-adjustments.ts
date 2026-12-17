@@ -59,7 +59,7 @@ export function createGlobalStyles(
     originalTextStyles.clear();
   }
 
-  function applyTextAdjustments(): void {
+  function applyTextAdjustments(root: Node = document.body): void {
     const state = getState();
     const active =
       state.textSize !== 100 ||
@@ -71,23 +71,19 @@ export function createGlobalStyles(
       return;
     }
 
-    const walker = document.createTreeWalker(
-      document.body,
-      NodeFilter.SHOW_TEXT,
-      {
-        acceptNode(node) {
-          const element = node.parentElement;
-          if (
-            !node.nodeValue?.trim() ||
-            !element ||
-            element.closest(`#${CONFIG.widgetId}, script, style, noscript`)
-          ) {
-            return NodeFilter.FILTER_REJECT;
-          }
-          return NodeFilter.FILTER_ACCEPT;
-        },
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const element = node.parentElement;
+        if (
+          !node.nodeValue?.trim() ||
+          !element ||
+          element.closest(`#${CONFIG.widgetId}, script, style, noscript`)
+        ) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return NodeFilter.FILTER_ACCEPT;
       },
-    );
+    });
 
     const textElements = new Set<HTMLElement>();
     while (walker.nextNode()) {
@@ -98,15 +94,46 @@ export function createGlobalStyles(
     textElements.forEach((element) => {
       if (originalTextStyles.has(element)) return;
       const computed = getComputedStyle(element);
-      const fontSize = parseFloat(computed.fontSize) || 16;
-      const lineHeight =
+      let inheritedStyles:
+        | { original: OriginalTextStyle; computed: CSSStyleDeclaration }
+        | undefined;
+      let ancestor = element.parentElement;
+      while (ancestor && !inheritedStyles) {
+        const original = originalTextStyles.get(ancestor);
+        if (original)
+          inheritedStyles = { original, computed: getComputedStyle(ancestor) };
+        ancestor = ancestor.parentElement;
+      }
+      const inheritedOriginal = inheritedStyles?.original;
+      const inheritedComputed = inheritedStyles?.computed;
+      const currentFontSize =
+        parseFloat(computed.fontSize) || inheritedOriginal?.fontSize || 16;
+      const fontSize =
+        inheritedOriginal &&
+        inheritedComputed &&
+        computed.fontSize === inheritedComputed.fontSize
+          ? inheritedOriginal.fontSize
+          : currentFontSize;
+      const currentLineHeight =
         computed.lineHeight === "normal"
           ? fontSize * 1.5
           : parseFloat(computed.lineHeight);
-      const letterSpacing =
+      const lineHeight =
+        inheritedOriginal &&
+        inheritedComputed &&
+        computed.lineHeight === inheritedComputed.lineHeight
+          ? inheritedOriginal.lineHeight
+          : currentLineHeight;
+      const currentLetterSpacing =
         computed.letterSpacing === "normal"
           ? 0
           : parseFloat(computed.letterSpacing);
+      const letterSpacing =
+        inheritedOriginal &&
+        inheritedComputed &&
+        computed.letterSpacing === inheritedComputed.letterSpacing
+          ? inheritedOriginal.letterSpacing
+          : currentLetterSpacing;
       originalTextStyles.set(element, {
         fontSize,
         lineHeight: Number.isFinite(lineHeight) ? lineHeight : fontSize * 1.5,
@@ -275,5 +302,16 @@ export function createGlobalStyles(
     motion.applyGlobal();
   }
 
-  return { apply };
+  function applyDynamic(root: Node): void {
+    const state = getState();
+    if (
+      state.textSize === 100 &&
+      state.lineHeight === 100 &&
+      state.letterSpacing === 100
+    )
+      return;
+    applyTextAdjustments(root);
+  }
+
+  return { apply, applyDynamic };
 }

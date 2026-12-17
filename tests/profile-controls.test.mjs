@@ -66,9 +66,15 @@ test("profile changes report the localized name and resulting active state", () 
   );
 
   listeners.get("click")();
-  assert.deepEqual(details.map((item) => item.open), [false, false]);
+  assert.deepEqual(
+    details.map((item) => item.open),
+    [false, false],
+  );
   listeners.get("click")();
-  assert.deepEqual(details.map((item) => item.open), [false, false]);
+  assert.deepEqual(
+    details.map((item) => item.open),
+    [false, false],
+  );
 
   assert.deepEqual(changes, [
     "apply",
@@ -127,6 +133,56 @@ test("clicking the active preset profile turns it off", () => {
   assert.equal(getState().textAlign, "standard");
   assert.equal(getState().readingRuler, false);
   assert.equal(getState().colorTheme, "normal");
+  resetState();
+});
+
+test("manual setting changes turn a selected profile into custom state and keep its values", () => {
+  resetState();
+  const listeners = new Map();
+  const profileButton = {
+    dataset: { profile: "adhs" },
+    querySelector: () => ({ textContent: "ADHD mode" }),
+    addEventListener: (type, listener) =>
+      listeners.set(`profile-${type}`, listener),
+  };
+  const toggleButton = {
+    dataset: { toggle: "largeTargets" },
+    addEventListener: (type, listener) =>
+      listeners.set(`toggle-${type}`, listener),
+  };
+  const shadow = {
+    querySelector: () => null,
+    querySelectorAll: (selector) => {
+      if (selector === ".profile-btn") return [profileButton];
+      if (selector === "button.toggle") return [toggleButton];
+      return [];
+    },
+  };
+  setupControls(
+    { shadow, t: (key) => key },
+    {
+      applyChange() {},
+      onViewModeChange() {},
+      onLanguageChange() {},
+      onReset() {},
+      onProfileChange() {},
+      onPresetApplied() {},
+      onSpeech() {},
+      onTimer() {},
+      onTimerSettingChange() {},
+      onTimerSoundChange() {},
+      onDismissNotice() {},
+    },
+  );
+
+  listeners.get("profile-click")();
+  assert.equal(getState().profile, "adhs");
+  assert.equal(getState().focusMode, true);
+
+  listeners.get("toggle-click")();
+  assert.equal(getState().profile, null);
+  assert.equal(getState().focusMode, true);
+  assert.equal(getState().largeTargets, true);
   resetState();
 });
 

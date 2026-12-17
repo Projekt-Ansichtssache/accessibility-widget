@@ -51,12 +51,24 @@ class MockElement {
     this.classList = new MockClassList();
     this.attributes = new Map();
     this.children = [];
+    this.parentElement = null;
+    this.listeners = new Map();
+    this.scrollOptions = null;
+    this.focusOptions = null;
   }
 
   matches(selector) {
-    return (
-      /(^|,\s*)h[1-6](,|$)/.test(selector) && /^H[1-6]$/.test(this.tagName)
-    );
+    return selector
+      .split(",")
+      .map((item) => item.trim())
+      .some((item) => {
+        if (/^h[1-6]$/i.test(item)) return this.tagName === item.toUpperCase();
+        if (["main", "nav", "search", "footer"].includes(item))
+          return this.tagName === item.toUpperCase();
+        return (
+          item === '[role="search"]' && this.getAttribute("role") === "search"
+        );
+      });
   }
 
   querySelector() {
@@ -64,9 +76,13 @@ class MockElement {
   }
 
   closest(selector) {
-    return selector === "#a11y-widget-root" && this.id === "a11y-widget-root"
-      ? this
-      : null;
+    let current = this;
+    while (current) {
+      if (selector === "#a11y-widget-root" && current.id === "a11y-widget-root")
+        return current;
+      current = current.parentElement;
+    }
+    return null;
   }
 
   getBoundingClientRect() {
@@ -75,6 +91,7 @@ class MockElement {
 
   setAttribute(name, value) {
     this.attributes.set(name, value);
+    if (name === "id") this.id = value;
   }
 
   getAttribute(name) {
@@ -86,9 +103,24 @@ class MockElement {
     if (name === "id") this.id = "";
   }
 
-  addEventListener() {}
+  hasAttribute(name) {
+    return this.attributes.has(name);
+  }
+
+  addEventListener(type, listener, options) {
+    this.listeners.set(type, { listener, options });
+  }
+
+  scrollIntoView(options) {
+    this.scrollOptions = options;
+  }
+
+  focus(options) {
+    this.focusOptions = options;
+  }
 
   appendChild(child) {
+    child.parentElement = this;
     this.children.push(child);
   }
 
@@ -102,7 +134,7 @@ function makeDocument(headings) {
   return {
     body,
     querySelectorAll: (selector) =>
-      selector === "h1, h2, h3, h4, h5, h6" ? headings : [],
+      headings.filter((element) => element.matches(selector)),
     getElementById: (id) =>
       headings.find((heading) => heading.id === id) ?? null,
     createElement: () => new MockElement("A"),
@@ -222,6 +254,63 @@ test("outline marks the current heading and clears its state when disabled", () 
   );
 });
 
+test("outline includes only visible headings and landmarks and focuses selected target", () => {
+  const heading = new MockElement("H2", "Visible heading", 100);
+  heading.style.scrollMarginTop = "80px";
+  const hiddenAttribute = new MockElement("H3", "Hidden attribute");
+  hiddenAttribute.setAttribute("hidden", "");
+  const hiddenStyle = new MockElement("MAIN", "Hidden main");
+  const navigation = new MockElement("NAV", "Navigation text");
+  navigation.setAttribute("aria-label", "Primary navigation");
+  const search = new MockElement("DIV", "Search");
+  search.setAttribute("role", "search");
+  const widgetHeading = new MockElement("H1", "Widget heading");
+  const widget = new MockElement("DIV");
+  widget.id = "a11y-widget-root";
+  widgetHeading.parentElement = widget;
+  const headings = [
+    heading,
+    hiddenAttribute,
+    hiddenStyle,
+    navigation,
+    search,
+    widgetHeading,
+  ];
+  const document = makeDocument(headings);
+  const originalGetComputedStyle = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = (element) => ({
+    display: element === hiddenStyle ? "none" : "block",
+    visibility: "visible",
+  });
+  try {
+    withGlobals({ document, window: { innerHeight: 1000 } }, () => {
+      const outlineElement = new MockElement();
+      createPageOutline(outlineElement, () => ({ summaryMode: true }), {
+        shouldReduceMotion: () => true,
+      }).update();
+
+      assert.deepEqual(
+        outlineElement.children.map((link) => link.textContent),
+        ["Visible heading", "Primary navigation", "Search"],
+      );
+      const select = outlineElement.children[0].listeners.get("click").listener;
+      select({ preventDefault() {} });
+      assert.deepEqual(heading.scrollOptions, {
+        behavior: "auto",
+        block: "start",
+      });
+      assert.deepEqual(heading.focusOptions, { preventScroll: true });
+      assert.equal(heading.getAttribute("tabindex"), "-1");
+      heading.listeners.get("blur").listener();
+      assert.equal(heading.hasAttribute("tabindex"), false);
+    });
+  } finally {
+    if (originalGetComputedStyle)
+      globalThis.getComputedStyle = originalGetComputedStyle;
+    else delete globalThis.getComputedStyle;
+  }
+});
+
 test("dynamic heading changes are coalesced and disabling the outline cleans up", () => {
   const headings = [new MockElement("H1", "Existing section", 100)];
   const document = makeDocument(headings);
@@ -305,6 +394,7 @@ test("dynamic heading changes are coalesced and disabling the outline cleans up"
           pauseAnimationsWithin() {},
           resume() {},
         },
+        textAdjustments: { applyDynamic() {} },
         bionic: { apply() {}, restore() {} },
         collapsible: { update() {} },
         motorTargets: { update() {}, restore() {} },
@@ -336,6 +426,11 @@ test("dynamic heading changes are coalesced and disabling the outline cleans up"
       const [frameId, frame] = animationFrames.entries().next().value;
       animationFrames.delete(frameId);
       frame();
+      while (animationFrames.size) {
+        const [nextFrameId, nextFrame] = animationFrames.entries().next().value;
+        animationFrames.delete(nextFrameId);
+        nextFrame();
+      }
       assert.equal(outlineUpdates, 2);
       assert.equal(outlineElement.children.length, 3);
 
@@ -346,7 +441,12 @@ test("dynamic heading changes are coalesced and disabling the outline cleans up"
           removedNodes: [],
         },
       ]);
-      assert.equal(animationFrames.size, 0);
+      while (animationFrames.size) {
+        const [nextFrameId, nextFrame] = animationFrames.entries().next().value;
+        animationFrames.delete(nextFrameId);
+        nextFrame();
+      }
+      assert.equal(outlineUpdates, 2);
 
       const removedHeading = headings.pop();
       mutationObserver.callback([
@@ -362,6 +462,11 @@ test("dynamic heading changes are coalesced and disabling the outline cleans up"
         .next().value;
       animationFrames.delete(removeFrameId);
       removeFrame();
+      while (animationFrames.size) {
+        const [nextFrameId, nextFrame] = animationFrames.entries().next().value;
+        animationFrames.delete(nextFrameId);
+        nextFrame();
+      }
       assert.equal(outlineUpdates, 3);
       assert.equal(outlineElement.children.length, 2);
 

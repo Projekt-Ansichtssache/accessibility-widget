@@ -12,7 +12,7 @@ It can be added to regular HTML pages and client-rendered JavaScript application
 
 The widget offers user-controlled presentation tools such as text size and spacing, contrast and color options, reading aids, speech, and reduced-motion behavior. The exact experience depends on browser APIs and the structure of the page.
 
-It does not audit or repair site content, provide missing text alternatives, fix keyboard interactions, or automatically make a site accessible or WCAG-compliant. The site owner remains responsible for accessible content and functionality. Review the [feature guides](/features/profiles/) and [widget privacy notes for site operators](/legal/widget-privacy/) before integration.
+It does not audit or repair site content, provide missing text alternatives, fix keyboard interactions, or automatically make a site accessible or WCAG-compliant. In particular, it cannot reliably add missing `alt` text to images or controls, provide missing form labels, or make an inaccessible third-party widget usable. Maintain image alternatives and control names in the CMS content, labels in the form or template configuration, and third-party accessibility in the provider's integration or service. This applies when embedding the widget through Joomla, WordPress, or TYPO3 as well as on other sites. The site owner remains responsible for accessible content and functionality. Review the [feature guides](/features/profiles/) and [widget privacy notes for site operators](/legal/widget-privacy/) before integration.
 
 ## Supported integration
 

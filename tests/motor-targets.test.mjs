@@ -181,6 +181,24 @@ test("only marks page targets while the motor profile is active", () => {
   });
 });
 
+test("standalone larger-targets setting marks clickable custom page targets", () => {
+  withMockDOM(({ document }) => {
+    const customButton = document.body.appendChild(
+      new MockElement("DIV", { interactive: true, text: "Open" }),
+    );
+    const targets = createMotorTargets(() => ({
+      profile: null,
+      largeTargets: true,
+    }));
+
+    targets.update();
+    assert.equal(customButton.getAttribute("data-a11y-target"), "block");
+
+    targets.restore();
+    assert.equal(customButton.hasAttribute("data-a11y-target"), false);
+  });
+});
+
 test("does not mark elements inside the widget root", () => {
   withMockDOM(({ document }) => {
     const widget = document.body.appendChild(new MockElement("DIV"));
@@ -235,7 +253,11 @@ test("marks text links, pointer-cursor controls, and checkboxes appropriately", 
   withMockDOM(({ document }) => {
     const paragraph = document.body.appendChild(new MockElement("P"));
     const link = paragraph.appendChild(
-      new MockElement("A", { interactive: true, display: "inline", text: "More" }),
+      new MockElement("A", {
+        interactive: true,
+        display: "inline",
+        text: "More",
+      }),
     );
     const scriptControl = document.body.appendChild(
       new MockElement("DIV", { cursor: "pointer" }),
@@ -277,7 +299,9 @@ test("processes large candidate sets in animation-frame batches", () => {
       callback();
     }
     assert.equal(
-      buttons.every((button) => button.getAttribute("data-a11y-target") === "block"),
+      buttons.every(
+        (button) => button.getAttribute("data-a11y-target") === "block",
+      ),
       true,
     );
   });

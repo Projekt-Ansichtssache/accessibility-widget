@@ -11,6 +11,7 @@ export interface MotionController {
 
 export interface GlobalStyleController {
   apply(): void;
+  applyDynamic(root: Node): void;
 }
 
 export interface WidgetContext {

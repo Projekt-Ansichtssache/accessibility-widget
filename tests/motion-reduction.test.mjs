@@ -81,7 +81,7 @@ class MockVideo extends MockElement {
   }
 }
 
-function createMockDocument(videos) {
+function createMockDocument(videos, animations = []) {
   const documentElement = new MockElement();
   return {
     documentElement,
@@ -89,11 +89,11 @@ function createMockDocument(videos) {
       selector === "video[autoplay]"
         ? videos.filter((video) => video.hasAttribute("autoplay"))
         : [],
-    getAnimations: () => [],
+    getAnimations: () => animations,
   };
 }
 
-function withMotionGlobals(videos, run) {
+function withMotionGlobals(videos, run, options = {}) {
   const mutationObservers = [];
   class MockMutationObserver {
     constructor(callback) {
@@ -114,8 +114,10 @@ function withMotionGlobals(videos, run) {
 
   const originals = new Map();
   const globals = {
-    document: createMockDocument(videos),
-    window: { matchMedia: () => ({ matches: false }) },
+    document: createMockDocument(videos, options.animations),
+    window: {
+      matchMedia: () => ({ matches: !!options.prefersReducedMotion }),
+    },
     Node: { ELEMENT_NODE: 1 },
     Element: MockElement,
     HTMLVideoElement: MockVideo,
@@ -218,5 +220,108 @@ test("dynamically added autoplay videos are paused and restored", () => {
     assert.equal(video.getAttribute("autoplay"), "");
     assert.equal(video.playCalls, 1);
     assert.equal(mutationObservers[0].disconnected, true);
+  });
+});
+
+test("the motion profile pauses autoplay media and marks widget motion reduced", () => {
+  const video = new MockVideo("", false);
+
+  withMotionGlobals([video], ({ document }) => {
+    const state = { profile: "epilepsie", reduceDistractions: false };
+    const { motion, host } = createMotion(state);
+
+    assert.equal(motion.shouldReduceMotion(), true);
+    motion.applyGlobal();
+
+    assert.equal(video.paused, true);
+    assert.equal(video.hasAttribute("autoplay"), false);
+    assert.equal(host.hasAttribute("data-reduced-motion"), true);
+    assert.equal(document.documentElement !== null, true);
+  });
+});
+
+test("prefers-reduced-motion activates media reduction even without a profile", () => {
+  const video = new MockVideo("autoplay", false);
+
+  withMotionGlobals(
+    [video],
+    () => {
+      const { motion, host } = createMotion({
+        profile: null,
+        reduceDistractions: false,
+      });
+
+      assert.equal(motion.shouldReduceMotion(), true);
+      motion.applyGlobal();
+      assert.equal(video.paused, true);
+      assert.equal(host.hasAttribute("data-reduced-motion"), true);
+    },
+    { prefersReducedMotion: true },
+  );
+});
+
+test("Web Animations are paused during motion reduction and resumed after it", () => {
+  const target = new MockElement();
+  const animation = {
+    effect: { target },
+    playState: "running",
+    pauseCalls: 0,
+    playCalls: 0,
+    pause() {
+      this.pauseCalls += 1;
+      this.playState = "paused";
+    },
+    play() {
+      this.playCalls += 1;
+      this.playState = "running";
+    },
+  };
+
+  withMotionGlobals(
+    [],
+    () => {
+      const state = { profile: "epilepsie", reduceDistractions: false };
+      const { motion } = createMotion(state);
+
+      motion.pauseAnimationsWithin(globalThis.document);
+      assert.equal(animation.pauseCalls, 1);
+      assert.equal(animation.playState, "paused");
+
+      state.profile = null;
+      motion.resume();
+      assert.equal(animation.playCalls, 1);
+      assert.equal(animation.playState, "running");
+    },
+    { animations: [animation] },
+  );
+});
+
+test("an initialized Swiper autoplay carousel is stopped and resumed", () => {
+  const carousel = new MockElement();
+  carousel.matches = (selector) =>
+    selector.includes("[class*=") && selector.includes("swiper");
+  let stopCalls = 0;
+  let startCalls = 0;
+  carousel.swiper = {
+    autoplay: {
+      running: true,
+      stop() {
+        stopCalls += 1;
+      },
+      start() {
+        startCalls += 1;
+      },
+    },
+  };
+
+  withMotionGlobals([], () => {
+    const state = { profile: "epilepsie", reduceDistractions: false };
+    const { motion } = createMotion(state);
+    motion.pauseAnimationsWithin(carousel);
+    assert.equal(stopCalls, 1);
+
+    state.profile = null;
+    motion.resume();
+    assert.equal(startCalls, 1);
   });
 });

@@ -27,6 +27,11 @@ export interface ControlsHooks {
 export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
   const { shadow } = ctx;
 
+  /** Manual edits keep the applied values but stop advertising a preset. */
+  function markProfileCustom(): void {
+    if (getState().profile !== null) setSetting("profile", null);
+  }
+
   const searchInput =
     shadow.querySelector<HTMLInputElement>("#settings-search");
   const searchEmpty = shadow.querySelector<HTMLElement>(
@@ -258,8 +263,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
 
         hooks.applyChange();
         hooks.onProfileChange(profileName, state.profile === profile);
-        if (preset && state.profile === profile)
-          hooks.onPresetApplied(null);
+        if (preset && state.profile === profile) hooks.onPresetApplied(null);
       });
     });
 
@@ -303,6 +307,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           value === "high"
         ) {
           setSetting("contrast", value);
+          markProfileCustom();
           hooks.applyChange();
         }
       });
@@ -330,6 +335,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           setSetting(key, Math.max(current - limits.step, limits.min));
         else return;
 
+        markProfileCustom();
         hooks.applyChange();
       });
     });
@@ -355,6 +361,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
         } else {
           return;
         }
+        markProfileCustom();
         hooks.applyChange();
       });
     });
@@ -364,6 +371,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
       const value = button.dataset.align;
       if (value === "standard" || value === "left" || value === "center") {
         setSetting("textAlign", value);
+        markProfileCustom();
         hooks.applyChange();
       }
     });
@@ -398,6 +406,8 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
           setSetting("widgetPositionY", null);
         }
 
+        markProfileCustom();
+
         if (
           key === "pomodoroMinutes" ||
           key === "pomodoroSeconds" ||
@@ -424,6 +434,7 @@ export function setupControls(ctx: WidgetContext, hooks: ControlsHooks): void {
         const key = button.dataset.toggle;
         if (!key) return;
         toggleBooleanSetting(key);
+        markProfileCustom();
         if (key === "timerSound") hooks.onTimerSoundChange();
         if (key === "readingRuler" && !getState().readingRuler)
           setSetting("focusMode", false);

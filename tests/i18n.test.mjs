@@ -75,7 +75,10 @@ test("range stepper labels are localized", () => {
 
 test("the motion preset is described by its effects rather than a medical condition", () => {
   assert.match(sourceDictionary.reduceMotionProfile, /motion|visual effects/i);
-  assert.doesNotMatch(sourceDictionary.reduceMotionProfile, /epilepsy|seizure/i);
+  assert.doesNotMatch(
+    sourceDictionary.reduceMotionProfile,
+    /epilepsy|seizure/i,
+  );
   assert.match(dictionaries["de-DE"].reduceMotionProfile, /Bewegung/);
 });
 
@@ -235,6 +238,10 @@ test("automatic language detection handles exact, prefixed and unknown tags", as
     globalThis,
     "navigator",
   );
+  const originalDocument = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "document",
+  );
 
   function withBrowserLanguages(languages, language) {
     Object.defineProperty(globalThis, "navigator", {
@@ -244,7 +251,15 @@ test("automatic language detection handles exact, prefixed and unknown tags", as
     });
   }
 
+  function withPageLanguage(lang) {
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: { documentElement: { lang } },
+    });
+  }
+
   try {
+    withPageLanguage("");
     withBrowserLanguages(["de-DE"], "de-DE");
     assert.equal(detectLanguage("auto"), "de-DE");
 
@@ -257,14 +272,30 @@ test("automatic language detection handles exact, prefixed and unknown tags", as
     withBrowserLanguages(["DE_de"], "DE_de");
     assert.equal(detectLanguage("auto"), "de-DE");
 
+    withBrowserLanguages(["nl-NL"], "nl-NL");
+    withPageLanguage("de");
+    assert.equal(detectLanguage("auto"), "de-DE");
+    withPageLanguage("de-DE");
+    assert.equal(detectLanguage("auto"), "de-DE");
+    withPageLanguage("nl");
+    assert.equal(detectLanguage("auto"), "nl-NL");
+    withPageLanguage("nl-NL");
+    assert.equal(detectLanguage("auto"), "nl-NL");
+    assert.equal(normalizeLanguage("nl"), "nl-NL");
+    assert.equal(normalizeLanguage("nl-NL"), "nl-NL");
+
+    withPageLanguage("nl-NL");
+    withBrowserLanguages(["de-DE"], "de-DE");
+    assert.equal(detectLanguage("en-US"), "en-US", "manual choice wins");
+    assert.equal(detectLanguage("de"), "de-DE", "manual alias wins");
+
+    withPageLanguage("");
     withBrowserLanguages([], "en-GB");
     assert.equal(detectLanguage("auto"), "en-US");
 
     withBrowserLanguages(["pt-BR"], "pt-BR");
     assert.equal(detectLanguage("auto"), "en-US");
 
-    withBrowserLanguages(["de-DE"], "de-DE");
-    assert.equal(detectLanguage("en-US"), "en-US", "manual choice wins");
     assert.equal(normalizeLanguage("de"), "de-DE");
     assert.equal(normalizeLanguage("en"), "en-US");
     assert.equal(normalizeLanguage("xx-XX"), "auto");
@@ -289,6 +320,11 @@ test("automatic language detection handles exact, prefixed and unknown tags", as
       Object.defineProperty(globalThis, "navigator", originalNavigator);
     } else {
       delete globalThis.navigator;
+    }
+    if (originalDocument) {
+      Object.defineProperty(globalThis, "document", originalDocument);
+    } else {
+      delete globalThis.document;
     }
   }
 });

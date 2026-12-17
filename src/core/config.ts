@@ -4,6 +4,10 @@ export const CONFIG: WidgetConfig = {
   storageKey: "a11y-widget-state",
   widgetId: "a11y-widget-root",
   textSelectors: "p, li, blockquote, figcaption, td, th",
+  widgetPosition: "bottom-left",
+  offsetX: 20,
+  offsetY: 20,
+  zIndex: 999999,
 };
 
 export const DEFAULTS: Defaults = {
@@ -50,7 +54,7 @@ export const DEFAULTS: Defaults = {
   calmNotifications: true,
   rulerHeight: 100,
   // Motor accessibility additions
-  widgetPosition: "bottom-left",
+  widgetPosition: CONFIG.widgetPosition,
   widgetPositionX: null,
   widgetPositionY: null,
   closeOnOutsideClick: true,

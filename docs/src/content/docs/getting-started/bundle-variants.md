@@ -10,6 +10,8 @@ The published package offers three browser bundles. Their main difference is how
 | Embedded fonts    | `accessibility-widget.embedded-fonts.min.js`                                         | Font data is included in the JavaScript file; no separate font requests or companion files. | You want a single file and no requests to external font providers. The script download is larger. |
 | Self-hosted fonts | `self-hosted/accessibility-widget.min.js` plus the complete `self-hosted/` directory | Font files are separate and loaded from the same origin as the script.                      | You want font files served from your own site or CDN location.                                    |
 
+For a deployment without requests to jsDelivr or external font providers, use the self-hosted-font bundle from your own origin and preserve its `fonts/` directory. See the [Joomla](/getting-started/joomla/) and [TYPO3](/getting-started/typo3/) guides for examples.
+
 These are delivery choices, not different accessibility levels. A widget does not replace accessible content, keyboard support, or testing; see [what it can and cannot do](/getting-started/introduction/#what-it-can-and-cannot-do).
 
 ## Where to get each file

@@ -24,10 +24,49 @@ export function createPageOutline(
   motion: MotionController,
 ) {
   const headingSelector = "h1, h2, h3, h4, h5, h6";
+  const outlineSelector = `${headingSelector}, main, nav, search, footer, [role="search"]`;
   const generatedHeadingIds = new Map<Element, string | null>();
   let intersectionObserver: IntersectionObserver | null = null;
   let resizeHandler: (() => void) | null = null;
   let currentLink: HTMLAnchorElement | null = null;
+
+  function isVisible(element: Element): boolean {
+    let current: Element | null = element;
+    while (current) {
+      if (current.hasAttribute("hidden")) return false;
+      const style =
+        typeof getComputedStyle === "function"
+          ? getComputedStyle(current)
+          : null;
+      if (style?.display === "none" || style?.visibility === "hidden")
+        return false;
+      current = current.parentElement;
+    }
+    return true;
+  }
+
+  function getEntryLabel(element: Element): string {
+    const ariaLabel = element.getAttribute("aria-label")?.trim();
+    if (ariaLabel) return ariaLabel;
+    const labelledBy = element.getAttribute("aria-labelledby");
+    if (labelledBy) {
+      const label = labelledBy
+        .split(/\s+/)
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+        .filter(Boolean)
+        .join(" ");
+      if (label) return label;
+    }
+    const heading = /^H[1-6]$/.test(element.tagName);
+    if (heading) return element.textContent?.trim() ?? "";
+    const labels: Record<string, string> = {
+      MAIN: "Main content",
+      NAV: "Navigation",
+      SEARCH: "Search",
+      FOOTER: "Footer",
+    };
+    return labels[element.tagName] ?? "Search";
+  }
 
   function clearCurrentLink(): void {
     currentLink?.removeAttribute("aria-current");
@@ -114,10 +153,12 @@ export function createPageOutline(
 
     stopTracking();
     const headings = Array.from(
-      document.querySelectorAll(headingSelector),
+      document.querySelectorAll(outlineSelector),
     ).filter(
       (heading) =>
-        !heading.closest(`#${CONFIG.widgetId}`) && heading.textContent?.trim(),
+        !heading.closest(`#${CONFIG.widgetId}`) &&
+        isVisible(heading) &&
+        getEntryLabel(heading),
     );
     const links = new Map<Element, HTMLAnchorElement>();
 
@@ -131,14 +172,27 @@ export function createPageOutline(
 
       const link = document.createElement("a");
       link.href = `#${encodeURIComponent(heading.id)}`;
-      link.textContent = heading.textContent?.trim() ?? "";
-      link.style.paddingInlineStart = `${(Number(heading.tagName.slice(1)) - 1) * 10}px`;
+      link.textContent = getEntryLabel(heading);
+      const level = /^H[1-6]$/.test(heading.tagName)
+        ? Number(heading.tagName.slice(1))
+        : 1;
+      link.style.paddingInlineStart = `${(level - 1) * 10}px`;
       link.addEventListener("click", (event) => {
         event.preventDefault();
         heading.scrollIntoView({
           behavior: motion.shouldReduceMotion() ? "auto" : "smooth",
           block: "start",
         });
+        const hadTabIndex = heading.hasAttribute("tabindex");
+        if (!hadTabIndex) heading.setAttribute("tabindex", "-1");
+        (heading as HTMLElement).focus({ preventScroll: true });
+        if (!hadTabIndex) {
+          heading.addEventListener(
+            "blur",
+            () => heading.removeAttribute("tabindex"),
+            { once: true },
+          );
+        }
       });
       links.set(heading, link);
       outline.appendChild(link);

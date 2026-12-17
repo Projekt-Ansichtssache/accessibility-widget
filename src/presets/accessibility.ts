@@ -11,6 +11,9 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     headingHighlight: true,
     readingFont: "atkinson",
     constrainLineWidth: true,
+    strongFocusRing: true,
+    targetSpacing: true,
+    largeTargets: true,
   },
   adhs: {
     focusMode: true,
@@ -44,7 +47,6 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     letterSpacing: 110,
     wordSpacing: 105,
     textAlign: "left",
-    readingRuler: true,
     focusMode: false,
     constrainLineWidth: false,
     colorTheme: "cream",

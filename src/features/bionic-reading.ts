@@ -1,5 +1,7 @@
 import { CONFIG } from "../core/config";
 
+const EXCLUDED_TEXT_SELECTOR = `#${CONFIG.widgetId}, script, style, noscript, input, textarea, select, [contenteditable], a[href^="mailto:"], [id^="cloak"], [class*="cloak"], [data-email-cloak], .a11y-bionic-word, [aria-hidden="true"]`;
+
 /** Splits text nodes into bold-prefixed words and restores the originals on disable. */
 export function createBionicReading() {
   const originals = new Map<Element, Text>();
@@ -11,9 +13,7 @@ export function createBionicReading() {
         if (
           !node.nodeValue?.trim() ||
           !parent ||
-          parent.closest(
-            `#${CONFIG.widgetId}, script, style, noscript, .a11y-bionic-word, [aria-hidden="true"]`,
-          )
+          parent.closest(EXCLUDED_TEXT_SELECTOR)
         ) {
           return NodeFilter.FILTER_REJECT;
         }

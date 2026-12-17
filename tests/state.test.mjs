@@ -102,6 +102,21 @@ test("legacy dyslexia settings are migrated to the current preset", () => {
   assert.equal(previous.readingFont, "opendyslexic");
 });
 
+test("visual comfort profile combines readable typography with motor targets", () => {
+  assert.equal(PROFILE_PRESETS.vision.textSize, 150);
+  assert.equal(PROFILE_PRESETS.vision.lineHeight, 130);
+  assert.equal(PROFILE_PRESETS.vision.strongFocusRing, true);
+  assert.equal(PROFILE_PRESETS.vision.targetSpacing, true);
+  assert.equal(PROFILE_PRESETS.vision.largeTargets, true);
+});
+
+test("dyslexia preset leaves the reading ruler optional", () => {
+  assert.equal(Object.hasOwn(PROFILE_PRESETS.dyslexie, "readingRuler"), false);
+  assert.equal(PROFILE_PRESETS.dyslexie.readingFont, "opendyslexic");
+  assert.equal(PROFILE_PRESETS.dyslexie.letterSpacing, 110);
+  assert.equal(PROFILE_PRESETS.dyslexie.wordSpacing, 105);
+});
+
 test("ADHS profile enables focus mode but not the reading ruler automatically", () => {
   assert.equal(PROFILE_PRESETS.adhs.focusMode, true);
   assert.equal(PROFILE_PRESETS.adhs.readingRuler, false);
@@ -156,11 +171,13 @@ test("reset preserves language and simple-view preference", () => {
   resetState();
   setSetting("language", "de-DE");
   setSetting("simpleView", true);
+  setSetting("profile", "vision");
 
   resetState();
 
   assert.equal(getState().language, "de-DE");
   assert.equal(getState().simpleView, true);
+  assert.equal(getState().profile, null);
   assert.equal(getState().textSize, 100);
   assert.equal(getState().contrast, "normal");
 });

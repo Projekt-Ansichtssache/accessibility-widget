@@ -1,6 +1,6 @@
 import { CONFIG } from "../core/config";
 import { onMotionPreferenceChange } from "../core/events";
-import { detectLanguage, setDocumentLanguage } from "../core/language";
+import { detectLanguage } from "../core/language";
 import {
   getState,
   resetState,
@@ -58,6 +58,8 @@ export function syncWidgetPosition(
   position: WidgetPosition,
   x: number | null = null,
   y: number | null = null,
+  offsetX = CONFIG.offsetX,
+  offsetY = CONFIG.offsetY,
 ): void {
   let opensDown = position.startsWith("top");
   let opensRight = position.endsWith("left");
@@ -84,10 +86,10 @@ export function syncWidgetPosition(
     wrapper.style.left = `${left}px`;
     wrapper.style.right = "";
   } else {
-    wrapper.style.top = opensDown ? "20px" : "";
-    wrapper.style.bottom = opensDown ? "" : "20px";
-    wrapper.style.left = opensRight ? "20px" : "";
-    wrapper.style.right = opensRight ? "" : "20px";
+    wrapper.style.top = opensDown ? `${offsetY}px` : "";
+    wrapper.style.bottom = opensDown ? "" : `${offsetY}px`;
+    wrapper.style.left = opensRight ? `${offsetX}px` : "";
+    wrapper.style.right = opensRight ? "" : `${offsetX}px`;
   }
 
   panel.style.top = opensDown ? "70px" : "";
@@ -102,13 +104,9 @@ export function createWidget(
   motion: MotionController,
 ): void {
   document.getElementById(CONFIG.widgetId)?.remove();
-  const originalDocumentLanguage =
-    document.documentElement.getAttribute("lang");
-
   const host = document.createElement("div");
   host.id = CONFIG.widgetId;
-  host.style.cssText =
-    "position:fixed;inset:0;z-index:999999;pointer-events:none;";
+  host.style.cssText = `position:fixed;inset:0;z-index:${CONFIG.zIndex};pointer-events:none;`;
   host.toggleAttribute("data-reduced-motion", motion.shouldReduceMotion());
   document.body.appendChild(host);
 
@@ -198,6 +196,7 @@ export function createWidget(
   const dynamic = createDynamicContent({
     getState,
     motion,
+    textAdjustments: { applyDynamic: globalStyles.applyDynamic },
     bionic,
     collapsible,
     motorTargets,
@@ -264,6 +263,8 @@ export function createWidget(
       getState().widgetPosition,
       getState().widgetPositionX,
       getState().widgetPositionY,
+      CONFIG.offsetX,
+      CONFIG.offsetY,
     );
     host.toggleAttribute("data-large-cursor", getState().largeCursor);
     host.toggleAttribute("data-strong-focus-ring", getState().strongFocusRing);
@@ -380,7 +381,6 @@ export function createWidget(
         profileStatus.classList.remove("visible");
       }
       host.lang = current;
-      setDocumentLanguage(current);
       applyTranslations(shadow, current);
       updateSpeechVoiceOptions();
       updateLanguageOptions(languageSelect, getState(), current, t);
@@ -407,11 +407,6 @@ export function createWidget(
       tabs.switchTab("btn-reading");
       applyTranslations(shadow, language());
       syncUI();
-      if (originalDocumentLanguage === null) {
-        document.documentElement.removeAttribute("lang");
-      } else {
-        document.documentElement.setAttribute("lang", originalDocumentLanguage);
-      }
       refreshDynamicText();
       ctx.save();
     },
@@ -515,6 +510,8 @@ export function createWidget(
       getState().widgetPosition,
       maxLeft ? left / maxLeft : 0,
       maxTop ? top / maxTop : 0,
+      CONFIG.offsetX,
+      CONFIG.offsetY,
     );
   });
 
@@ -585,7 +582,13 @@ export function createWidget(
     if (!focusable.length) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
-    if (event.shiftKey && shadow.activeElement === first) {
+    // The dialog itself receives focus when opened. Shift+Tab from that
+    // starting point must wrap to the last control instead of escaping to
+    // the embedding page.
+    if (
+      event.shiftKey &&
+      (shadow.activeElement === first || shadow.activeElement === panel)
+    ) {
       event.preventDefault();
       last.focus();
     } else if (!event.shiftKey && shadow.activeElement === last) {
