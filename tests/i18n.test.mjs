@@ -82,6 +82,23 @@ test("the motion preset is described by its effects rather than a medical condit
   assert.match(dictionaries["de-DE"].reduceMotionProfile, /Bewegung/);
 });
 
+test("every profile tooltip has a non-empty translation in every supported locale", () => {
+  const keys = [
+    "visualImpairmentDescription",
+    "dyslexiaDescription",
+    "adhdModeDescription",
+    "motorSkillsDescription",
+    "cognitiveDescription",
+    "reduceMotionProfileDescription",
+  ];
+  for (const locale of locales) {
+    for (const key of keys) {
+      assert.equal(typeof dictionaries[locale][key], "string", `${locale}.${key} must exist`);
+      assert.ok(dictionaries[locale][key].trim(), `${locale}.${key} must not be empty`);
+    }
+  }
+});
+
 test("non-empty locale catalogs share the English key set", () => {
   for (const locale of locales) {
     const dictionary = dictionaries[locale];

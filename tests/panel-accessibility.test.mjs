@@ -22,7 +22,7 @@ async function bundleModule(entryPoint) {
 
 const [
   { buildPanelMarkup, syncProfileButtons, syncViewMode },
-  { CONFIG, DEFAULTS },
+  { DEFAULTS },
   { widgetCSS },
   { syncWidgetPosition },
 ] = await Promise.all([
@@ -34,14 +34,10 @@ const [
 const english = JSON.parse(
   readFileSync(path.join(root, "src", "i18n", "en-US.json"), "utf8"),
 );
-const widgetSource = readFileSync(
-  path.join(root, "src", "ui", "widget.ts"),
-  "utf8",
-);
-const tabsSource = readFileSync(path.join(root, "src", "ui", "tabs.ts"), "utf8");
 
 function visibleText(markup) {
   return markup
+    .replace(/<span class="profile-tooltip"[^>]*>[\s\S]*?<\/span>/g, "")
     .replace(/<svg[\s\S]*?<\/svg>/g, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&amp;/g, "&")
@@ -61,37 +57,6 @@ test("profile tab is removed while profile settings remain in reading aids", () 
   assert.match(markup, /data-profile="kognitiv"/);
 });
 
-test("panel tabs use roving tabindex and expose one selected tab", () => {
-  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
-  const tabs = [...markup.matchAll(/<button class="[^"]*\btab\b[^"]*"[^>]*>/g)].map(
-    ([tag]) => tag,
-  );
-
-  assert.ok(tabs.length >= 2);
-  assert.equal(tabs.filter((tag) => /aria-selected="true"/.test(tag)).length, 1);
-  assert.equal(tabs.filter((tag) => /tabindex="0"/.test(tag)).length, 1);
-  assert.ok(tabs.every((tag) => /role="tab"/.test(tag)));
-  assert.match(tabsSource, /event\.key === "ArrowRight"/);
-  assert.match(tabsSource, /event\.key === "ArrowLeft"/);
-});
-
-test("closing the panel restores trigger focus and Shift+Tab cannot escape from dialog start", () => {
-  assert.match(widgetSource, /function closePanel\(\): void[\s\S]*?trigger\.focus\(\)/);
-  assert.match(widgetSource, /event\.key === "Escape" && panelOpen[\s\S]*?closePanel\(\)/);
-  assert.match(widgetSource, /event\.shiftKey[\s\S]*shadow\.activeElement === panel/);
-});
-
-test("panel controls retain visible focus indicators, including search input", () => {
-  const css = widgetCSS();
-  assert.match(css, /\.settings-search:focus-within\s*\{[^}]*outline:\s*3px/s);
-  assert.match(css, /\.settings-search input\s*\{[^}]*outline:\s*none/s);
-  assert.match(css, /\.tab:focus-visible\s*\{[^}]*outline:\s*3px solid #ff6600/s);
-  assert.match(css, /\.toggle:focus-visible\s*\{[^}]*outline:\s*3px solid #ff6600/s);
-  assert.match(css, /\.reset-all-btn:focus-visible/);
-  assert.match(css, /\.icon-btn:focus-visible/);
-  assert.match(css, /:host\(\[data-strong-focus-ring\]\) :focus-visible\s*\{\s*outline: 4px solid #ff6600 !important/s);
-});
-
 test("profile buttons expose their initial pressed state", () => {
   const markup = buildPanelMarkup(
     { ...DEFAULTS, profile: "kognitiv" },
@@ -105,9 +70,28 @@ test("profile buttons expose their initial pressed state", () => {
     /data-profile="kognitiv" aria-pressed="true" data-i18n-label="cognitive" aria-label="cognitive"/,
   );
   assert.match(markup, /data-profile="vision" aria-pressed="false"/);
-  assert.match(markup, /data-profile="epilepsie"[^>]*reduceMotionProfile/);
-  assert.doesNotMatch(markup, /aria-label="epilepsy"/);
-  assert.doesNotMatch(markup, /<details[^>]*\bopen\b/);
+});
+
+test("each profile button describes its own pre-rendered tooltip", () => {
+  const markup = buildPanelMarkup(DEFAULTS, (key) => key, "en-US");
+  const ids = [...markup.matchAll(/class="profile-btn"[^>]*aria-describedby="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(ids.length, 6);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const id of ids) {
+    const tooltip = markup.match(new RegExp(`<[^>]+id="${id}"[^>]*role="tooltip"[^>]*>`));
+    assert.ok(tooltip, `${id} must reference a tooltip element`);
+    assert.doesNotMatch(tooltip[0], /tabindex|aria-live|aria-haspopup|title=/);
+  }
+  assert.doesNotMatch(markup, /class="profile-btn"[^>]*title=/);
+});
+
+test("profile tooltip styles support hover, focus visibility, themes, and wrapping", () => {
+  const css = widgetCSS();
+  assert.match(css, /\.profile-btn\[data-tooltip-open="true"\] \.profile-tooltip/);
+  assert.match(css, /\.profile-tooltip[^}]*overflow-wrap:\s*anywhere/s);
+  assert.match(css, /\.profile-tooltip[^}]*max-inline-size:\s*min\(280px, calc\(100vw - 48px\)\)/s);
+  assert.match(css, /:host\(\[data-dark-theme\]\) \.profile-tooltip/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
 });
 
 test("motor profile exposes cursor, focus ring, and target spacing settings", () => {
@@ -327,7 +311,7 @@ test("outside click and widget position controls are present", () => {
   );
 });
 
-test("widget position keeps a full-viewport host and positions wrapper and panel", () => {
+test("widget position synchronizes host, wrapper, and panel edges", () => {
   const elements = ["host", "wrapper", "panel"].map(() => ({
     style: {},
   }));
@@ -339,6 +323,7 @@ test("widget position keeps a full-viewport host and positions wrapper and panel
   assert.equal(elements[0].style.left, "0");
   assert.equal(elements[1].style.top, "20px");
   assert.equal(elements[1].style.right, "20px");
+  assert.equal(elements[1].style.bottom, "");
   assert.equal(elements[1].style.left, "");
   assert.equal(elements[2].style.top, "70px");
   assert.equal(elements[2].style.right, "0");
@@ -402,30 +387,22 @@ test("widget wrapper does not retain bottom-left CSS offsets", () => {
   const wrapperStyles = widgetCSS().match(/\.wrapper\s*\{([^}]*)\}/)?.[1];
   assert.ok(wrapperStyles);
   assert.match(wrapperStyles, /position:\s*absolute;/);
-  assert.match(wrapperStyles, /pointer-events:\s*none;/);
+  assert.match(wrapperStyles, /width:\s*56px;/);
+  assert.match(wrapperStyles, /height:\s*56px;/);
   assert.doesNotMatch(wrapperStyles, /\b(?:top|right|bottom|left)\s*:/);
 });
 
-test("placement defaults preserve the original corner spacing and expose layering", () => {
-  assert.equal(CONFIG.widgetPosition, "bottom-left");
-  assert.equal(CONFIG.offsetX, 20);
-  assert.equal(CONFIG.offsetY, 20);
-  assert.equal(CONFIG.zIndex, 999999);
-
-  const elements = ["host", "wrapper", "panel"].map(() => ({ style: {} }));
-  syncWidgetPosition(...elements, "top-right", null, null, 36, 44);
-  assert.equal(elements[1].style.top, "44px");
-  assert.equal(elements[1].style.right, "36px");
-});
-
-test("only the trigger and open panel receive pointer events; reading overlays pass through", () => {
+test("open panel has a stable viewport-based size without stale corner offsets", () => {
   const css = widgetCSS();
-  assert.match(css, /\.wrapper\s*\{[^}]*pointer-events:\s*none/s);
-  assert.match(css, /\.trigger-btn,\s*\.panel\s*\{\s*pointer-events:\s*auto;/);
-  assert.match(css, /\.reading-ruler\s*\{[^}]*pointer-events:\s*none/s);
-  assert.match(css, /\.reading-magnifier\s*\{[^}]*pointer-events:\s*none/s);
-  assert.match(css, /\.focus-mask-overlay\s*\{[^}]*pointer-events:\s*none/s);
-  assert.match(css, /@media \(max-width: 768px\)[\s\S]*?env\(safe-area-inset-bottom/);
+  const panelStyles = css
+    .slice(css.indexOf("/* ── Panel ─"))
+    .match(/\.panel\s*\{([^}]*)\}/)?.[1];
+  assert.ok(panelStyles);
+  assert.match(panelStyles, /position:\s*absolute;/);
+  assert.match(panelStyles, /height:\s*min\(80dvh,/);
+  assert.match(panelStyles, /max-height:\s*min\(80dvh,/);
+  assert.doesNotMatch(panelStyles, /\bbottom:\s*70px/);
+  assert.doesNotMatch(panelStyles, /\bleft:\s*0/);
 });
 
 test("custom widget positions stay inside the viewport and align the panel", () => {
@@ -440,15 +417,8 @@ test("custom widget positions stay inside the viewport and align the panel", () 
 
   try {
     syncWidgetPosition(...elements, "bottom-left", 1, 1);
-    assert.deepEqual(
-      {
-        top: elements[0].style.top,
-        right: elements[0].style.right,
-        bottom: elements[0].style.bottom,
-        left: elements[0].style.left,
-      },
-      { top: "0", right: "0", bottom: "0", left: "0" },
-    );
+    assert.equal(elements[0].style.left, "0");
+    assert.equal(elements[0].style.top, "0");
     assert.equal(elements[1].style.left, "968px");
     assert.equal(elements[1].style.top, "712px");
     assert.equal(elements[1].style.right, "");

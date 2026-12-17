@@ -204,5 +204,11 @@
   "positionBottomRight": "Onder rechts",
   "positionTopLeft": "Boven links",
   "positionTopRight": "Boven rechts",
-  "closePanelOnOutsideClick": "Paneel sluiten bij klikken buiten het paneel"
+  "closePanelOnOutsideClick": "Paneel sluiten bij klikken buiten het paneel",
+  "visualImpairmentDescription": "Vergroot tekst en afstand, verhoogt contrast, markeert links en koppen en verbetert focus en doelruimte.",
+  "dyslexiaDescription": "Gebruikt OpenDyslexic, grotere en ruimer gespatieerde tekst, links uitgelijnd, met een crèmekleurig thema.",
+  "adhdModeDescription": "Activeert focusmodus, vermindert afleiding, toont leesvoortgang en maakt meldingen rustiger.",
+  "cognitiveDescription": "Gebruikt Atkinson Hyperlegible, grotere en ruimere tekst, begrenst regels en vermindert afleiding.",
+  "motorSkillsDescription": "Versterkt focus, vergroot en spreidt doelen, voorkomt dubbelklikken en houdt het paneel open.",
+  "reduceMotionProfileDescription": "Vermindert afleiding en verzadiging, verbergt afleiding en maakt meldingen rustiger."
 }

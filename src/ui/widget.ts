@@ -36,6 +36,7 @@ import type {
 } from "../types";
 import {
   buildPanelMarkup,
+  setupProfileTooltips,
   syncProfileButtons,
   syncViewMode,
   updateLanguageOptions,
@@ -127,6 +128,7 @@ export function createWidget(
   shadow.innerHTML = buildPanelMarkup(getState(), t, language());
   get<HTMLStyleElement>(shadow, "#a11y-widget-style").textContent = widgetCSS();
   applyTranslations(shadow, language());
+  setupProfileTooltips(shadow);
   host.lang = language();
 
   setSaveStatusHandler((success) => {
@@ -450,6 +452,16 @@ export function createWidget(
   let panelOpen = false;
 
   function openPanel(): void {
+    syncWidgetPosition(
+      host,
+      wrapper,
+      panel,
+      getState().widgetPosition,
+      getState().widgetPositionX,
+      getState().widgetPositionY,
+      CONFIG.offsetX,
+      CONFIG.offsetY,
+    );
     panelOpen = true;
     panel.classList.remove("hidden");
     trigger.setAttribute("aria-expanded", "true");

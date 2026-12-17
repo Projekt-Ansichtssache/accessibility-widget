@@ -44,6 +44,8 @@ export function widgetCSS(): string {
 
       .wrapper {
         position: absolute;
+        width: 56px;
+        height: 56px;
         z-index: 999999;
         pointer-events: none;
       }
@@ -224,10 +226,10 @@ export function widgetCSS(): string {
       /* ── Panel ──────────────────────────────────────────────── */
       .panel {
         position: absolute;
-        bottom: 70px;
-        left: 0;
         width: min(380px, calc(100vw - 40px));
+        height: min(80vh, calc(100vh - 112px));
         max-height: min(80vh, calc(100vh - 112px));
+        height: min(80dvh, calc(100dvh - 112px));
         max-height: min(80dvh, calc(100dvh - 112px));
         background: #ffffff;
         border-radius: 14px;
@@ -473,6 +475,7 @@ export function widgetCSS(): string {
         gap: 8px;
       }
       .profile-btn {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -496,6 +499,48 @@ export function widgetCSS(): string {
       .profile-btn:focus-visible {
         outline: 3px solid #ff6600;
         outline-offset: 2px;
+      }
+      .profile-tooltip {
+        position: absolute;
+        z-index: 20;
+        inset-block-end: 100%;
+        inset-inline-start: 0;
+        display: block;
+        inline-size: max-content;
+        max-inline-size: min(280px, calc(100vw - 48px));
+        padding: 10px 12px;
+        border: 1px solid #e2e2e2;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #111827;
+        box-shadow: 0 4px 14px rgb(0 0 0 / 24%);
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.4;
+        text-align: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        pointer-events: auto;
+        visibility: hidden;
+        opacity: 0;
+      }
+      .profile-btn[data-profile="dyslexie"] .profile-tooltip,
+      .profile-btn[data-profile="motor"] .profile-tooltip,
+      .profile-btn[data-profile="epilepsie"] .profile-tooltip {
+        inset-inline-start: auto;
+        inset-inline-end: 0;
+      }
+      .profile-btn[data-tooltip-open="true"] .profile-tooltip {
+        visibility: visible;
+        opacity: 1;
+      }
+      :host([data-dark-theme]) .profile-tooltip {
+        border-color: #4a4a4a;
+        background: #242424;
+        color: #f1f5f9;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .profile-tooltip { transition: opacity 100ms ease-out; }
       }
       .profile-icon {
         font-size: 22px;

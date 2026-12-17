@@ -104,6 +104,46 @@ export function syncProfileButtons(
   });
 }
 
+/** Connect profile help text to hover and keyboard focus. */
+export function setupProfileTooltips(root: ParentNode): void {
+  root.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
+    let hovered = false;
+    let focused = false;
+    let dismissed = false;
+    if (!button.querySelector("[role='tooltip']")) return;
+    const render = (): void => {
+      button.dataset.tooltipOpen = String(!dismissed && (hovered || focused));
+      if (!hovered && !focused) dismissed = false;
+    };
+    button.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      hovered = true;
+      render();
+    });
+    const tooltip = button.querySelector<HTMLElement>("[role='tooltip']");
+    button.addEventListener("pointerleave", (event) => {
+      if (event.relatedTarget && tooltip?.contains(event.relatedTarget as Node)) return;
+      hovered = false;
+      render();
+    });
+    tooltip?.addEventListener("pointerenter", () => { hovered = true; render(); });
+    tooltip?.addEventListener("pointerleave", () => { hovered = false; render(); });
+    button.addEventListener("focus", () => { focused = true; render(); });
+    button.addEventListener("blur", () => { focused = false; render(); });
+    button.addEventListener("click", () => {
+      dismissed = true;
+      button.dataset.tooltipOpen = "false";
+    });
+    button.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || button.dataset.tooltipOpen !== "true") return;
+      dismissed = true;
+      button.dataset.tooltipOpen = "false";
+      event.preventDefault();
+      event.stopPropagation();
+    });
+  });
+}
+
 export function syncViewMode(root: ParentNode, simpleView: boolean): void {
   const panel = root.querySelector<HTMLElement>("#a11y-panel");
   if (panel) panel.dataset.simpleView = String(simpleView);
@@ -325,23 +365,23 @@ export function buildPanelMarkup(
             <div class="tab-panel hidden" id="simple-profile-options">
               <div class="section-label" data-i18n="presets">${t("presets")}</div>
               <div class="profile-grid">
-                <button class="profile-btn" data-profile="vision" aria-pressed="${state.profile === "vision"}" data-i18n-label="visualImpairment" aria-label="${t("visualImpairment")}">
-                  <span class="profile-icon">👁</span><span class="profile-name" data-i18n="visualImpairment">${t("visualImpairment")}</span>
+                <button class="profile-btn" data-profile="vision" aria-pressed="${state.profile === "vision"}" data-i18n-label="visualImpairment" aria-label="${t("visualImpairment")}" aria-describedby="profile-tooltip-vision">
+                  <span class="profile-icon">👁</span><span class="profile-name" data-i18n="visualImpairment">${t("visualImpairment")}</span><span class="profile-tooltip" id="profile-tooltip-vision" role="tooltip" data-i18n="visualImpairmentDescription">${t("visualImpairmentDescription")}</span>
                 </button>
-                <button class="profile-btn" data-profile="dyslexie" aria-pressed="${state.profile === "dyslexie"}" data-i18n-label="dyslexia" aria-label="${t("dyslexia")}">
-                  <span class="profile-icon">📖</span><span class="profile-name" data-i18n="dyslexia">${t("dyslexia")}</span>
+                <button class="profile-btn" data-profile="dyslexie" aria-pressed="${state.profile === "dyslexie"}" data-i18n-label="dyslexia" aria-label="${t("dyslexia")}" aria-describedby="profile-tooltip-dyslexie">
+                  <span class="profile-icon">📖</span><span class="profile-name" data-i18n="dyslexia">${t("dyslexia")}</span><span class="profile-tooltip" id="profile-tooltip-dyslexie" role="tooltip" data-i18n="dyslexiaDescription">${t("dyslexiaDescription")}</span>
                 </button>
-                <button class="profile-btn" data-profile="adhs" aria-pressed="${state.profile === "adhs"}" data-i18n-label="adhdMode" aria-label="${t("adhdMode")}">
-                  <span class="profile-icon">🧠</span><span class="profile-name" data-i18n="adhdMode">${t("adhdMode")}</span>
+                <button class="profile-btn" data-profile="adhs" aria-pressed="${state.profile === "adhs"}" data-i18n-label="adhdMode" aria-label="${t("adhdMode")}" aria-describedby="profile-tooltip-adhs">
+                  <span class="profile-icon">🧠</span><span class="profile-name" data-i18n="adhdMode">${t("adhdMode")}</span><span class="profile-tooltip" id="profile-tooltip-adhs" role="tooltip" data-i18n="adhdModeDescription">${t("adhdModeDescription")}</span>
                 </button>
-                <button class="profile-btn" data-profile="motor" aria-pressed="${state.profile === "motor"}" data-i18n-label="motorSkills" aria-label="${t("motorSkills")}">
-                  <span class="profile-icon">🖱</span><span class="profile-name" data-i18n="motorSkills">${t("motorSkills")}</span>
+                <button class="profile-btn" data-profile="motor" aria-pressed="${state.profile === "motor"}" data-i18n-label="motorSkills" aria-label="${t("motorSkills")}" aria-describedby="profile-tooltip-motor">
+                  <span class="profile-icon">🖱</span><span class="profile-name" data-i18n="motorSkills">${t("motorSkills")}</span><span class="profile-tooltip" id="profile-tooltip-motor" role="tooltip" data-i18n="motorSkillsDescription">${t("motorSkillsDescription")}</span>
                 </button>
-                <button class="profile-btn" data-profile="kognitiv" aria-pressed="${state.profile === "kognitiv"}" data-i18n-label="cognitive" aria-label="${t("cognitive")}">
-                  <span class="profile-icon">💡</span><span class="profile-name" data-i18n="cognitive">${t("cognitive")}</span>
+                <button class="profile-btn" data-profile="kognitiv" aria-pressed="${state.profile === "kognitiv"}" data-i18n-label="cognitive" aria-label="${t("cognitive")}" aria-describedby="profile-tooltip-kognitiv">
+                  <span class="profile-icon">💡</span><span class="profile-name" data-i18n="cognitive">${t("cognitive")}</span><span class="profile-tooltip" id="profile-tooltip-kognitiv" role="tooltip" data-i18n="cognitiveDescription">${t("cognitiveDescription")}</span>
                 </button>
-                <button class="profile-btn" data-profile="epilepsie" aria-pressed="${state.profile === "epilepsie"}" data-i18n-label="reduceMotionProfile" aria-label="${t("reduceMotionProfile")}">
-                  <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="reduceMotionProfile">${t("reduceMotionProfile")}</span>
+                <button class="profile-btn" data-profile="epilepsie" aria-pressed="${state.profile === "epilepsie"}" data-i18n-label="reduceMotionProfile" aria-label="${t("reduceMotionProfile")}" aria-describedby="profile-tooltip-epilepsie">
+                  <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="reduceMotionProfile">${t("reduceMotionProfile")}</span><span class="profile-tooltip" id="profile-tooltip-epilepsie" role="tooltip" data-i18n="reduceMotionProfileDescription">${t("reduceMotionProfileDescription")}</span>
                 </button>
               </div>
               ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "largeTargets" })}

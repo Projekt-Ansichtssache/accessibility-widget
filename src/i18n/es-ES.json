@@ -204,5 +204,11 @@
   "positionBottomRight": "Abajo a la derecha",
   "positionTopLeft": "Arriba a la izquierda",
   "positionTopRight": "Arriba a la derecha",
-  "closePanelOnOutsideClick": "Cerrar el panel al hacer clic fuera"
+  "closePanelOnOutsideClick": "Cerrar el panel al hacer clic fuera",
+  "visualImpairmentDescription": "Aumenta el tamaño y el espaciado del texto, el contraste y resalta enlaces y títulos; mejora el foco y los objetivos.",
+  "dyslexiaDescription": "Usa OpenDyslexic, texto más grande y espaciado, alineación izquierda y un tema de color crema.",
+  "adhdModeDescription": "Activa el modo de enfoque, reduce distracciones, muestra el progreso de lectura y suaviza avisos.",
+  "cognitiveDescription": "Usa Atkinson Hyperlegible, texto más grande y espaciado, limita líneas y reduce distracciones.",
+  "motorSkillsDescription": "Refuerza el foco, amplía y separa objetivos, evita dobles clics y mantiene abierto el panel.",
+  "reduceMotionProfileDescription": "Reduce distracciones y saturación, oculta elementos distractores y suaviza avisos."
 }
