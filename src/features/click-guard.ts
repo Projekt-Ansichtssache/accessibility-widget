@@ -88,7 +88,7 @@ export function createClickGuard(
       armedLink = target;
       armedLinkAt = now;
       armedIndicator =
-        target.tagName === "AREA" ? imageTarget ?? target : target;
+        target.tagName === "AREA" ? (imageTarget ?? target) : target;
       armedIndicator.setAttribute(ARMED_LINK_ATTRIBUTE, "");
       const view = doc.defaultView;
       if (view) {

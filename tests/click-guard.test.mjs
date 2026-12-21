@@ -132,8 +132,7 @@ test("links are selected on the first click and opened on the second", () => {
       },
       clearTimeout: (id) => timers.delete(id),
     },
-    addEventListener: (type, listener) =>
-      listeners.set(type, listener),
+    addEventListener: (type, listener) => listeners.set(type, listener),
     removeEventListener: (type) => listeners.delete(type),
   };
   const state = { doubleClickProtection: true };

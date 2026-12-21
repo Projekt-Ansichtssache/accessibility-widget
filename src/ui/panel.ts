@@ -122,20 +122,34 @@ export function setupProfileTooltips(root: ParentNode): void {
     });
     const tooltip = button.querySelector<HTMLElement>("[role='tooltip']");
     button.addEventListener("pointerleave", (event) => {
-      if (event.relatedTarget && tooltip?.contains(event.relatedTarget as Node)) return;
+      if (event.relatedTarget && tooltip?.contains(event.relatedTarget as Node))
+        return;
       hovered = false;
       render();
     });
-    tooltip?.addEventListener("pointerenter", () => { hovered = true; render(); });
-    tooltip?.addEventListener("pointerleave", () => { hovered = false; render(); });
-    button.addEventListener("focus", () => { focused = true; render(); });
-    button.addEventListener("blur", () => { focused = false; render(); });
+    tooltip?.addEventListener("pointerenter", () => {
+      hovered = true;
+      render();
+    });
+    tooltip?.addEventListener("pointerleave", () => {
+      hovered = false;
+      render();
+    });
+    button.addEventListener("focus", () => {
+      focused = true;
+      render();
+    });
+    button.addEventListener("blur", () => {
+      focused = false;
+      render();
+    });
     button.addEventListener("click", () => {
       dismissed = true;
       button.dataset.tooltipOpen = "false";
     });
     button.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || button.dataset.tooltipOpen !== "true") return;
+      if (event.key !== "Escape" || button.dataset.tooltipOpen !== "true")
+        return;
       dismissed = true;
       button.dataset.tooltipOpen = "false";
       event.preventDefault();
