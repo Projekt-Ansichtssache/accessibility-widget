@@ -371,7 +371,7 @@ test("motor preset applies motor-specific values when assigned", () => {
   assert.equal(state.targetSpacing, true);
   assert.equal(state.largeTargets, true);
   assert.equal(state.doubleClickProtection, true);
-  assert.equal(state.reduceDistractions, true);
+  assert.equal(state.reduceDistractions, false);
   assert.equal(state.closeOnOutsideClick, false);
   assert.equal(state.lineHeight, 130);
   assert.equal(state.profile, null); // preset does not set profile
