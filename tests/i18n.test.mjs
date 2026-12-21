@@ -93,8 +93,15 @@ test("every profile tooltip has a non-empty translation in every supported local
   ];
   for (const locale of locales) {
     for (const key of keys) {
-      assert.equal(typeof dictionaries[locale][key], "string", `${locale}.${key} must exist`);
-      assert.ok(dictionaries[locale][key].trim(), `${locale}.${key} must not be empty`);
+      assert.equal(
+        typeof dictionaries[locale][key],
+        "string",
+        `${locale}.${key} must exist`,
+      );
+      assert.ok(
+        dictionaries[locale][key].trim(),
+        `${locale}.${key} must not be empty`,
+      );
     }
   }
 });

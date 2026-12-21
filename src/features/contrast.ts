@@ -141,34 +141,34 @@ function sampleGradient(backgroundImage: string): ColorLayer | null {
 export function createContrastAdjustments(getState: () => WidgetState) {
   const surfaces = new Map<HTMLElement, { value: string; priority: string }>();
 
-function restoreSurfaces(): void {
-  surfaces.forEach(({ value, priority }, element) => {
-    if (value) element.style.setProperty("background-color", value, priority);
-    else element.style.removeProperty("background-color");
-  });
-  surfaces.clear();
-}
-
-function adjustSurfaces(mode: "dark" | "light"): void {
-  const text: RGBColor = mode === "dark" ? [255, 255, 255] : [0, 0, 0];
-  const surface = mode === "dark" ? "#121212" : "#ffffff";
-
-  [
-    document.documentElement,
-    ...Array.from(document.querySelectorAll<HTMLElement>(CONTRAST_TARGETS)),
-  ].forEach((element) => {
-    if (surfaces.has(element)) return;
-    const layer = parseColor(getComputedStyle(element).backgroundColor);
-    if (!layer || layer.alpha <= 0.3) return;
-    if (contrastRatio(text, layer.color) >= 7) return;
-
-    surfaces.set(element, {
-      value: element.style.getPropertyValue("background-color"),
-      priority: element.style.getPropertyPriority("background-color"),
+  function restoreSurfaces(): void {
+    surfaces.forEach(({ value, priority }, element) => {
+      if (value) element.style.setProperty("background-color", value, priority);
+      else element.style.removeProperty("background-color");
     });
-    element.style.setProperty("background-color", surface, "important");
-  });
-}
+    surfaces.clear();
+  }
+
+  function adjustSurfaces(mode: "dark" | "light"): void {
+    const text: RGBColor = mode === "dark" ? [255, 255, 255] : [0, 0, 0];
+    const surface = mode === "dark" ? "#121212" : "#ffffff";
+
+    [
+      document.documentElement,
+      ...Array.from(document.querySelectorAll<HTMLElement>(CONTRAST_TARGETS)),
+    ].forEach((element) => {
+      if (surfaces.has(element)) return;
+      const layer = parseColor(getComputedStyle(element).backgroundColor);
+      if (!layer || layer.alpha <= 0.3) return;
+      if (contrastRatio(text, layer.color) >= 7) return;
+
+      surfaces.set(element, {
+        value: element.style.getPropertyValue("background-color"),
+        priority: element.style.getPropertyPriority("background-color"),
+      });
+      element.style.setProperty("background-color", surface, "important");
+    });
+  }
   const originals = new Map<HTMLElement, OriginalStyle>();
   const sampledImages = new WeakMap<
     HTMLImageElement,
@@ -650,11 +650,11 @@ function adjustSurfaces(mode: "dark" | "light"): void {
 
   function refreshVisible(): void {
     const mode = getState().contrast;
-if (mode === "dark" || mode === "light") {
-  adjustSurfaces(mode);
-  return;
-}
-if (mode !== "high") return;
+    if (mode === "dark" || mode === "light") {
+      adjustSurfaces(mode);
+      return;
+    }
+    if (mode !== "high") return;
     imageSamplesForApply = new Map();
     const root = document.documentElement;
     const highContrastWasActive = root.classList.contains("a11y-contrast-high");
