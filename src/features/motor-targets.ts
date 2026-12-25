@@ -22,8 +22,7 @@ const INTERACTIVE_SELECTOR = [
   '[contenteditable="true"]',
 ].join(", ");
 
-const POINTER_SCAN_SELECTOR = "div, span, li, img, svg, p, td, figure";
-const CANDIDATE_SELECTOR = `${INTERACTIVE_SELECTOR}, ${POINTER_SCAN_SELECTOR}`;
+const CANDIDATE_SELECTOR = INTERACTIVE_SELECTOR;
 const TEXT_FLOW_SELECTOR =
   "p, li, td, th, dd, blockquote, figcaption, h1, h2, h3, h4, h5, h6, label";
 const TARGET_ATTRIBUTE = "data-a11y-target";
@@ -116,9 +115,7 @@ export function createMotorTargets(getState: () => WidgetState) {
 
     const style = getComputedStyle(element);
     const isSemanticControl = element.matches(INTERACTIVE_SELECTOR);
-    const hasPointerCursor =
-      element.matches(POINTER_SCAN_SELECTOR) && style.cursor === "pointer";
-    if (!isSemanticControl && !hasPointerCursor) {
+    if (!isSemanticControl) {
       unmark(element);
       return;
     }

@@ -15,6 +15,16 @@ const bundled = await build({
 });
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
 const { createMotorTargets } = await import(moduleUrl);
+const globalBundle = await build({
+  entryPoints: [path.join(root, "src", "styles", "global.ts")],
+  bundle: true,
+  format: "esm",
+  platform: "neutral",
+  write: false,
+  logLevel: "silent",
+});
+const globalModuleUrl = `data:text/javascript;base64,${Buffer.from(globalBundle.outputFiles[0].contents).toString("base64")}`;
+const { buildGlobalCSS } = await import(globalModuleUrl);
 
 class MockElement {
   constructor(tagName = "DIV", options = {}) {
@@ -249,7 +259,7 @@ test("does not mark nested clickable elements twice", () => {
   });
 });
 
-test("marks text links, pointer-cursor controls, and checkboxes appropriately", () => {
+test("marks semantic text links and controls without marking pointer-only text", () => {
   withMockDOM(({ document }) => {
     const paragraph = document.body.appendChild(new MockElement("P"));
     const link = paragraph.appendChild(
@@ -276,10 +286,22 @@ test("marks text links, pointer-cursor controls, and checkboxes appropriately", 
 
     targets.update();
     assert.equal(link.getAttribute("data-a11y-target"), "inline");
-    assert.equal(scriptControl.getAttribute("data-a11y-target"), "block");
+    assert.equal(scriptControl.hasAttribute("data-a11y-target"), false);
     assert.equal(checkbox.getAttribute("data-a11y-target"), "check");
     assert.equal(hiddenButton.hasAttribute("data-a11y-target"), false);
   });
+});
+
+test("motor target sizing is limited to controls and does not constrain text flow", () => {
+  const css = buildGlobalCSS(
+    { profile: "motor", textSize: 100, lineHeight: 100, letterSpacing: 100 },
+    (key) => key,
+  );
+  const motorRules = css.slice(css.indexOf("/* Motor"), css.indexOf("/* Cognitive"));
+
+  assert.match(motorRules, /:is\(a\[href\].*button.*\)\[data-a11y-target="block"\]/);
+  assert.doesNotMatch(motorRules, /\[data-a11y-target="block"\]:not\(#a11y-widget-root\)\s*\{/);
+  assert.doesNotMatch(motorRules, /max-width\s*:/);
 });
 
 test("processes large candidate sets in animation-frame batches", () => {

@@ -5,7 +5,7 @@ const INTERACTIVE_TARGETS =
   'a[href], area[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
 const LARGE_CONTROL_TARGETS =
   'button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, summary, [role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
-const MOTOR_TARGET_SCOPE = "body.a11y-profile-motor, body.a11y-large-targets";
+const MOTOR_TARGET_SCOPE = ":is(body.a11y-profile-motor, body.a11y-large-targets)";
 
 /** CSS injected into the host page; visually identical to the legacy stylesheet. */
 export function buildGlobalCSS(state: WidgetState, t: Translator): string {
@@ -131,8 +131,8 @@ body.a11y-large-targets ${EXCLUDE}:is(a[href], [role="link"]) {
 }
 
 /* Motor – enlarge detected page targets without changing the widget shadow DOM. */
-${MOTOR_TARGET_SCOPE} [data-a11y-target="block"]:not(#a11y-widget-root),
-${MOTOR_TARGET_SCOPE} [data-a11y-target="inline-box"]:not(#a11y-widget-root) {
+${MOTOR_TARGET_SCOPE} :is(${INTERACTIVE_TARGETS})[data-a11y-target="block"]:not(#a11y-widget-root),
+${MOTOR_TARGET_SCOPE} :is(${INTERACTIVE_TARGETS})[data-a11y-target="inline-box"]:not(#a11y-widget-root) {
   box-sizing: border-box !important;
   min-height: 48px !important;
   min-width: 48px !important;
@@ -140,11 +140,10 @@ ${MOTOR_TARGET_SCOPE} [data-a11y-target="inline-box"]:not(#a11y-widget-root) {
   font-size: max(1.15em, 18px) !important;
   line-height: 1.3 !important;
   margin: 4px !important;
-  max-width: 100% !important;
   overflow: visible !important;
   white-space: normal !important;
 }
-${MOTOR_TARGET_SCOPE} [data-a11y-target="inline-box"]:not(#a11y-widget-root) {
+${MOTOR_TARGET_SCOPE} :is(${INTERACTIVE_TARGETS})[data-a11y-target="inline-box"]:not(#a11y-widget-root) {
   display: inline-flex !important;
   align-items: center !important;
 }
