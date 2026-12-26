@@ -11,6 +11,8 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     headingHighlight: true,
     readingFont: "atkinson",
     constrainLineWidth: true,
+    keyboardNavigation: true,
+    largeCursor: true,
     strongFocusRing: true,
     targetSpacing: true,
     largeTargets: true,
@@ -63,6 +65,8 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
     calmNotifications: true,
   },
   motor: {
+    keyboardNavigation: true,
+    largeCursor: true,
     strongFocusRing: true,
     targetSpacing: true,
     largeTargets: true,
