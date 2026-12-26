@@ -297,10 +297,19 @@ test("motor target sizing is limited to controls and does not constrain text flo
     { profile: "motor", textSize: 100, lineHeight: 100, letterSpacing: 100 },
     (key) => key,
   );
-  const motorRules = css.slice(css.indexOf("/* Motor"), css.indexOf("/* Cognitive"));
+  const motorRules = css.slice(
+    css.indexOf("/* Motor"),
+    css.indexOf("/* Cognitive"),
+  );
 
-  assert.match(motorRules, /:is\(a\[href\].*button.*\)\[data-a11y-target="block"\]/);
-  assert.doesNotMatch(motorRules, /\[data-a11y-target="block"\]:not\(#a11y-widget-root\)\s*\{/);
+  assert.match(
+    motorRules,
+    /:is\(a\[href\].*button.*\)\[data-a11y-target="block"\]/,
+  );
+  assert.doesNotMatch(
+    motorRules,
+    /\[data-a11y-target="block"\]:not\(#a11y-widget-root\)\s*\{/,
+  );
   assert.doesNotMatch(motorRules, /max-width\s*:/);
 });
 

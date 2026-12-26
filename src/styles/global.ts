@@ -5,7 +5,8 @@ const INTERACTIVE_TARGETS =
   'a[href], area[href], button, input, select, textarea, summary, [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
 const LARGE_CONTROL_TARGETS =
   'button, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea, summary, [role="button"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="listbox"], [role="treeitem"], [onclick], [tabindex]:not([tabindex="-1"])';
-const MOTOR_TARGET_SCOPE = ":is(body.a11y-profile-motor, body.a11y-large-targets)";
+const MOTOR_TARGET_SCOPE =
+  ":is(body.a11y-profile-motor, body.a11y-large-targets)";
 
 /** CSS injected into the host page; visually identical to the legacy stylesheet. */
 export function buildGlobalCSS(state: WidgetState, t: Translator): string {
