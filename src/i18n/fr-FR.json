@@ -196,6 +196,7 @@
   "readingTimeApprox": "env. {minutes} min",
   "searchSettings": "Rechercher dans les paramètres",
   "noSettingsFound": "Aucun paramètre correspondant",
+  "profileDescriptionHint": "Survolez un profil ou placez-y le focus pour en savoir plus.",
   "speechStartHint": "Sélectionnez le texte à lire, puis appuyez sur « Lire à voix haute ».",
   "decreaseValue": "− Diminuer la valeur",
   "increaseValue": "+ Augmenter la valeur",

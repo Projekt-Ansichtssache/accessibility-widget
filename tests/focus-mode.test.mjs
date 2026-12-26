@@ -49,11 +49,19 @@ test("focus mask updates and clears its reading band", () => {
   assert.equal(overlay.classList.contains("visible"), true);
   assert.equal(overlay.style.getPropertyValue("--focus-mask-top"), "120px");
   assert.equal(overlay.style.getPropertyValue("--focus-mask-bottom"), "152px");
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-left"), "0px");
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-width"), "");
+
+  focusMode.update(80, 240, 100, 320);
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-left"), "100px");
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-width"), "320px");
 
   focusMode.clear();
   assert.equal(overlay.classList.contains("visible"), false);
   assert.equal(overlay.style.getPropertyValue("--focus-mask-top"), "");
   assert.equal(overlay.style.getPropertyValue("--focus-mask-bottom"), "");
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-left"), "");
+  assert.equal(overlay.style.getPropertyValue("--focus-mask-width"), "");
 });
 
 test("focus mask does not intercept header, navigation or consent controls", () => {

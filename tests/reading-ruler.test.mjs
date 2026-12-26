@@ -16,13 +16,23 @@ const bundled = await build({
 const moduleUrl = `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`;
 const { createReadingRuler } = await import(moduleUrl);
 
-test("reading ruler matches the full image height and centers over it", () => {
+test("reading ruler and focus mask stay within the visible image rectangle", () => {
   const image = {
     closest(selector) {
-      return selector === "img" ? this : null;
+      return selector.includes("img") ? this : null;
+    },
+    querySelector() {
+      return null;
     },
     getBoundingClientRect() {
-      return { top: 100, height: 300 };
+      return {
+        top: 100,
+        bottom: 400,
+        height: 300,
+        left: 120,
+        right: 360,
+        width: 240,
+      };
     },
   };
   const ruler = {
@@ -31,7 +41,7 @@ test("reading ruler matches the full image height and centers over it", () => {
   };
   const state = {
     readingRuler: true,
-    focusMode: false,
+    focusMode: true,
     rulerHeight: 200,
     rulerMovement: "pointer",
   };
@@ -42,18 +52,27 @@ test("reading ruler matches the full image height and centers over it", () => {
       return image;
     },
   };
-  globalThis.window = { innerHeight: 600 };
+  globalThis.window = { innerHeight: 600, innerWidth: 800 };
+  let focusBand = null;
 
   try {
     const readingRuler = createReadingRuler(
       ruler,
-      { clear() {}, update() {} },
+      {
+        clear() {},
+        update(...position) {
+          focusBand = position;
+        },
+      },
       () => state,
     );
     readingRuler.position(40, 420);
 
     assert.equal(ruler.style.height, "300px");
     assert.equal(ruler.style.top, "100px");
+    assert.equal(ruler.style.left, "120px");
+    assert.equal(ruler.style.width, "240px");
+    assert.deepEqual(focusBand, [100, 300, 120, 240]);
   } finally {
     globalThis.document = originalDocument;
     globalThis.window = originalWindow;
@@ -87,11 +106,13 @@ test("reading ruler arrow keys move the band without re-snapping to page content
     elementFromPoint() {
       return {
         closest: () => null,
+        querySelector: () => null,
+        parentElement: null,
         getBoundingClientRect: () => ({ top: 100, height: 40 }),
       };
     },
   };
-  globalThis.window = { innerHeight: 600 };
+  globalThis.window = { innerHeight: 600, innerWidth: 800 };
   globalThis.Element = class {
     closest() {
       return null;

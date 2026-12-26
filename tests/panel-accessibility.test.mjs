@@ -89,18 +89,15 @@ test("each profile button describes its own pre-rendered tooltip", () => {
   assert.doesNotMatch(markup, /class="profile-btn"[^>]*title=/);
 });
 
-test("profile tooltip styles support hover, focus visibility, themes, and wrapping", () => {
+test("profile descriptions stay below the grid and show their full text", () => {
   const css = widgetCSS();
-  assert.match(
-    css,
-    /\.profile-btn\[data-tooltip-open="true"\] \.profile-tooltip/,
+  assert.match(css, /\.profile-description[^}]*min-block-size:\s*3\.2em/s);
+  assert.doesNotMatch(
+    css.match(/\.profile-description\s*\{[^}]+\}/s)?.[0] ?? "",
+    /overflow-y/,
   );
-  assert.match(css, /\.profile-tooltip[^}]*overflow-wrap:\s*anywhere/s);
-  assert.match(
-    css,
-    /\.profile-tooltip[^}]*max-inline-size:\s*min\(280px, calc\(100vw - 48px\)\)/s,
-  );
-  assert.match(css, /:host\(\[data-dark-theme\]\) \.profile-tooltip/);
+  assert.match(css, /\.profile-btn[^}]*padding:\s*10px 6px/s);
+  assert.match(css, /:host\(\[data-dark-theme\]\) \.profile-description/);
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/);
 });
 

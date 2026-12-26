@@ -4,36 +4,99 @@ import type { WidgetState } from "../types";
 interface ReadingLine {
   top: number;
   height: number;
+  left: number;
+  width: number;
   isImage: boolean;
 }
+
+const IMAGE_TARGET_SELECTOR = "img, picture, svg, canvas, video, [role='img']";
 
 /** Highlighted reading band with optional keyboard stepping and focus mask. */
 export function createReadingRuler(
   ruler: HTMLElement,
-  focusMode: { update(top: number, height: number): void; clear(): void },
+  focusMode: {
+    update(top: number, height: number, left?: number, width?: number): void;
+    clear(): void;
+  },
   getState: () => WidgetState,
 ) {
   let bandHeight = 0;
+  let bandLeft = 0;
+  let bandWidth = 0;
   let lastTop = 0;
 
   function clearBand(): void {
     bandHeight = 0;
+    bandLeft = 0;
+    bandWidth = 0;
     ruler.classList.remove("visible");
     ruler.style.removeProperty("height");
     ruler.style.removeProperty("top");
+    ruler.style.removeProperty("left");
+    ruler.style.removeProperty("width");
     focusMode.clear();
+  }
+
+  function getImageBounds(
+    target: Element,
+    x: number,
+    y: number,
+  ): DOMRect | null {
+    const candidates = [
+      target.closest(IMAGE_TARGET_SELECTOR),
+      target.querySelector(IMAGE_TARGET_SELECTOR),
+      target.closest("a")?.querySelector(IMAGE_TARGET_SELECTOR) ?? null,
+    ];
+    for (const candidate of candidates) {
+      if (!candidate) continue;
+      const bounds = candidate.getBoundingClientRect();
+      if (
+        bounds.width > 0 &&
+        bounds.height > 0 &&
+        x >= bounds.left &&
+        x <= bounds.right &&
+        y >= bounds.top &&
+        y <= bounds.bottom
+      ) {
+        return bounds;
+      }
+    }
+
+    let ancestor: Element | null = target;
+    while (ancestor && ancestor !== document.body) {
+      if (ancestor.closest(`#${CONFIG.widgetId}`)) return null;
+      const backgroundImage = getComputedStyle(ancestor).backgroundImage;
+      if (/url\(|image-set\(/i.test(backgroundImage)) {
+        const bounds = ancestor.getBoundingClientRect();
+        if (
+          bounds.width > 0 &&
+          bounds.height > 0 &&
+          x >= bounds.left &&
+          x <= bounds.right &&
+          y >= bounds.top &&
+          y <= bounds.bottom
+        ) {
+          return bounds;
+        }
+      }
+      ancestor = ancestor.parentElement;
+    }
+    return null;
   }
 
   function getReadingLineRect(x: number, y: number): ReadingLine | null {
     const target = document.elementFromPoint(x, y);
     if (!target || target.closest(`#${CONFIG.widgetId}`)) return null;
 
-    const image = target.closest("img");
-    if (image) {
-      const bounds = image.getBoundingClientRect();
-      if (bounds.height > 0) {
-        return { top: bounds.top, height: bounds.height, isImage: true };
-      }
+    const imageBounds = getImageBounds(target, x, y);
+    if (imageBounds) {
+      return {
+        top: imageBounds.top,
+        height: imageBounds.height,
+        left: imageBounds.left,
+        width: imageBounds.width,
+        isImage: true,
+      };
     }
 
     let caretRect: DOMRect | null = null;
@@ -69,6 +132,8 @@ export function createReadingRuler(
       return {
         top: caretRect.top + caretRect.height / 2 - lineHeight / 2,
         height: lineHeight,
+        left: 0,
+        width: window.innerWidth,
         isImage: false,
       };
     }
@@ -81,6 +146,8 @@ export function createReadingRuler(
     return {
       top: bounds.top + lineIndex * lineHeight,
       height: lineHeight,
+      left: 0,
+      width: window.innerWidth,
       isImage: false,
     };
   }
@@ -96,13 +163,27 @@ export function createReadingRuler(
     if (!line) return;
 
     const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    const visibleTop = line.isImage ? Math.max(0, line.top) : line.top;
+    const visibleBottom = line.isImage
+      ? Math.min(viewportHeight, line.top + line.height)
+      : line.top + line.height;
+    const visibleHeight = visibleBottom - visibleTop;
     const bandHeightValue = line.isImage
-      ? line.height
+      ? visibleHeight
       : (line.height * state.rulerHeight) / 100;
+    const visibleLeft = line.isImage ? Math.max(0, line.left) : 0;
+    const visibleRight = line.isImage
+      ? Math.min(viewportWidth, line.left + line.width)
+      : viewportWidth;
+    const visibleWidth = visibleRight - visibleLeft;
     if (
       !viewportHeight ||
+      !viewportWidth ||
       !Number.isFinite(bandHeightValue) ||
-      bandHeightValue <= 0
+      bandHeightValue <= 0 ||
+      visibleHeight <= 0 ||
+      visibleWidth <= 0
     ) {
       clearBand();
       return;
@@ -113,9 +194,11 @@ export function createReadingRuler(
       Math.max(bandHeightValue, minimumBand),
       viewportHeight,
     );
+    bandLeft = visibleLeft;
+    bandWidth = visibleWidth;
     const centerY =
       line.isImage || state.rulerMovement === "snap"
-        ? line.top + line.height / 2
+        ? visibleTop + visibleHeight / 2
         : y;
     const top = centerY - bandHeight / 2;
     const boundedTop = Math.max(0, Math.min(viewportHeight - bandHeight, top));
@@ -123,11 +206,14 @@ export function createReadingRuler(
 
     ruler.style.height = `${bandHeight}px`;
     ruler.style.top = `${boundedTop}px`;
+    ruler.style.left = `${bandLeft}px`;
+    ruler.style.width = `${bandWidth}px`;
     ruler.classList.toggle(
       "visible",
       !!state.readingRuler || !!state.focusMode,
     );
-    if (state.focusMode) focusMode.update(boundedTop, bandHeight);
+    if (state.focusMode)
+      focusMode.update(boundedTop, bandHeight, bandLeft, bandWidth);
     else focusMode.clear();
   }
 
@@ -159,7 +245,8 @@ export function createReadingRuler(
       "visible",
       !!state.readingRuler || !!state.focusMode,
     );
-    if (state.focusMode) focusMode.update(nextTop, bandHeight);
+    if (state.focusMode)
+      focusMode.update(nextTop, bandHeight, bandLeft, bandWidth);
     else focusMode.clear();
   }
 
@@ -173,7 +260,8 @@ export function createReadingRuler(
       clearBand();
       return;
     }
-    if (state.focusMode) focusMode.update(lastTop, bandHeight);
+    if (state.focusMode)
+      focusMode.update(lastTop, bandHeight, bandLeft, bandWidth);
     else focusMode.clear();
   }
 

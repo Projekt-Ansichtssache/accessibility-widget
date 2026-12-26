@@ -106,13 +106,20 @@ export function syncProfileButtons(
 
 /** Connect profile help text to hover and keyboard focus. */
 export function setupProfileTooltips(root: ParentNode): void {
+  const description = root.querySelector<HTMLElement>("#profile-description");
   root.querySelectorAll<HTMLButtonElement>(".profile-btn").forEach((button) => {
     let hovered = false;
     let focused = false;
     let dismissed = false;
-    if (!button.querySelector("[role='tooltip']")) return;
+    const tooltip = button.querySelector<HTMLElement>("[role='tooltip']");
+    if (!tooltip) return;
     const render = (): void => {
-      button.dataset.tooltipOpen = String(!dismissed && (hovered || focused));
+      const open = !dismissed && (hovered || focused);
+      button.dataset.tooltipOpen = String(open);
+      if (open && description) {
+        description.textContent = tooltip.textContent?.trim() ?? "";
+        description.dataset.visible = "true";
+      }
       if (!hovered && !focused) dismissed = false;
     };
     button.addEventListener("pointerenter", (event) => {
@@ -120,18 +127,7 @@ export function setupProfileTooltips(root: ParentNode): void {
       hovered = true;
       render();
     });
-    const tooltip = button.querySelector<HTMLElement>("[role='tooltip']");
-    button.addEventListener("pointerleave", (event) => {
-      if (event.relatedTarget && tooltip?.contains(event.relatedTarget as Node))
-        return;
-      hovered = false;
-      render();
-    });
-    tooltip?.addEventListener("pointerenter", () => {
-      hovered = true;
-      render();
-    });
-    tooltip?.addEventListener("pointerleave", () => {
+    button.addEventListener("pointerleave", () => {
       hovered = false;
       render();
     });
@@ -398,6 +394,7 @@ export function buildPanelMarkup(
                   <span class="profile-icon">⚡</span><span class="profile-name" data-i18n="reduceMotionProfile">${t("reduceMotionProfile")}</span><span class="profile-tooltip" id="profile-tooltip-epilepsie" role="tooltip" data-i18n="reduceMotionProfileDescription">${t("reduceMotionProfileDescription")}</span>
                 </button>
               </div>
+              <div id="profile-description" class="profile-description" data-visible="false" aria-hidden="true">${t("profileDescriptionHint")}</div>
               ${toggleRow(state, t, { labelKey: "largeTargets", setting: "largeTargets", ariaKey: "largeTargets" })}
             </div>
 

@@ -118,15 +118,25 @@ export function widgetCSS(): string {
       .focus-mask-overlay {
         position: fixed;
         inset: 0;
-        background: linear-gradient(
-          to bottom,
-          rgba(0, 0, 0, 0.58) 0,
-          rgba(0, 0, 0, 0.58) var(--focus-mask-top, 0px),
-          transparent var(--focus-mask-top, 0px),
-          transparent var(--focus-mask-bottom, 0px),
-          rgba(0, 0, 0, 0.58) var(--focus-mask-bottom, 0px),
-          rgba(0, 0, 0, 0.58) 100%
-        );
+        background:
+          linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.58) 0 var(--focus-mask-left, 0px),
+            transparent var(--focus-mask-left, 0px)
+              calc(var(--focus-mask-left, 0px) + var(--focus-mask-width, 100vw)),
+            rgba(0, 0, 0, 0.58)
+              calc(var(--focus-mask-left, 0px) + var(--focus-mask-width, 100vw))
+              100%
+          ),
+          linear-gradient(
+            to bottom,
+            rgba(0, 0, 0, 0.58) 0,
+            rgba(0, 0, 0, 0.58) var(--focus-mask-top, 0px),
+            transparent var(--focus-mask-top, 0px),
+            transparent var(--focus-mask-bottom, 0px),
+            rgba(0, 0, 0, 0.58) var(--focus-mask-bottom, 0px),
+            rgba(0, 0, 0, 0.58) 100%
+          );
         visibility: hidden;
         pointer-events: none;
         z-index: 999996;
@@ -137,7 +147,7 @@ export function widgetCSS(): string {
       .reading-ruler {
         position: fixed;
         left: 0;
-        right: 0;
+        width: 100%;
         background: rgba(255, 235, 59, 0.18);
         border-block: 1px solid rgba(0, 0, 0, 0.45);
         visibility: hidden;
@@ -472,15 +482,15 @@ export function widgetCSS(): string {
       .profile-grid {
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 8px;
+        gap: 6px;
       }
       .profile-btn {
         position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
-        padding: 14px 6px;
+        gap: 4px;
+        padding: 10px 6px;
         border: 2px solid #e8e8e8;
         background: #fafbfc;
         border-radius: 10px;
@@ -501,53 +511,50 @@ export function widgetCSS(): string {
         outline-offset: 2px;
       }
       .profile-tooltip {
-        position: absolute;
-        z-index: 20;
-        inset-block-end: 100%;
-        inset-inline-start: 0;
-        display: block;
-        inline-size: max-content;
-        max-inline-size: min(280px, calc(100vw - 48px));
-        padding: 10px 12px;
-        border: 1px solid #e2e2e2;
-        border-radius: 8px;
-        background: #ffffff;
-        color: #111827;
-        box-shadow: 0 4px 14px rgb(0 0 0 / 24%);
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 1.4;
+        position: static;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .profile-description {
+        min-block-size: 3.2em;
+        box-sizing: border-box;
+        margin-block: 7px 2px;
+        padding: 7px 10px;
+        border: 0;
+        border-inline-start: 3px solid #005fcc;
+        border-radius: 0 6px 6px 0;
+        background: #f7f9fc;
+        color: #253044;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
         text-align: start;
-        white-space: normal;
         overflow-wrap: anywhere;
-        pointer-events: auto;
-        visibility: hidden;
-        opacity: 0;
       }
-      .profile-btn[data-profile="dyslexie"] .profile-tooltip,
-      .profile-btn[data-profile="motor"] .profile-tooltip,
-      .profile-btn[data-profile="epilepsie"] .profile-tooltip {
-        inset-inline-start: auto;
-        inset-inline-end: 0;
+      .profile-description[data-visible="false"] {
+        border-inline-start-color: #9aa8b8;
+        color: #586579;
       }
-      .profile-btn[data-tooltip-open="true"] .profile-tooltip {
-        visibility: visible;
-        opacity: 1;
-      }
-      :host([data-dark-theme]) .profile-tooltip {
-        border-color: #4a4a4a;
+      :host([data-dark-theme]) .profile-description {
         background: #242424;
         color: #f1f5f9;
       }
-      @media (prefers-reduced-motion: no-preference) {
-        .profile-tooltip { transition: opacity 100ms ease-out; }
+      :host([data-dark-theme]) .profile-description[data-visible="false"] {
+        border-inline-start-color: #697789;
+        color: #b6c0cd;
       }
       .profile-icon {
-        font-size: 22px;
+        font-size: 20px;
         line-height: 1;
       }
       .profile-name {
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 600;
         color: #333;
         text-align: center;

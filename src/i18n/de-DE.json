@@ -196,6 +196,7 @@
   "readingTimeApprox": "ca. {minutes} Min.",
   "searchSettings": "Einstellungen suchen",
   "noSettingsFound": "Keine passenden Einstellungen gefunden",
+  "profileDescriptionHint": "Bewege den Mauszeiger über ein Profil oder fokussiere es mit der Tastatur, um mehr zu erfahren.",
   "speechStartHint": "Markiere die gewünschte Textstelle, um sie vorzulesen.",
   "decreaseValue": "− Wert verringern",
   "increaseValue": "+ Wert erhöhen",

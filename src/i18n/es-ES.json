@@ -196,6 +196,7 @@
   "readingTimeApprox": "aprox. {minutes} min",
   "searchSettings": "Buscar ajustes",
   "noSettingsFound": "No se encontraron ajustes",
+  "profileDescriptionHint": "Pasa el cursor o enfoca un perfil para obtener más información.",
   "speechStartHint": "Selecciona el texto que quieres escuchar y pulsa «Leer en voz alta».",
   "decreaseValue": "− Disminuir valor",
   "increaseValue": "+ Aumentar valor",

@@ -24,10 +24,8 @@ const { setupControls, setupProfileTooltips, getState, resetState } =
 
 test("profile tooltips persist across focus and pointer states, dismiss with Escape, and reopen", () => {
   const handlers = new Map();
-  const tooltipHandlers = new Map();
   const tooltip = {
-    addEventListener: (type, listener) => tooltipHandlers.set(type, listener),
-    contains: (target) => target === tooltip,
+    textContent: "Profile description",
   };
   const button = {
     dataset: { tooltipOpen: "false" },
@@ -46,14 +44,6 @@ test("profile tooltips persist across focus and pointer states, dismiss with Esc
     });
 
   fire("pointerenter");
-  assert.equal(button.dataset.tooltipOpen, "true");
-  fire("pointerleave", { relatedTarget: tooltip });
-  assert.equal(
-    button.dataset.tooltipOpen,
-    "true",
-    "moving onto tooltip keeps it open",
-  );
-  tooltipHandlers.get("pointerenter")();
   assert.equal(button.dataset.tooltipOpen, "true");
   fire("pointerleave");
   assert.equal(button.dataset.tooltipOpen, "false");

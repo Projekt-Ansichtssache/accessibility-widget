@@ -19,7 +19,7 @@ export const PROFILE_PRESETS: PresetCollection["presets"] = {
   },
   adhs: {
     focusMode: true,
-    readingRuler: false,
+    readingRuler: true,
     reduceDistractions: true,
     hideDistractions: false,
     bionicReading: false,

@@ -196,6 +196,7 @@
   "readingTimeApprox": "approx. {minutes} min",
   "searchSettings": "Search settings",
   "noSettingsFound": "No matching settings found",
+  "profileDescriptionHint": "Hover over or focus a profile to learn more.",
   "speechStartHint": "Select the text you want read aloud, then press Read aloud.",
   "decreaseValue": "− Decrease value",
   "increaseValue": "+ Increase value",

@@ -117,19 +117,19 @@ test("dyslexia preset leaves the reading ruler optional", () => {
   assert.equal(PROFILE_PRESETS.dyslexie.wordSpacing, 105);
 });
 
-test("ADHS profile enables focus mode but not the reading ruler automatically", () => {
+test("ADHS profile enables focus mode and the reading ruler", () => {
   assert.equal(PROFILE_PRESETS.adhs.focusMode, true);
-  assert.equal(PROFILE_PRESETS.adhs.readingRuler, false);
+  assert.equal(PROFILE_PRESETS.adhs.readingRuler, true);
 
   const adhs = normalizeState({
     profile: "adhs",
     colorTheme: "soft",
     focusMode: true,
-    readingRuler: false,
+    readingRuler: true,
   });
   assert.equal(migrateState(adhs), true);
   assert.equal(adhs.colorTheme, "normal");
-  assert.equal(adhs.readingRuler, false);
+  assert.equal(adhs.readingRuler, true);
 
   const thin = normalizeState({ rulerHeight: 20 });
   assert.equal(migrateState(thin), true);

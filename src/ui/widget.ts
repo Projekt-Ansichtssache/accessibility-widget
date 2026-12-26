@@ -368,6 +368,46 @@ export function createWidget(
     ctx.save();
   }
 
+  function positionRulerOnVisibleText(): void {
+    if (!getState().readingRuler && !getState().focusMode) return;
+
+    const textElements = document.querySelectorAll<HTMLElement>(
+      CONFIG.textSelectors,
+    );
+    for (const element of textElements) {
+      if (!element.textContent?.trim() || element.closest(`#${CONFIG.widgetId}`))
+        continue;
+
+      const bounds = element.getBoundingClientRect();
+      const style = window.getComputedStyle(element);
+      if (
+        bounds.width <= 0 ||
+        bounds.height <= 0 ||
+        bounds.bottom <= 0 ||
+        bounds.top >= window.innerHeight ||
+        bounds.right <= 0 ||
+        bounds.left >= window.innerWidth ||
+        style.display === "none" ||
+        style.visibility === "hidden"
+      ) {
+        continue;
+      }
+
+      const x = Math.min(
+        window.innerWidth - 1,
+        Math.max(1, bounds.left + bounds.width / 2),
+      );
+      const visibleTop = Math.max(0, bounds.top);
+      const visibleBottom = Math.min(window.innerHeight, bounds.bottom);
+      const y = Math.min(
+        window.innerHeight - 1,
+        Math.max(1, visibleTop + (visibleBottom - visibleTop) / 2),
+      );
+      ruler.position(x, y);
+      return;
+    }
+  }
+
   setupControls(ctx, {
     applyChange,
     onViewModeChange: () => {
@@ -413,6 +453,9 @@ export function createWidget(
       ctx.save();
     },
     onPresetApplied: (scrollTarget) => {
+      if (getState().profile === "adhs") {
+        window.requestAnimationFrame(positionRulerOnVisibleText);
+      }
       if (getState().simpleView) return;
       tabs.switchTab("btn-reading");
       if (!scrollTarget) return;
